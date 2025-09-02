@@ -12,21 +12,40 @@ import { useState } from 'react';
 export default function App() {
     const [paraText, setParaText] = useState("");
     const [list, setList] = useState<[number[], number[], number[], number, number, number]>([[0], [0], [0], 0, 0, 0]);
+    const [projectTypeLabel, setProjectTypeLabel] = useState("Type");
 
   return (
     <div style={{ padding: 100 }}>
 
       <p>Project type</p>
       <DropdownMenu
-        buttonLabel="Type"
+        buttonLabel={projectTypeLabel}
         items={[
-          { label: "Path", onSelect: () => controller.select_project_type(1) },
-          { label: "Patio", onSelect: () => controller.select_project_type(2) },
-          { label: "Driveway - passenger vehicles", onSelect: () => controller.select_project_type(3) },
-          { label: "Driveway - commercial vehicles", onSelect: () => controller.select_project_type(4) },
-          { label: "Garage slab - passenger vehicles", onSelect: () => controller.select_project_type(5) },
-          { label: "Garage slab - commercial vehicles", onSelect: () => controller.select_project_type(6) },
-        ]}
+          { label: "Path", onSelect: () => {
+              controller.select_project_type(1);
+              setProjectTypeLabel("Path");
+          }},
+          { label: "Patio", onSelect: () => {
+              controller.select_project_type(2);
+              setProjectTypeLabel("Patio");
+          }},
+          { label: "Driveway - passenger vehicles", onSelect: () => {
+              controller.select_project_type(3);
+              setProjectTypeLabel("Driveway - passenger vehicles");
+          }},
+          { label: "Driveway - commercial vehicles", onSelect: () => {
+              controller.select_project_type(4);
+              setProjectTypeLabel("Driveway - commercial vehicles");
+          }},
+          { label: "Garage slab - passenger vehicles", onSelect: () => {
+              controller.select_project_type(5);
+              setProjectTypeLabel("Garage slab - passenger vehicles");
+          }},
+          { label: "Garage slab - commercial vehicles", onSelect: () => {
+              controller.select_project_type(6);
+              setProjectTypeLabel("Garage slab - commercial vehicles");
+          }},
+      ]}
       />
 
       <br/>
