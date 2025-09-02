@@ -70,7 +70,7 @@ export default function DropdownMenu({
   }, [open]);
 
   return (
-    <div ref={rootRef} style={{ position: "relative", display: "inline-block" }}>
+    <div ref={rootRef} style={{ position: "relative", display: "inline-block"}}>
       <button
         ref={btnRef}
         aria-haspopup="menu"
@@ -97,6 +97,7 @@ export default function DropdownMenu({
             boxShadow: "0 8px 30px rgba(0,0,0,.12)",
             background: "white",
             listStyle: "none",
+            zIndex: 1000,
           }}
         >
           {items.map((it, i) => {
