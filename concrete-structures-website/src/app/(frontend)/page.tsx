@@ -1,5 +1,9 @@
-import PageTemplate, { generateMetadata } from './[slug]/page'
+import ClientApp from './ClientApp';
 
-export default PageTemplate
-
-export { generateMetadata }
+export default function Page() {
+  return (
+    <main>
+      <ClientApp />
+    </main>
+  );
+}

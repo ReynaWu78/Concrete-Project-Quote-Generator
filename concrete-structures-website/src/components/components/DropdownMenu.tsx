@@ -1,21 +1,35 @@
-// src/components/DropdownMenu.jsx
+// src/components/DropdownMenu.tsx
+import React from "react";
 import { useEffect, useRef, useState } from "react";
+
+interface DropdownItem {
+  label: string;
+  onSelect?: () => void;
+  href?: string;
+}
+
+interface DropdownMenuProps {
+  buttonLabel?: string;
+  items?: DropdownItem[];
+}
+
+/// Temporary file for practice and example of dropdown menu
 
 export default function DropdownMenu({
   buttonLabel = "Menu",
   items = [], // [{label, onSelect}] or [{label, href}]
-}) {
+}: DropdownMenuProps) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const rootRef = useRef(null);
-  const btnRef = useRef(null);
-  const listRef = useRef(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLUListElement>(null);
 
   useEffect(() => {
-    function onDocClick(e) {
-      if (!rootRef.current?.contains(e.target)) setOpen(false);
+    function onDocClick(e: MouseEvent) {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
     }
-    function onKey(e) {
+    function onKey(e: KeyboardEvent) {
       if (!open) return;
       if (e.key === "Escape") {
         setOpen(false);
@@ -48,10 +62,11 @@ export default function DropdownMenu({
   }, [open, items, activeIndex]);
 
   useEffect(() => {
-    // Move focus into menu when opened
-    if (open) {
-      listRef.current?.querySelector('[role="menuitem"]')?.focus();
-    }
+          // Move focus into menu when opened
+      if (open) {
+        const firstMenuItem = listRef.current?.querySelector('[role="menuitem"]') as HTMLElement;
+        firstMenuItem?.focus();
+      }
   }, [open]);
 
   return (
@@ -75,7 +90,7 @@ export default function DropdownMenu({
           style={{
             position: "absolute",
             marginTop: 6,
-            right: 0,
+            left: 0, // changes alignment
             minWidth: 180,
             padding: 6,
             borderRadius: 10,
@@ -86,7 +101,7 @@ export default function DropdownMenu({
         >
           {items.map((it, i) => {
             const commonProps = {
-              role: "menuitem",
+              role: "menuitem" as const,
               tabIndex: i === activeIndex ? 0 : -1,
               onMouseEnter: () => setActiveIndex(i),
               style: {
