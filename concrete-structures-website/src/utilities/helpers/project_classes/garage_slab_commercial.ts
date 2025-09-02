@@ -25,18 +25,18 @@ export default class Garage_Slab_commercial {
     private footing_concrete_spec: string | null;
 
     // Initialising the default 'RenoPilot' values seen in the excel
-    public constructor() {
-        this.use_poly_line = PolyLiner["6"][0];
-        this.poly_line_spec = PolyLiner["6"][1];
+    public constructor(number: any) {
+        this.use_poly_line = PolyLiner[number][0];
+        this.poly_line_spec = PolyLiner[number][1];
         this.pump_required = true
-        this.slab_thickness = SlabThickness["6"]
-        this.slab_steel = SlabReinforcing["6"][0]
-        this.slab_concrete_spec = ConcreteSlabSpecs["6"]
-        this.footings_required = FootingRequired["6"][0]
+        this.slab_thickness = SlabThickness[number]
+        this.slab_steel = SlabReinforcing[number][0]
+        this.slab_concrete_spec = ConcreteSlabSpecs[number]
+        this.footings_required = FootingRequired[number][0]
         this.footing_pump_required = true;
-        this.footings_width = FootingRequired["6"][2][0]
-        this.footings_depth = FootingRequired["6"][2][1]
-        this.trench_mesh_required = FootingRequired["6"][1]
+        this.footings_width = FootingRequired[number][2][0]
+        this.footings_depth = FootingRequired[number][2][1]
+        this.trench_mesh_required = FootingRequired[number][1]
         this.footing_concrete_spec = this.slab_concrete_spec
     }
 

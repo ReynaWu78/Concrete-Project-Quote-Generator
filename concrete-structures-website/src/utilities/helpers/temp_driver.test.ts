@@ -8,7 +8,7 @@ import Project_costs from "./project_costs";
 describe('Overall test driver', () => {
     it('Check overall calculations', () => {
         const analysis = new CostAnalysis();
-        const garage_slab_project = new Garage_Slab_commercial();
+        const garage_slab_project = new Garage_Slab_commercial("6");
         const project_costs = new Project_costs();
         const cosmetic_options = new Cosmetic_Options();
 
@@ -19,9 +19,9 @@ describe('Overall test driver', () => {
         analysis.project_shape_selection("RECTANGLE");
         analysis.project_shape_dimensions(2, [5000, 5000]);
         const analysis_output = analysis.project_totals();
-        let total_perimiter = analysis_output[3];
-        let total_area = analysis_output[4];
-        let total_volume = analysis_output[5];
+        const total_perimiter = analysis_output[3];
+        const total_area = analysis_output[4];
+        const total_volume = analysis_output[5];
 
         garage_slab_project.modify_footings(true, false);
         cosmetic_options.set_coloured_concrete(false);

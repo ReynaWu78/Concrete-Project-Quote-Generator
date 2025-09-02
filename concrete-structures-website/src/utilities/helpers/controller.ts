@@ -14,7 +14,7 @@ export class Controller {
 
     public constructor() {
         this.analysis = new CostAnalysis();
-        this.garage_slab_project = new Garage_Slab_commercial();
+        this.garage_slab_project = new Garage_Slab_commercial("6");
         this.project_costs = new Project_costs();
         this.cosmetic_options = new Cosmetic_Options();
         this.call_count = 0;
@@ -22,7 +22,7 @@ export class Controller {
 
     public select_project_type(project_type: number) {
         if (project_type === 0) { return ;}
-        let num = Number(project_type)
+        const num = Number(project_type);
         this.analysis.project_type_selection(num);
     }
 
@@ -34,7 +34,7 @@ export class Controller {
     
     public select_project_shape_dimensions(project_shape_dimensions: string, selection_number: number) {
         if (project_shape_dimensions === "") { return ;}
-        let nums = project_shape_dimensions.split(",").map(Number);
+        const nums = project_shape_dimensions.split(",").map(Number);
         this.analysis.project_shape_dimensions(selection_number, nums);
     }
     
