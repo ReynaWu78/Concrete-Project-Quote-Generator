@@ -1,12 +1,7 @@
 # Project-19
 
-To make a react app type in
+To run the project, assuming you have installed postgresql and have set up your .env file appropriately
 ```
-npm create vite@latest dir-name -- --template react
-cd dir-name
-npm install
+cd concrete-structures-website
 npm run dev
 ```
-
-That will create a new react app in the dir-name directory.
-Delete everything but main.jsx and App.jsx and get to work.
