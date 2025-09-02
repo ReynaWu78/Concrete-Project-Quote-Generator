@@ -16,7 +16,7 @@ export default function App() {
     const [shape1Label, setShape1Label] = useState("Shape 1");
     const [shape2Label, setShape2Label] = useState("Shape 2");
     const [colouredConcreteLabel, setColouredConcreteLabel] = useState("Coloured concrete");
-    const [surfaceFinishLabel, setSurfaceFinishLabel] = useState("Surface finish");
+    const [surfaceFinishLabel, setSurfaceFinishLabel] = useState("Choose surface finish");
     const [polyLinerLabel, setPolyLinerLabel] = useState("Use Poly Liner");
     const [slabPumpLabel, setSlabPumpLabel] = useState("Use Slab - pump");
     const [slabSteelLabel, setSlabSteelLabel] = useState("Use Slab steel (square mesh)");
@@ -28,7 +28,7 @@ export default function App() {
   return (
     <div style={{ padding: 100 }}>
 
-      <p>Project type</p>
+      <p className="font-bold">Project type</p>
       <DropdownMenu
         buttonLabel={projectTypeLabel}
         items={[
@@ -61,7 +61,7 @@ export default function App() {
 
       <br/>
 
-      <p>Project shape 1</p>
+      <p><b>Project shape 1</b></p>
       <DropdownMenu
         buttonLabel={shape1Label}
         items={[
@@ -98,15 +98,15 @@ export default function App() {
 
       <br/>
 
-      <p>Dimensions of shape 1</p>
       <TextBoxUserInput
-        explanation="Side lengths separated by commas in mm"
+        explanation="Dimensions of shape 1"
+        placeholder="Please enter side lengths separated by commas in mm."
         onEnter={(val) => controller.select_project_shape_dimensions(val, 1) }
       />
 
       <br/>
 
-      <p>Project shape 2</p>
+      <p className="font-bold">Project shape 2</p>
       <DropdownMenu
          buttonLabel={shape2Label}
                 items={[
@@ -143,9 +143,9 @@ export default function App() {
 
       <br/>
 
-      <p>Dimensions of shape 2</p>
       <TextBoxUserInput
-        explanation="Side lengths separated by commas in mm, press enter to confirm"
+        explanation="Dimensions of shape 2"
+         placeholder="Please enter side lengths separated by commas in mm."
         onEnter={(val) => {
           controller.select_project_shape_dimensions(val, 2)
           setList(controller.get_project_totals());
@@ -158,26 +158,28 @@ export default function App() {
 
       <br/>
 
-      <p>Cosmetic options</p>
+      <p className="font-bold">Cosmetic options</p>
       <DropdownMenu
         buttonLabel={colouredConcreteLabel}
                 items={[
-                    { label: "Yes", onSelect: () => {
+                    { label: "I would like coloured concrete", onSelect: () => {
                         controller.select_coloured_concrete(true);
-                        setColouredConcreteLabel("Yes");
+                        setColouredConcreteLabel("I would like coloured concrete");
                         setList(controller.get_project_totals());
                         setParaText(controller.total_cost().toString());
                     }},
-                    { label: "No", onSelect: () => {
+                    { label: "I do not want coloured concrete", onSelect: () => {
                         controller.select_coloured_concrete(false);
                         controller.get_project_totals();
-                        setColouredConcreteLabel("No");
+                        setColouredConcreteLabel("I do not want coloured concrete");
                         setList(controller.get_project_totals());
                         setParaText(controller.total_cost().toString());
                     }},
                 ]}
       />
 
+       <p className="font-bold">Surface Finish</p>
+  
       <DropdownMenu
          buttonLabel={surfaceFinishLabel}
                 items={[
@@ -201,21 +203,26 @@ export default function App() {
       />
 
       <br/>
+      <br/>
 
-      <p>Inputs for Garage slab - commercial vehicles</p>
+      <p className="font-bold">Inputs for Garage slab - commercial vehicles</p>
+    
+ 
       <DropdownMenu
        buttonLabel={polyLinerLabel}
                 items={[
-                    { label: "Yes", onSelect: () => {
+                    { label: "Yes, I would like poly liner", onSelect: () => {
                         controller.select_poly_liner(true);
-                        setPolyLinerLabel("Yes");
+                        setPolyLinerLabel("Yes, I would like poly liner");
                     }},
-                    { label: "No", onSelect: () => {
+                    { label: "No, I do not want poly liner", onSelect: () => {
                         controller.select_poly_liner(false);
-                        setPolyLinerLabel("No");
+                        setPolyLinerLabel("No, I do not want poly liner");
                     }},
                 ]}
       />
+
+      <br/>
 
       <TextBoxUserInput
         explanation="Poly liner spec (mm)"
@@ -225,13 +232,13 @@ export default function App() {
         <DropdownMenu
           buttonLabel={slabPumpLabel}
                   items={[
-                      { label: "Yes", onSelect: () => {
+                      { label: "Yes, I would like to use a slab pump", onSelect: () => {
                           controller.select_slab_pump(true);
-                          setSlabPumpLabel("Yes");
+                          setSlabPumpLabel("Yes, I would like to use a slab pump");
                       }},
-                      { label: "No", onSelect: () => {
+                      { label: "No, I do not want to use a slab pump", onSelect: () => {
                           controller.select_slab_pump(false);
-                          setSlabPumpLabel("No");
+                          setSlabPumpLabel("No, I do not want to use a slab pump");
                       }},
                   ]}
         />
@@ -245,13 +252,13 @@ export default function App() {
       <DropdownMenu
         buttonLabel={slabSteelLabel}
                 items={[
-                    { label: "Yes", onSelect: () => {
+                    { label: "Yes, I would like to use Slab steel (square mesh)", onSelect: () => {
                         controller.select_slab_steel(true);
-                        setSlabSteelLabel("Yes");
+                        setSlabSteelLabel("Yes, I would like to use Slab steel (square mesh)");
                     }},
-                    { label: "No", onSelect: () => {
+                    { label: "No, I do not want to use Slab steel (square mesh)", onSelect: () => {
                         controller.select_slab_steel(false);
-                        setSlabSteelLabel("No");
+                        setSlabSteelLabel("No, I do not want to use Slab steel (square mesh)");
                     }},
                 ]}
       />
@@ -264,31 +271,31 @@ export default function App() {
       <DropdownMenu
         buttonLabel={footingsLabel}
           items={[
-              { label: "Yes", onSelect: () => {
+              { label: "Yes, I would like to use footings", onSelect: () => {
                   controller.select_footings(true);
-                  setFootingsLabel("Yes");
+                  setFootingsLabel("Yes, I would like to use footings");
                   setShowFootings(true);
               }},
-              { label: "No", onSelect: () => {
+              { label: "No, I do not need to use footings", onSelect: () => {
                   controller.select_footings(false);
-                  setFootingsLabel("No");
+                  setFootingsLabel("No, I do not need to use footings");
                   setShowFootings(false);
               }},
           ]}
       />
 
-      { controller.get_footings_required() && (
+      { showFootings && (
         <div>
           <DropdownMenu
             buttonLabel={footingPumpLabel}
               items={[
-                  { label: "Yes", onSelect: () => {
+                  { label: "Yes, I would like to use a footing pump", onSelect: () => {
                       controller.select_footings_pump(true);
-                      setFootingPumpLabel("Yes");
+                      setFootingPumpLabel("Yes, I would like to use a footing pump");
                   }},
-                  { label: "No", onSelect: () => {
+                  { label: "No, I do not want to use a footing pump", onSelect: () => {
                       controller.select_footings_pump(false);
-                      setFootingPumpLabel("No");
+                      setFootingPumpLabel("No. I do not want to use a footing pump");
                   }},
               ]}
           />
@@ -306,13 +313,13 @@ export default function App() {
           <DropdownMenu
             buttonLabel={footingSteelLabel}
               items={[
-                  { label: "Yes", onSelect: () => {
+                  { label: "Yes, I would like to use footings steel (trench mesh)", onSelect: () => {
                       controller.select_footings_steel(true);
-                      setFootingSteelLabel("Yes");
+                      setFootingSteelLabel("Yes, I would like to use footings steel (trench mesh)");
                   }},
-                  { label: "No", onSelect: () => {
+                  { label: "No, I do not want to use footings steel (trench mesh)", onSelect: () => {
                       controller.select_footings_steel(false);
-                      setFootingSteelLabel("No");
+                      setFootingSteelLabel("No, I do not want to use footings steel (trench mesh)");
                   }},
               ]}
           />
