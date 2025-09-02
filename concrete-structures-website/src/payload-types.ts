@@ -742,7 +742,64 @@ export interface Form {
  */
 export interface DefaultValue {
   id: number;
-  polyLiner?: boolean | null;
+  projectType:
+    | 'Path'
+    | 'Patio'
+    | 'Driveway - passenger vehicles'
+    | 'Driveway - commercial vehicles'
+    | 'Garage slab - passenger vehicles'
+    | 'Garage slab - commercial vehicles'
+    | 'Other';
+  shapes?:
+    | {
+        shape: 'Square' | 'Rectangle' | 'Parallelogram' | 'Trapezium' | 'Hexagon' | 'Octagon' | 'Circle';
+        dimensions: {
+          dimensionValue: number;
+          id?: string | null;
+        }[];
+        id?: string | null;
+      }[]
+    | null;
+  cosmeticOptions?: {
+    colouredConcrete?: boolean | null;
+    surfaceFinish?: {
+      trowelled?: boolean | null;
+      brushed?: boolean | null;
+      stamped?: boolean | null;
+      exposedAggregate?: boolean | null;
+    };
+  };
+  polyLinerOptions?: {
+    polyLiner?: boolean | null;
+    polyLinerSpec?: number | null;
+  };
+  slabOptions?: {
+    slabPump?: boolean | null;
+    slabThickness?: number | null;
+    slabSteel?: boolean | null;
+    footingsConcreteSpec?: ('N25' | 'M32') | null;
+  };
+  footingsOptions?: {
+    footingsRequired?: boolean | null;
+    pumpRequired?: boolean | null;
+    footingsWidth?: number | null;
+    footingsDepth?: number | null;
+    footingsSteel?: boolean | null;
+    footingsConcreteSpec?: ('N25' | 'M32') | null;
+  };
+  costs?: {
+    formwork?: number | null;
+    polyLiner?: number | null;
+    slabSteel?: number | null;
+    footingsSteel?: number | null;
+    barChairs?: number | null;
+    slabConcrete?: number | null;
+    slabConcretePump?: number | null;
+    footingsConcrete?: number | null;
+    footingsConcretePump?: number | null;
+    slabConcreteColouredNo?: number | null;
+    slabConcreteFinishTrowelled?: number | null;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -1312,7 +1369,71 @@ export interface UsersSelect<T extends boolean = true> {
  * via the `definition` "defaultValues_select".
  */
 export interface DefaultValuesSelect<T extends boolean = true> {
-  polyLiner?: T;
+  projectType?: T;
+  shapes?:
+    | T
+    | {
+        shape?: T;
+        dimensions?:
+          | T
+          | {
+              dimensionValue?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  cosmeticOptions?:
+    | T
+    | {
+        colouredConcrete?: T;
+        surfaceFinish?:
+          | T
+          | {
+              trowelled?: T;
+              brushed?: T;
+              stamped?: T;
+              exposedAggregate?: T;
+            };
+      };
+  polyLinerOptions?:
+    | T
+    | {
+        polyLiner?: T;
+        polyLinerSpec?: T;
+      };
+  slabOptions?:
+    | T
+    | {
+        slabPump?: T;
+        slabThickness?: T;
+        slabSteel?: T;
+        footingsConcreteSpec?: T;
+      };
+  footingsOptions?:
+    | T
+    | {
+        footingsRequired?: T;
+        pumpRequired?: T;
+        footingsWidth?: T;
+        footingsDepth?: T;
+        footingsSteel?: T;
+        footingsConcreteSpec?: T;
+      };
+  costs?:
+    | T
+    | {
+        formwork?: T;
+        polyLiner?: T;
+        slabSteel?: T;
+        footingsSteel?: T;
+        barChairs?: T;
+        slabConcrete?: T;
+        slabConcretePump?: T;
+        footingsConcrete?: T;
+        footingsConcretePump?: T;
+        slabConcreteColouredNo?: T;
+        slabConcreteFinishTrowelled?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
