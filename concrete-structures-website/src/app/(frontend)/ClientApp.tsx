@@ -12,37 +12,88 @@ import { useState } from 'react';
 export default function App() {
     const [paraText, setParaText] = useState("");
     const [list, setList] = useState<[number[], number[], number[], number, number, number]>([[0], [0], [0], 0, 0, 0]);
+    const [projectTypeLabel, setProjectTypeLabel] = useState("Type");
+    const [shape1Label, setShape1Label] = useState("Shape 1");
+    const [shape2Label, setShape2Label] = useState("Shape 2");
+    const [colouredConcreteLabel, setColouredConcreteLabel] = useState("Coloured concrete");
+    const [surfaceFinishLabel, setSurfaceFinishLabel] = useState("Surface finish");
+    const [polyLinerLabel, setPolyLinerLabel] = useState("Use Poly Liner");
+    const [slabPumpLabel, setSlabPumpLabel] = useState("Use Slab - pump");
+    const [slabSteelLabel, setSlabSteelLabel] = useState("Use Slab steel (square mesh)");
+    const [footingsLabel, setFootingsLabel] = useState("Use footings");
+    const [showFootings, setShowFootings] = useState(controller.get_footings_required()); 
+    const [footingPumpLabel, setFootingPumpLabel] = useState("Use Footing - pump");
+    const [footingSteelLabel, setFootingSteelLabel] = useState("Use Footings steel (trench mesh)");
 
   return (
     <div style={{ padding: 100 }}>
 
       <p>Project type</p>
       <DropdownMenu
-        buttonLabel="Type"
+        buttonLabel={projectTypeLabel}
         items={[
-          { label: "Path", onSelect: () => controller.select_project_type(1) },
-          { label: "Patio", onSelect: () => controller.select_project_type(2) },
-          { label: "Driveway - passenger vehicles", onSelect: () => controller.select_project_type(3) },
-          { label: "Driveway - commercial vehicles", onSelect: () => controller.select_project_type(4) },
-          { label: "Garage slab - passenger vehicles", onSelect: () => controller.select_project_type(5) },
-          { label: "Garage slab - commercial vehicles", onSelect: () => controller.select_project_type(6) },
-        ]}
+          { label: "Path", onSelect: () => {
+              controller.select_project_type(1);
+              setProjectTypeLabel("Path");
+          }},
+          { label: "Patio", onSelect: () => {
+              controller.select_project_type(2);
+              setProjectTypeLabel("Patio");
+          }},
+          { label: "Driveway - passenger vehicles", onSelect: () => {
+              controller.select_project_type(3);
+              setProjectTypeLabel("Driveway - passenger vehicles");
+          }},
+          { label: "Driveway - commercial vehicles", onSelect: () => {
+              controller.select_project_type(4);
+              setProjectTypeLabel("Driveway - commercial vehicles");
+          }},
+          { label: "Garage slab - passenger vehicles", onSelect: () => {
+              controller.select_project_type(5);
+              setProjectTypeLabel("Garage slab - passenger vehicles");
+          }},
+          { label: "Garage slab - commercial vehicles", onSelect: () => {
+              controller.select_project_type(6);
+              setProjectTypeLabel("Garage slab - commercial vehicles");
+          }},
+      ]}
       />
 
       <br/>
 
       <p>Project shape 1</p>
       <DropdownMenu
-        buttonLabel="Shape 1"
+        buttonLabel={shape1Label}
         items={[
-          { label: "Rectangle", onSelect: () => controller.select_project_shape("RECTANGLE") },
-          { label: "Square", onSelect: () => controller.select_project_shape("SQUARE") },
-          { label: "Parallelogram", onSelect: () => controller.select_project_shape("PARALLELOGRAM") },
-          { label: "Trapezium", onSelect: () => controller.select_project_shape("TRAPEZIUM") },
-          { label: "Hexagon", onSelect: () => controller.select_project_shape("HEXAGON") },
-          { label: "Octagon", onSelect: () => controller.select_project_shape("OCTAGON") },
-          { label: "Circle", onSelect: () => controller.select_project_shape("CIRCLE") },
-        ]}
+          { label: "Rectangle", onSelect: () => {
+              controller.select_project_shape("RECTANGLE");
+              setShape1Label("Rectangle");
+          }},
+          { label: "Square", onSelect: () => {
+              controller.select_project_shape("SQUARE");
+              setShape1Label("Square");
+          }},
+          { label: "Parallelogram", onSelect: () => {
+              controller.select_project_shape("PARALLELOGRAM");
+              setShape1Label("Parallelogram");
+          }},
+          { label: "Trapezium", onSelect: () => {
+              controller.select_project_shape("TRAPEZIUM");
+              setShape1Label("Trapezium");
+          }},
+          { label: "Hexagon", onSelect: () => {
+              controller.select_project_shape("HEXAGON");
+              setShape1Label("Hexagon");
+          }},
+          { label: "Octagon", onSelect: () => {
+              controller.select_project_shape("OCTAGON");
+              setShape1Label("Octagon");
+          }},
+          { label: "Circle", onSelect: () => {
+              controller.select_project_shape("CIRCLE");
+              setShape1Label("Circle");
+          }},
+      ]}
       />
 
       <br/>
@@ -57,16 +108,37 @@ export default function App() {
 
       <p>Project shape 2</p>
       <DropdownMenu
-        buttonLabel="Shape 2"
-        items={[
-          { label: "Rectangle", onSelect: () => controller.select_project_shape("RECTANGLE") },
-          { label: "Square", onSelect: () => controller.select_project_shape("SQUARE") },
-          { label: "Parallelogram", onSelect: () => controller.select_project_shape("PARALLELOGRAM") },
-          { label: "Trapezium", onSelect: () => controller.select_project_shape("TRAPEZIUM") },
-          { label: "Hexagon", onSelect: () => controller.select_project_shape("HEXAGON") },
-          { label: "Octagon", onSelect: () => controller.select_project_shape("OCTAGON") },
-          { label: "Circle", onSelect: () => controller.select_project_shape("CIRCLE") },
-        ]}
+         buttonLabel={shape2Label}
+                items={[
+                    { label: "Rectangle", onSelect: () => {
+                        controller.select_project_shape("RECTANGLE");
+                        setShape2Label("Rectangle");
+                    }},
+                    { label: "Square", onSelect: () => {
+                        controller.select_project_shape("SQUARE");
+                        setShape2Label("Square");
+                    }},
+                    { label: "Parallelogram", onSelect: () => {
+                        controller.select_project_shape("PARALLELOGRAM");
+                        setShape2Label("Parallelogram");
+                    }},
+                    { label: "Trapezium", onSelect: () => {
+                        controller.select_project_shape("TRAPEZIUM");
+                        setShape2Label("Trapezium");
+                    }},
+                    { label: "Hexagon", onSelect: () => {
+                        controller.select_project_shape("HEXAGON");
+                        setShape2Label("Hexagon");
+                    }},
+                    { label: "Octagon", onSelect: () => {
+                        controller.select_project_shape("OCTAGON");
+                        setShape2Label("Octagon");
+                    }},
+                    { label: "Circle", onSelect: () => {
+                        controller.select_project_shape("CIRCLE");
+                        setShape2Label("Circle");
+                    }},
+                ]}
       />
 
       <br/>
@@ -88,48 +160,82 @@ export default function App() {
 
       <p>Cosmetic options</p>
       <DropdownMenu
-        buttonLabel="Coloured concrete"
-        items={[
-          { label: "Yes", onSelect: () => controller.select_coloured_concrete(true) },
-          { label: "No", onSelect: () => {controller.select_coloured_concrete(false) 
-            controller.get_project_totals()
-          }},
-        ]}
+        buttonLabel={colouredConcreteLabel}
+                items={[
+                    { label: "Yes", onSelect: () => {
+                        controller.select_coloured_concrete(true);
+                        setColouredConcreteLabel("Yes");
+                        setList(controller.get_project_totals());
+                        setParaText(controller.total_cost().toString());
+                    }},
+                    { label: "No", onSelect: () => {
+                        controller.select_coloured_concrete(false);
+                        controller.get_project_totals();
+                        setColouredConcreteLabel("No");
+                        setList(controller.get_project_totals());
+                        setParaText(controller.total_cost().toString());
+                    }},
+                ]}
       />
 
       <DropdownMenu
-        buttonLabel="Surface finish"
-        items={[
-          { label: "Trowelled", onSelect: () => controller.select_concrete_finish("trowelled") },
-          { label: "Brushed", onSelect: () => controller.select_concrete_finish("brushed") },
-          { label: "Stamped", onSelect: () => controller.select_concrete_finish("stamped") },
-          { label: "Exposed aggregate", onSelect: () => controller.select_concrete_finish("exposed aggregate") },
-        ]}
+         buttonLabel={surfaceFinishLabel}
+                items={[
+                    { label: "Trowelled", onSelect: () => {
+                        controller.select_concrete_finish("trowelled");
+                        setSurfaceFinishLabel("Trowelled");
+                    }},
+                    { label: "Brushed", onSelect: () => {
+                        controller.select_concrete_finish("brushed");
+                        setSurfaceFinishLabel("Brushed");
+                    }},
+                    { label: "Stamped", onSelect: () => {
+                        controller.select_concrete_finish("stamped");
+                        setSurfaceFinishLabel("Stamped");
+                    }},
+                    { label: "Exposed aggregate", onSelect: () => {
+                        controller.select_concrete_finish("exposed aggregate");
+                        setSurfaceFinishLabel("Exposed aggregate");
+                    }},
+                ]}
       />
 
       <br/>
 
       <p>Inputs for Garage slab - commercial vehicles</p>
       <DropdownMenu
-        buttonLabel="Use Poly Liner"
-        items={[
-          { label: "Yes", onSelect: () => controller.select_poly_liner(true) },
-          { label: "No", onSelect: () => controller.select_poly_liner(false) },
-        ]}
+       buttonLabel={polyLinerLabel}
+                items={[
+                    { label: "Yes", onSelect: () => {
+                        controller.select_poly_liner(true);
+                        setPolyLinerLabel("Yes");
+                    }},
+                    { label: "No", onSelect: () => {
+                        controller.select_poly_liner(false);
+                        setPolyLinerLabel("No");
+                    }},
+                ]}
       />
 
       <TextBoxUserInput
         explanation="Poly liner spec (mm)"
         onEnter={(val) => controller.select_poly_liner_spec(Number(val))}
       />
-
-      <DropdownMenu
-        buttonLabel="Use Slab - pump"
-        items={[
-          { label: "Yes", onSelect: () => controller.select_slab_pump(true) },
-          { label: "No", onSelect: () => controller.select_slab_pump(false) },
-        ]}
-      />
+      { showFootings && (
+        <DropdownMenu
+          buttonLabel={slabPumpLabel}
+                  items={[
+                      { label: "Yes", onSelect: () => {
+                          controller.select_slab_pump(true);
+                          setSlabPumpLabel("Yes");
+                      }},
+                      { label: "No", onSelect: () => {
+                          controller.select_slab_pump(false);
+                          setSlabPumpLabel("No");
+                      }},
+                  ]}
+        />
+      )}
 
       <TextBoxUserInput
         explanation="Slab thickness"
@@ -137,11 +243,17 @@ export default function App() {
       />
 
       <DropdownMenu
-        buttonLabel="Use Slab steel (square mesh)"
-        items={[
-          { label: "Yes", onSelect: () => controller.select_slab_steel(true) },
-          { label: "No", onSelect: () => controller.select_slab_steel(false) },
-        ]}
+        buttonLabel={slabSteelLabel}
+                items={[
+                    { label: "Yes", onSelect: () => {
+                        controller.select_slab_steel(true);
+                        setSlabSteelLabel("Yes");
+                    }},
+                    { label: "No", onSelect: () => {
+                        controller.select_slab_steel(false);
+                        setSlabSteelLabel("No");
+                    }},
+                ]}
       />
 
       <TextBoxUserInput
@@ -150,21 +262,35 @@ export default function App() {
       />
 
       <DropdownMenu
-        buttonLabel="Use footings"
-        items={[
-          { label: "Yes", onSelect: () => controller.select_footings(true) },
-          { label: "No", onSelect: () => controller.select_footings(false) },
-        ]}
+        buttonLabel={footingsLabel}
+          items={[
+              { label: "Yes", onSelect: () => {
+                  controller.select_footings(true);
+                  setFootingsLabel("Yes");
+                  setShowFootings(true);
+              }},
+              { label: "No", onSelect: () => {
+                  controller.select_footings(false);
+                  setFootingsLabel("No");
+                  setShowFootings(false);
+              }},
+          ]}
       />
 
       { controller.get_footings_required() && (
         <div>
           <DropdownMenu
-            buttonLabel="Use Footing - pump"
-            items={[
-              { label: "Yes", onSelect: () => controller.select_footings_pump(true) },
-              { label: "No", onSelect: () => controller.select_footings_pump(false) },
-            ]}
+            buttonLabel={footingPumpLabel}
+              items={[
+                  { label: "Yes", onSelect: () => {
+                      controller.select_footings_pump(true);
+                      setFootingPumpLabel("Yes");
+                  }},
+                  { label: "No", onSelect: () => {
+                      controller.select_footings_pump(false);
+                      setFootingPumpLabel("No");
+                  }},
+              ]}
           />
 
           <TextBoxUserInput
@@ -178,11 +304,17 @@ export default function App() {
           />
 
           <DropdownMenu
-            buttonLabel="Use Footings steel (trench mesh)"
-            items={[
-              { label: "Yes", onSelect: () => controller.select_footings_steel(true) },
-              { label: "No", onSelect: () => controller.select_footings_steel(false) },
-            ]}
+            buttonLabel={footingSteelLabel}
+              items={[
+                  { label: "Yes", onSelect: () => {
+                      controller.select_footings_steel(true);
+                      setFootingSteelLabel("Yes");
+                  }},
+                  { label: "No", onSelect: () => {
+                      controller.select_footings_steel(false);
+                      setFootingSteelLabel("No");
+                  }},
+              ]}
           />
 
           <TextBoxUserInput
