@@ -31,7 +31,8 @@ export function area_calculation(total_area: number, costs: [number, number]): n
  * @param costs List with the first option as the hire cost and the second as the minimum cost
  * @returns The maximum of the hire and minimum cost
  */
-export function pump_calculations(costs: [number, number]): number {
+export function pump_calculations(costs: [number, number], footings_required: boolean): number {
+    if (!footings_required) return 0;
     return Math.max(costs[0], costs[1]);
 }
 
@@ -52,7 +53,8 @@ export function volume_calculation(total_volume: number, costs: [number, number]
  * @param costs List with the first option as the cost per unit and the second as the minimum cost
  * @returns The maximum out of the calculated unit cost and the minimum cost
  */
-export function footings_formwork_calculation(total_perimiter: number, costs: [number, number]): number {
+export function footings_formwork_calculation(total_perimiter: number, costs: [number, number], footings_required: boolean): number {
+    if (!footings_required) return 0;
     const unit_cost = (total_perimiter / 1000) * 2 * costs[0];
     return Math.max(unit_cost, costs[1]);
 }
@@ -64,7 +66,8 @@ export function footings_formwork_calculation(total_perimiter: number, costs: [n
  * @param costs List with the first option as the cost per unit and the second as the minimum cost
  * @returns The maximum out of the calculated unit cost and the minimum cost
  */
-export function footings_steel_bar_chairs(total_area: number, footing_width: number, costs: [number, number]): number {
+export function footings_steel_bar_chairs(total_area: number, footing_width: number, costs: [number, number], footings_required: boolean): number {
+    if (!footings_required) return 0;
     const unit_cost = ((total_area / footing_width) / (1000 ** 2)) * costs[0];
     return Math.max(unit_cost, costs[1]);
 }
@@ -77,7 +80,8 @@ export function footings_steel_bar_chairs(total_area: number, footing_width: num
  * @param costs List with the first option as the cost per unit and the second as the minimum cost
  * @returns 
  */
-export function footings_concrete(total_perimiter: number, footing_width: number, footing_depth: number, costs: [number, number]): number {
+export function footings_concrete(total_perimiter: number, footing_width: number, footing_depth: number, costs: [number, number], footings_required: boolean): number {
+    if (!footings_required) return 0;
     const unit_cost = ((total_perimiter * footing_depth * footing_width) / (1000 ** 3)) * costs[0];
     return Math.max(unit_cost, costs[1]);
 }

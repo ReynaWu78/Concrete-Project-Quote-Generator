@@ -23,12 +23,13 @@ export class Controller {
     public select_project_type(project_type: number) {
         if (project_type === 0) { return ;}
         const num = Number(project_type);
+        this.garage_slab_project = new Garage_Slab_commercial(project_type);
         this.analysis.project_type_selection(num);
     }
 
     public select_project_shape(project_shape: string) {
         if (project_shape === "") { return ;}
-        let s = String(project_shape)
+        const s = String(project_shape)
         this.analysis.project_shape_selection(s);
     }
     
@@ -39,16 +40,14 @@ export class Controller {
     }
     
     public get_project_totals(): [number[], number[], number[], number, number, number] {
-        const src = this.analysis.project_totals(); // [p[], a[], v[], pLast, aLast, vLast]
-
-        // Deep copy the 3 inner arrays; pass numbers through
+        const temp = this.analysis.project_totals();
         const out: [number[], number[], number[], number, number, number] = [
-            [...src[0]],
-            [...src[1]],
-            [...src[2]],
-            src[3],
-            src[4],
-            src[5],
+            [...temp[0]],
+            [...temp[1]],
+            [...temp[2]],
+            temp[3],
+            temp[4],
+            temp[5],
         ];
 
         return out;
@@ -210,31 +209,31 @@ export class Controller {
     }
 
     public temp() {
-        let formwork = perimiter_calculation(this.analysis.project_totals()[3], this.project_costs.get_formwork());
+        const formwork = perimiter_calculation(this.analysis.project_totals()[3], this.project_costs.get_formwork());
         console.log("Formwork cost ", formwork);
-        let poly_liner = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_poly_liner());
+        const poly_liner = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_poly_liner());
         console.log("poly liner ", poly_liner);
-        let slab_steel = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_slab_steel());
+        const slab_steel = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_slab_steel());
         console.log("slab steel ", slab_steel);
-        let slab_bar_chairs = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_bar_chairs());
+        const slab_bar_chairs = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_bar_chairs());
         console.log("slab bar chairs ", slab_bar_chairs);
-        let slab_pump = pump_calculations(this.project_costs.get_slab_concete_pump());
+        const slab_pump = pump_calculations(this.project_costs.get_slab_concete_pump(), true);
         console.log("slab pump ", slab_pump);
-        let slab_supply_fix = volume_calculation(this.analysis.project_totals()[5], this.project_costs.get_slab_concrete());
+        const slab_supply_fix = volume_calculation(this.analysis.project_totals()[5], this.project_costs.get_slab_concrete());
         console.log("slab supply & fix ", slab_supply_fix);
-        let slab_concrete_finish = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_slab_concrete_finished());
+        const slab_concrete_finish = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_slab_concrete_finished());
         console.log("slab concrete finish ", slab_concrete_finish);
-        let slab_concrete_colour = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_slab_coloured_concrete());
+        const slab_concrete_colour = area_calculation(this.analysis.project_totals()[4], this.project_costs.get_slab_coloured_concrete());
         console.log("slab concrete colour ", slab_concrete_colour);
-        let footings_formwork = footings_formwork_calculation(this.analysis.project_totals()[3], this.project_costs.get_formwork());
+        const footings_formwork = footings_formwork_calculation(this.analysis.project_totals()[3], this.project_costs.get_formwork(), this.garage_slab_project.get_footings_required());
         console.log("footings_formwork ", footings_formwork);
-        let footings_pump = pump_calculations(this.project_costs.get_footings_concrete_pump());
+        const footings_pump = pump_calculations(this.project_costs.get_footings_concrete_pump(), this.garage_slab_project.get_footings_required());
         console.log("footings pump ", footings_pump);
-        let footings_steel = perimiter_calculation(this.analysis.project_totals()[3], this.project_costs.get_footing_steel());
+        const footings_steel = perimiter_calculation(this.analysis.project_totals()[3], this.project_costs.get_footing_steel());
         console.log("footings steel ", footings_steel);
-        let bar_chairs = footings_steel_bar_chairs(this.analysis.project_totals()[4], this.garage_slab_project.get_footings_width(), this.project_costs.get_bar_chairs());
+        const bar_chairs = footings_steel_bar_chairs(this.analysis.project_totals()[4], this.garage_slab_project.get_footings_width(), this.project_costs.get_bar_chairs(), this.garage_slab_project.get_footings_required());
         console.log("footings bar chairs ", bar_chairs);
-        let footings_supply_fix = footings_concrete(this.analysis.project_totals()[3], this.garage_slab_project.get_footings_width(), this.garage_slab_project.get_footings_depth(), this.project_costs.get_footings_concrete());
+        const footings_supply_fix = footings_concrete(this.analysis.project_totals()[3], this.garage_slab_project.get_footings_width(), this.garage_slab_project.get_footings_depth(), this.project_costs.get_footings_concrete(), this.garage_slab_project.get_footings_required());
         console.log("footings supply & fix ", footings_supply_fix);
     }
 
@@ -243,15 +242,15 @@ export class Controller {
         area_calculation(this.analysis.project_totals()[4], this.project_costs.get_poly_liner()) + 
         area_calculation(this.analysis.project_totals()[4], this.project_costs.get_slab_steel()) +
         area_calculation(this.analysis.project_totals()[4], this.project_costs.get_bar_chairs()) +
-        pump_calculations(this.project_costs.get_slab_concete_pump()) +
+        pump_calculations(this.project_costs.get_slab_concete_pump(), true) +
         volume_calculation(this.analysis.project_totals()[5], this.project_costs.get_slab_concrete()) +
         area_calculation(this.analysis.project_totals()[4], this.project_costs.get_slab_concrete_finished()) +
         area_calculation(this.analysis.project_totals()[4], this.project_costs.get_slab_coloured_concrete()) +
-        footings_formwork_calculation(this.analysis.project_totals()[3], this.project_costs.get_formwork()) +
-        pump_calculations(this.project_costs.get_footings_concrete_pump()) +
+        footings_formwork_calculation(this.analysis.project_totals()[3], this.project_costs.get_formwork(), this.garage_slab_project.get_footings_required()) +
+        pump_calculations(this.project_costs.get_footings_concrete_pump(), this.garage_slab_project.get_footings_required()) +
         perimiter_calculation(this.analysis.project_totals()[3], this.project_costs.get_footing_steel()) +
-        footings_steel_bar_chairs(this.analysis.project_totals()[4], this.garage_slab_project.get_footings_width(), this.project_costs.get_bar_chairs()) +
-        footings_concrete(this.analysis.project_totals()[3], this.garage_slab_project.get_footings_width(), this.garage_slab_project.get_footings_depth(), this.project_costs.get_footings_concrete());
+        footings_steel_bar_chairs(this.analysis.project_totals()[4], this.garage_slab_project.get_footings_width(), this.project_costs.get_bar_chairs(), this.garage_slab_project.get_footings_required()) +
+        footings_concrete(this.analysis.project_totals()[3], this.garage_slab_project.get_footings_width(), this.garage_slab_project.get_footings_depth(), this.project_costs.get_footings_concrete(), this.garage_slab_project.get_footings_required());
     }
     
 }

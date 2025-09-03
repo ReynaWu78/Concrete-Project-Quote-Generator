@@ -5,7 +5,7 @@ import {
   trapezoidPerimeter, 
   polygonPerimeter, 
   ShapePerimeterDict
-} from './perimeters'
+} from '@/utilities/utils/perimeters'
 
 describe('Perimeter Calculations', () => {
   describe('ShapePerimiterDict', () => {

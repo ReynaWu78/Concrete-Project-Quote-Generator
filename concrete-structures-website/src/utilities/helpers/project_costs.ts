@@ -85,6 +85,7 @@ export default class Project_costs {
     public footings_required(required: boolean): void {
         this.requirer(required, this.footings_concrete);
         this.requirer(required, this.footing_steel);
+        this.requirer(required, this.footings_concrete_pump);
     }
 
     /**
@@ -136,7 +137,7 @@ export default class Project_costs {
         if (!required) {
             value[0] = 0;
             value[1] = 0;
-        }
+        } 
     }
 
     /**

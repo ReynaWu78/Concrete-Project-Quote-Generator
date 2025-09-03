@@ -1,12 +1,6 @@
+import { circleArea, hexagonArea, octagonArea, rectangleArea, ShapeAreaDict, trapezoidArea } from '@/utilities/utils/areas'
 import { describe, it, expect } from 'vitest'
-import { 
-  rectangleArea, 
-  circleArea, 
-  trapezoidArea, 
-  hexagonArea, 
-  octagonArea, 
-  ShapeAreaDict
-} from './areas'
+
 
 describe('Area Calculations', () => {
   describe('ShapeAreaDict', () => {

@@ -1,7 +1,6 @@
 "use client";
 
 import DropdownMenu from '@/components/components/DropdownMenu';
-import PageTemplate, { generateMetadata } from './[slug]/page'
 import { controller } from '@/utilities/helpers/controller';
 import TotalsParagraph from '@/components/components/TotalParagraph';
 import TextBoxUserInput from '@/components/components/TextBoxUserInput';
