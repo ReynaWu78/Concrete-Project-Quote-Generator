@@ -253,7 +253,7 @@ export default function CalculatorForm() {
             
             {/* Shape Type Selector */}
             <label>
-              Shape Type
+              Shape Type{' '}
               <select {...register(`shapes.${index}.shape`)}>
                 <option value="Square">Square</option>
                 <option value="Rectangle">Rectangle</option>
@@ -268,7 +268,7 @@ export default function CalculatorForm() {
 
             {/* Dynamic Dimensions Inputs */}
             <div>
-              <label>Dimensions (m)</label>
+              <label>Dimensions (mm)</label>
               {/* Nested mapping for dimensions */}
               {getValues(`shapes.${index}.dimensions`)?.map((dim, dimIndex) => {
                 const currentShapeType = getValues(`shapes.${index}.shape`);
