@@ -1,6 +1,8 @@
 // Template: React Hook Form default values per project type
 // Fill in the placeholder values where marked (/* FILL */)
 
+import { truncate } from "node:fs";
+
 export interface Dimension { dimensionValue: number | null }
 export interface Shape { shape: string | null; dimensions: Dimension[] }
 
@@ -141,9 +143,9 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
     polyLinerOptions: { polyLiner: false, polyLinerSpec: null },
     slabOptions: {
       slabPump: true,
-      slabThickness: null, // /* FILL */
+      slabThickness: 150, // /* FILL */
       slabSteel: true,
-      concreteSpec: null,
+      concreteSpec: 'N25',
     },
     footingsOptions: {
       footingsRequired: false,
@@ -151,7 +153,7 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
       footingsWidth: null,
       footingsDepth: null,
       footingsSteel: false,
-      concreteSpec: null,
+      concreteSpec: 'N25',
     },
     costs: {...costData},
     minimums: {...minimumData},
@@ -165,12 +167,12 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
       colouredConcrete: false,
       surfaceFinish: null // nothing selected initially
     },
-    polyLinerOptions: { polyLiner: false, polyLinerSpec: null },
+    polyLinerOptions: { polyLiner: true, polyLinerSpec: 10 },
     slabOptions: {
       slabPump: true,
-      slabThickness: null, // /* FILL */
-      slabSteel: false,
-      concreteSpec: null,
+      slabThickness: 150, // /* FILL */
+      slabSteel: true,
+      concreteSpec: 'N25',
     },
     footingsOptions: {
       footingsRequired: false,
@@ -178,7 +180,7 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
       footingsWidth: null,
       footingsDepth: null,
       footingsSteel: false,
-      concreteSpec: null,
+      concreteSpec: 'N25',
     },
     costs: {...costData},
     minimums: {...minimumData},
@@ -192,12 +194,12 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
       colouredConcrete: false,
       surfaceFinish: null // nothing selected initially
     },
-    polyLinerOptions: { polyLiner: false, polyLinerSpec: null },
+    polyLinerOptions: { polyLiner: true, polyLinerSpec: 10 },
     slabOptions: {
       slabPump: true,
-      slabThickness: null, // /* FILL */
-      slabSteel: false,
-      concreteSpec: null,
+      slabThickness: 200, // /* FILL */
+      slabSteel: true,
+      concreteSpec: 'N32',
     },
     footingsOptions: {
       footingsRequired: false,
@@ -205,7 +207,7 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
       footingsWidth: null,
       footingsDepth: null,
       footingsSteel: false,
-      concreteSpec: null,
+      concreteSpec: 'N32',
     },
     costs: {...costData},
     minimums: {...minimumData},
@@ -219,20 +221,20 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
       colouredConcrete: false,
       surfaceFinish: null // nothing selected initially
     },
-    polyLinerOptions: { polyLiner: false, polyLinerSpec: null },
+    polyLinerOptions: { polyLiner: true, polyLinerSpec: 15 },
     slabOptions: {
       slabPump: true,
-      slabThickness: null, // /* FILL */
-      slabSteel: false,
-      concreteSpec: null,
+      slabThickness: 150, // /* FILL */
+      slabSteel: true,
+      concreteSpec: 'N32',
     },
     footingsOptions: {
-      footingsRequired: false,
-      pumpRequired: false,
-      footingsWidth: null,
-      footingsDepth: null,
-      footingsSteel: false,
-      concreteSpec: null,
+      footingsRequired: true,
+      pumpRequired: true,
+      footingsWidth: 300,
+      footingsDepth: 300,
+      footingsSteel: true,
+      concreteSpec: 'N32',
     },
     costs: {...costData},
     minimums: {...minimumData},
@@ -246,20 +248,20 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
       colouredConcrete: false,
       surfaceFinish: null // nothing selected initially
     },
-    polyLinerOptions: { polyLiner: false, polyLinerSpec: null },
+    polyLinerOptions: { polyLiner: true, polyLinerSpec: 15 },
     slabOptions: {
       slabPump: true,
-      slabThickness: null, // /* FILL */
-      slabSteel: false,
-      concreteSpec: null,
+      slabThickness: 200, // /* FILL */
+      slabSteel: true,
+      concreteSpec: 'N32',
     },
     footingsOptions: {
-      footingsRequired: false,
-      pumpRequired: false,
-      footingsWidth: null,
-      footingsDepth: null,
-      footingsSteel: false,
-      concreteSpec: null,
+      footingsRequired: true,
+      pumpRequired: true,
+      footingsWidth: 400,
+      footingsDepth: 300,
+      footingsSteel: true,
+      concreteSpec: 'N32',
     },
     costs: {...costData},
     minimums: {...minimumData},
@@ -276,9 +278,9 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
     polyLinerOptions: { polyLiner: false, polyLinerSpec: null },
     slabOptions: {
       slabPump: true,
-      slabThickness: null, // /* FILL */
+      slabThickness: 100, // /* FILL */
       slabSteel: false,
-      concreteSpec: null,
+      concreteSpec: 'N25',
     },
     footingsOptions: {
       footingsRequired: false,
@@ -286,7 +288,7 @@ export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
       footingsWidth: null,
       footingsDepth: null,
       footingsSteel: false,
-      concreteSpec: null,
+      concreteSpec: 'N25',
     },
     costs: {...costData},
     minimums: {...minimumData},
