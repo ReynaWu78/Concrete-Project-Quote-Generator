@@ -193,6 +193,8 @@ export default function CalculatorForm() {
   const onSubmit = async (data: any) => {
     setLoading(true);
 
+    console.log(data);
+
     // POST directly to your Payload collection endpoint (you said this already works)
     const res = await fetch("/api/defaultValues", {
       method: "POST",

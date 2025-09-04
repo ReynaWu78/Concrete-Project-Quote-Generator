@@ -194,7 +194,7 @@ export interface DefaultValue {
     slabPump?: boolean | null;
     slabThickness?: number | null;
     slabSteel?: boolean | null;
-    concreteSpec?: ('N25' | 'M32') | null;
+    concreteSpec?: ('N25' | 'N32') | null;
   };
   footingsOptions?: {
     footingsRequired?: boolean | null;
@@ -202,7 +202,7 @@ export interface DefaultValue {
     footingsWidth?: number | null;
     footingsDepth?: number | null;
     footingsSteel?: boolean | null;
-    concreteSpec?: ('N25' | 'M32') | null;
+    concreteSpec?: ('N25' | 'N32') | null;
   };
   costs?: {
     formwork?: number | null;

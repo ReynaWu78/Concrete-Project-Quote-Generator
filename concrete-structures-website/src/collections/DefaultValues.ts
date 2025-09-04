@@ -44,7 +44,7 @@ export const concreteSpec: Field[] = [
         type: 'select',
         options: [
             'N25',
-            'M32'
+            'N32'
         ] 
     },
 ]
@@ -420,10 +420,11 @@ export function calculateFootingsSteelBarChairCost(totalPerimeter: number, paylo
 
 export function calculateFootingsConcreteSupplycost(totalPerimeter: number, payload: any) {
 
-  const cost = totalPerimeter * (payload.footingsOptions.footingsWidth/1000)*(payload.footingsOptions.footingsDepth/1000);
+  const footingsTotalVolume = totalPerimeter * (payload.footingsOptions.footingsWidth/1000)*(payload.footingsOptions.footingsDepth/1000);
+  const footingsCost = footingsTotalVolume * payload.costs.footingsConcrete;
   const minCost = payload.minimums.footingsConcrete;
 
-  return Math.max(cost, minCost);
+  return Math.max(footingsCost, minCost);
 
 }
 
