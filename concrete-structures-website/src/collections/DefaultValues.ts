@@ -427,7 +427,7 @@ export function calculateFootingsConcreteSupplycost(totalPerimeter: number, payl
 
 }
 
-async function calculateCost(payload: any): Promise<number> {
+export async function calculateCost(payload: any): Promise<number> {
   // TODO: maths
 
   // Get the total perimeter, area, and volume
@@ -507,3 +507,5 @@ async function calculateCost(payload: any): Promise<number> {
   return totalCost;
 
 }
+
+
