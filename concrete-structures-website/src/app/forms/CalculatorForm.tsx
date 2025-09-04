@@ -14,6 +14,17 @@ const shapeDimensionConfig: Record<string, number> = {
   Circle: 1,    // (radius)
 };
 
+// Descriptive messages for specific shape sides
+const shapeDimensionLabelsConfig: Record<string, string[]> = {
+  Square: ["Length side"],
+  Rectangle: ["Length side 1", "Length side 2"],
+  Parallelogram: ["Length horizontal side", "Length inclined side", "Vertical height"],
+  Trapezium: ["Length long horizontal", "Length short horizontal", "Length long inclined side", "Length short inclined side", "Vertical height"],
+  Hexagon: ["Length of any side"],
+  Octagon: ["Length of any side"],
+  Circle: ["Radius of circle"],
+};
+
 const costData = {
   formwork: { unit: "$/lineal m", cost: 1.0, minimum: 50 },
   polyLiner10: { unit: "$/m2", cost: 2.0, minimum: 51 },
@@ -220,7 +231,7 @@ export default function CalculatorForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="form">
       {/* Project Type */}
       <div>
-        <label>Project Type</label>
+        <label>Project Type</label>{' '}
         <select {...register("projectType")}>
           <option value="Path">Path</option>
           <option value="Patio">Patio</option>
@@ -259,19 +270,27 @@ export default function CalculatorForm() {
             <div>
               <label>Dimensions (m)</label>
               {/* Nested mapping for dimensions */}
-              {getValues(`shapes.${index}.dimensions`)?.map((dim, dimIndex) => (
-                <div key={dimIndex} style={{ marginTop: '5px' }}>
-                   <input
-                    type="number"
-                    step="any"
-                    placeholder={`Dimension ${dimIndex + 1}`}
-                    {...register(`shapes.${index}.dimensions.${dimIndex}.dimensionValue`, {
-                        valueAsNumber: true,
-                    })}
-                  />
-                </div>
-              ))}
+              {getValues(`shapes.${index}.dimensions`)?.map((dim, dimIndex) => {
+                const currentShapeType = getValues(`shapes.${index}.shape`);
+                const dimensionLabel = shapeDimensionLabelsConfig[currentShapeType]?.[dimIndex] || `Dimension ${dimIndex + 1}`;
+                return (
+                  <div key={dimIndex} style={{ marginTop: '5px' }}>
+                    <label>
+                      {dimensionLabel}:{' '}
+                      <input
+                        type="number"
+                        step="any"
+                        placeholder={dimensionLabel}
+                        {...register(`shapes.${index}.dimensions.${dimIndex}.dimensionValue`, {
+                            valueAsNumber: true,
+                        })}
+                      />
+                    </label>
+                  </div>
+                );
+              })}
             </div>
+            
 
             {/* Remove Shape Button */}
             {shapeFields.length > 1 && (
@@ -308,7 +327,7 @@ export default function CalculatorForm() {
         </label>
 
         <label>
-          Surface Finish
+          Surface Finish{' '}
           <select {...register("cosmeticOptions.surfaceFinish")}>
             <option value="trowelled">Trowelled</option>
             <option value="brushed">Brushed</option>
@@ -351,7 +370,7 @@ export default function CalculatorForm() {
           <br></br>
         </label>
 
-        <label>Slab Thickness</label>
+        <label>Slab Thickness</label>{' '}
         <input type="number" {...register("slabOptions.slabThickness")} />
           <br></br>
 
@@ -362,7 +381,7 @@ export default function CalculatorForm() {
         </label>
 
         <label>
-          <span>Slab Concrete Spec</span>
+          <span>Slab Concrete Spec</span>{' '}
           <input type="text" {...register("slabOptions.concreteSpec")} />
         </label>
       </div>
