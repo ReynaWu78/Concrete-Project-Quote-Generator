@@ -229,8 +229,42 @@ export default function CalculatorForm() {
 
     setLoading(false);
   };
+  // Sidebar sections
+  const sections = [
+    { id: "project-type", label: "Project Type" },
+    { id: "project-geometry", label: "Project Geometry" },
+    { id: "cosmetic-options", label: "Cosmetic Options" },
+    { id: "polyliner-options", label: "Poly Liner Options" },
+    { id: "slab-options", label: "Slab Options" },
+    { id: "footings-options", label: "Footings Options" },
+    { id: "costs", label: "Costs" },
+  ];
+
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   return (
+    <div className="flex">
+        {/* Sidebar */}
+        <aside className="w-48 sticky top-4 h-screen p-4 bg-gray-50 rounded-lg shadow-md mr-6">
+          <h2 className="font-bold text-lg mb-4">Jump To</h2>
+          <ul className="space-y-2">
+            {sections.map((section) => (
+              <li key={section.id}>
+                <button
+                  onClick={() => scrollToSection(section.id)}
+                  className="text-blue-600 hover:text-blue-800 font-medium transition-colors"
+                >
+                  {section.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </aside>
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-3xl mx-auto p-6 bg-white rounded-xl shadow-md">
       
       <div className="mb-8 text-center">
@@ -241,7 +275,7 @@ export default function CalculatorForm() {
       </div>
       
       {/* Project Type */}
-      <div className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
+      <div id="project-type" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <label className="block font-semibold text-gray-700 mb-2">Project Type</label>
         <select {...register("projectType")} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
           <option value="Path">Path</option>
@@ -255,7 +289,7 @@ export default function CalculatorForm() {
       </div>
 
       {/* Shapes */}
-      <div className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
+      <div id="project-geometry" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <h3 className="block font-semibold text-gray-700 mb-2">Project Geometry</h3>
         {shapeFields.map((field, index) => (
           <div key={field.id} className="border border-gray-300 p-4 mb-4 rounded-lg bg-white shadow-sm">
@@ -334,7 +368,7 @@ export default function CalculatorForm() {
       </div>
 
       {/* Cosmetic Options */}
-      <div className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
+      <div id="cosmetic-options" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <h3 className="font-semibold text-gray-700 text-lg mb-4">Cosmetic Options</h3>
 
         <label className="flex items-center gap-2 mb-4">
@@ -346,7 +380,17 @@ export default function CalculatorForm() {
 
 
         <label className="block">
-          <span className="block text-sm font-medium text-gray-700 mb-1">Surface Finish</span>
+            <span className="block text-sm font-medium text-gray-700 mb-1 flex items-center" /* wraps text and icon together*/>
+            Surface Finish
+            <span className="ml-2 relative group" /*anchors the tooltip to the icon*/>
+              <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
+              </svg>
+              <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-56 p-2 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                Choose the surface finish of the concrete. Options affect texture and appearance.
+              </div>
+            </span>
+          </span>
           <select {...register("cosmeticOptions.surfaceFinish")}
           className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
             <option value="trowelled">Trowelled</option>
@@ -359,8 +403,9 @@ export default function CalculatorForm() {
 
       </div>
 
+
       {/* Polyliner Options */}
-      <div className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
+      <div id="polyliner-options" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <h3 className="font-semibold text-gray-700 text-lg mb-4">Poly Liner Options</h3>
 
         <label className="flex items-center gap-2 mb-4 cursor-pointer">
@@ -395,19 +440,19 @@ export default function CalculatorForm() {
       </div>
 
       {/* Slab Options */}
-      <div className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
+      <div id="slab-options" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <h3 className="font-semibold text-gray-700 text-lg mb-4">Slab Options</h3>
 
         <label className="flex items-center gap-2 mb-4 cursor-pointer">
           <input type="checkbox" {...register("slabOptions.slabPump")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500" />
           <span className="text-gray-700 flex items-center" /* wraps text and icon together*/>
-            Slab Pump Required
+            Slab - Pump Required
             <span className="ml-2 relative group" /*anchors the tooltip to the icon*/>
               <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
               </svg>
               <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-56 p-2 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                A slab pump delivers concrete via a hose to the exact location, reducing manual handling and the need for large vehicles to drive onto delicate areas. Required in difficult to access areas.
+                A concrete pump delivers concrete via a hose to the exact location. Often required in large-scale projects and difficult to access areas.
               </div>
             </span>
           </span>
@@ -430,7 +475,7 @@ export default function CalculatorForm() {
       </div>
 
       {/* Footings options */}
-      <div className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
+      <div id="footings-options" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <h3 className="font-semibold text-gray-700 text-lg mb-4 flex items-center" /* wraps text and icon together*/>
             Footings Options
             <span className="ml-2 relative group" /*anchors the tooltip to the icon*/>
@@ -438,7 +483,7 @@ export default function CalculatorForm() {
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
               </svg>
               <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-56 p-2 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                A footing is used to distribute weight evenly across the entire structure
+                A footing is used to distribute weight evenly across the entire structure.
               </div>
             </span>
           </h3>
@@ -454,7 +499,15 @@ export default function CalculatorForm() {
             <div className="space-y-4">
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" {...register("footingsOptions.pumpRequired")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"/>
-              <span className="text-gray-700 font-medium">Footings Pump Required</span>
+              <span className="text-gray-700 font-medium">Footings - Pump Required</span>
+                <span className="ml-2 relative group" /*anchors the tooltip to the icon*/>
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
+                </svg>
+                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-56 p-2 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                  A concrete pump delivers concrete via a hose to the exact location. Often required in large-scale projects and difficult to access areas.
+                </div>
+              </span>
             </label>
 
             <label className="block">
@@ -470,6 +523,14 @@ export default function CalculatorForm() {
             <label className="flex items-center gap-2 cursor-pointer">
               <input type="checkbox" {...register("footingsOptions.footingsSteel")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"/>
               <span className="text-gray-700 font-medium">Footings Steel (Trench Mesh)</span>
+              <span className="ml-2 relative group" /*anchors the tooltip to the icon*/>
+                <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
+                </svg>
+                <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-56 p-2 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
+                  Trench mesh is used to reinforce the concrete footings.
+                </div>
+              </span>
             </label>
 
             <label className="block mb-0">
@@ -482,7 +543,7 @@ export default function CalculatorForm() {
       </div>
 
       { /* Costs Section Updated with Superscripts */ }
-      <div className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
+      <div id="costs" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <h3 className="font-semibold text-gray-700 text-lg mb-4">Costs</h3>
         
         <div className="grid grid-cols-4 gap-x-4 gap-y-3 items-center">
@@ -578,5 +639,6 @@ export default function CalculatorForm() {
         />
       </div>
     </form>
+    </div>
   );
 }
