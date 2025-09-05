@@ -45,6 +45,11 @@ const costData = {
   concreteFootings: { unit: "$/m3", cost: 400.0, minimum: 58 },
 };
 
+/**
+ * Renders a dynamic form for calculating the cost of concrete projects based on user-defined geometry and options.
+ * It automatically adjusts fields based on selections, updates costs in real-time, and submits the final data to a backend API for calculation.
+ */
+
 export default function CalculatorForm() {
   const { register, handleSubmit, watch, reset, setValue, control, getValues } = useForm<DefaultValuesTemplate>({
     defaultValues: defaultValuesMap["Path"], // initial defaults
@@ -179,10 +184,10 @@ export default function CalculatorForm() {
 
 
   // Resize dimensions whenever shapes array changes OR a shape's type changes
-  useEffect(() => {
+ useEffect(() => {
     if (shapesWatch) {
       shapesWatch.forEach((shape, index) => {
-        // prefer the watched shape type (in case the shape object hasn't updated yet)
+        // Prefer the watched shape type (in case the shape object hasn't updated yet)
         const shapeType = (shapeTypeWatch && shapeTypeWatch[index]) ?? shape.shape;
         const requiredDimensions = shapeDimensionConfig[shapeType] || 1;
         const currentDimensions = shape.dimensions?.length || 0;
@@ -190,14 +195,14 @@ export default function CalculatorForm() {
         if (requiredDimensions !== currentDimensions) {
           // Create a new array with the correct number of dimension fields
           const newDimensions = Array.from({ length: requiredDimensions }, () => ({
-            dimensionValue: 0,
+            dimensionValue: null, // <-- CHANGE: Use null instead of 0
           }));
           // Use setValue to replace the old dimensions array with the new one
           setValue(`shapes.${index}.dimensions`, newDimensions);
         }
       });
     }
-  }, [shapesWatch, shapeTypeWatch, setValue]); // <-- now depends on shapeTypeWatch too
+  }, [shapesWatch, shapeTypeWatch, setValue]);
 
   const onSubmit = async (data: any) => {
     setLoading(true);
@@ -269,23 +274,35 @@ export default function CalculatorForm() {
               </select>
             </label>
 
-            {/* Dynamic Dimensions Inputs */}
+           {/* Dynamic Dimensions Inputs */}
             <div className="mb-3">
-              <span className="block text-sm font-medium text-gray-700 mb-2">Dimensions (m)</span>
+              <span className="block text-sm font-medium text-gray-700 mb-2">Dimensions (mm)</span>
+              {/* Adjusted spacing back to space-y-2 */}
               <div className="space-y-2">
-              {/* Nested mapping for dimensions */}
-              {getValues(`shapes.${index}.dimensions`)?.map((dim, dimIndex) => (
-                <div key={dimIndex} className="mt-2">
-                   <input
-                    type="number"
-                    step="any"
-                    placeholder={`Dimension ${dimIndex + 1}`}
-                    {...register(`shapes.${index}.dimensions.${dimIndex}.dimensionValue`, {
-                        valueAsNumber: true,
-                    })}
-                    className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-                </div>
-              ))}
+                {/* Nested mapping for dimensions */}
+                {getValues(`shapes.${index}.dimensions`)?.map((dim, dimIndex) => {
+                  const currentShapeType = getValues(`shapes.${index}.shape`);
+                  const dimensionLabel = shapeDimensionLabelsConfig[currentShapeType]?.[dimIndex] || `Dimension ${dimIndex + 1}`;
+                  const inputId = `shapes.${index}.dimensions.${dimIndex}`;
+
+                  return (
+                    // The key must be on the outermost element of the map function
+                    <div key={dimIndex}>
+                      {/* The <label> element has been removed */}
+                      <input
+                        id={inputId}
+                        type="number"
+                        step="any"
+                        placeholder={dimensionLabel} // This now serves as the only label
+                        {...register(`shapes.${index}.dimensions.${dimIndex}.dimensionValue`, {
+                            valueAsNumber: true,
+                        })}
+                        // The "mt-1" class is removed as it's no longer needed
+                        className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
             
@@ -307,7 +324,7 @@ export default function CalculatorForm() {
             onClick={() =>
               appendShape({
                 shape: 'Square',
-                dimensions: [{ dimensionValue: 0 }],
+                dimensions: [{ dimensionValue: null }],
               })
             }
             className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
@@ -387,7 +404,7 @@ export default function CalculatorForm() {
         </label>
 
         <label className="block mb-4">
-          <span className="block text-sm font-medium text-gray-700 mb-1">Slab Thickness (m)</span>  
+          <span className="block text-sm font-medium text-gray-700 mb-1">Slab Thickness (mm)</span>  
         <input type="number" {...register("slabOptions.slabThickness")} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
         </label>
         <label className="flex items-center gap-2 mb-4 cursor-pointer">
@@ -421,12 +438,12 @@ export default function CalculatorForm() {
             </label>
 
             <label className="block">
-              <span className="block text-sm font-medium text-gray-700 mb-1">Footings Width (m)</span>
+              <span className="block text-sm font-medium text-gray-700 mb-1">Footings Width (mm)</span>
               <input type="number" {...register("footingsOptions.footingsWidth")} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
             </label>
 
             <label className="block">
-              <span className="block text-sm font-medium text-gray-700 mb-1">Footings Depth (m)</span>
+              <span className="block text-sm font-medium text-gray-700 mb-1">Footings Depth (mm)</span>
               <input type="number" {...register("footingsOptions.footingsDepth")} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
             </label>
 
@@ -444,56 +461,80 @@ export default function CalculatorForm() {
         )}
       </div>
 
-      { /* Costs Section Updated */ }
+      { /* Costs Section Updated with Superscripts */ }
       <div className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <h3 className="font-semibold text-gray-700 text-lg mb-4">Costs</h3>
-        <div className="grid grid-cols-3 gap-4 items-center">
+        
+        <div className="grid grid-cols-4 gap-x-4 gap-y-3 items-center">
+          {/* Headers */}
           <span className="font-semibold text-gray-700">Item</span>
-          <span className="font-semibold text-gray-700">Unit Cost</span>
-          <span className="font-semibold text-gray-700">Minimum Cost</span>
+          <span className="font-semibold text-gray-700">Unit</span>
+          <span className="font-semibold text-gray-700">Unit Cost ($)</span>
+          <span className="font-semibold text-gray-700">Minimum Cost ($)</span>
           
-          {/* Row for each cost item */}
-          <label className="text-gray-700">Formwork</label>
+          {/* --- Row for Formwork --- */}
+          <label className="text-gray-700 self-center">Formwork</label>
+          <span className="text-sm text-gray-600 self-center">$/lineal m</span>
           <input type="number" step="any" {...register("costs.formwork")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.formwork")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
-          <label>Poly Liner</label>
+          {/* --- Row for Poly Liner --- */}
+          <label className="text-gray-700 self-center">Poly Liner</label>
+          <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
           <input type="number" step="any" {...register("costs.polyLiner")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.polyLiner")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
-          <label>Slab Steel</label>
+          {/* --- Row for Slab Steel --- */}
+          <label className="text-gray-700 self-center">Slab Steel</label>
+          <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
           <input type="number" step="any" {...register("costs.slabSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.slabSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
-          <label>Footings Steel</label>
+          {/* --- Row for Footings Steel --- */}
+          <label className="text-gray-700 self-center">Footings Steel</label>
+          <span className="text-sm text-gray-600 self-center">$/lineal m</span>
           <input type="number" step="any" {...register("costs.footingsSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.footingsSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
-          <label>Bar Chairs</label>
+          {/* --- Row for Bar Chairs --- */}
+          <label className="text-gray-700 self-center">Bar Chairs</label>
+          <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
           <input type="number" step="any" {...register("costs.barChairs")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.barChairs")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           
-          <label>Slab Concrete</label>
+          {/* --- Row for Slab Concrete --- */}
+          <label className="text-gray-700 self-center">Slab Concrete</label>
+          <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
           <input type="number" step="any" {...register("costs.slabConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.slabConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
-          <label>Slab Concrete Pump</label>
+          {/* --- Row for Slab Concrete Pump --- */}
+          <label className="text-gray-700 self-center">Slab Concrete Pump</label>
+          <span className="text-sm text-gray-600 self-center">$</span>
           <input type="number" step="any" {...register("costs.slabConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.slabConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
-          <label>Footings Concrete</label>
+          {/* --- Row for Footings Concrete --- */}
+          <label className="text-gray-700 self-center">Footings Concrete</label>
+          <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
           <input type="number" step="any" {...register("costs.footingsConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.footingsConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
-          <label>Footings Concrete Pump</label>
+          {/* --- Row for Footings Concrete Pump --- */}
+          <label className="text-gray-700 self-center">Footings Concrete Pump</label>
+          <span className="text-sm text-gray-600 self-center">$</span>
           <input type="number" step="any" {...register("costs.footingsConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.footingsConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
-          <label>Coloured Concrete</label>
+          {/* --- Row for Coloured Concrete --- */}
+          <label className="text-gray-700 self-center">Coloured Concrete</label>
+          <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
           <input type="number" step="any" {...register("costs.slabConcreteColoured")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.slabConcreteColoured")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
-          <label>Surface Finish</label>
+          {/* --- Row for Surface Finish --- */}
+          <label className="text-gray-700 self-center">Surface Finish</label>
+          <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
           <input type="number" step="any" {...register("costs.slabConcreteFinish")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
           <input type="number" step="any" {...register("minimums.slabConcreteFinish")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
         </div>
