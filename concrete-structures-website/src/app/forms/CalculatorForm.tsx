@@ -3,7 +3,10 @@ import { useEffect, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { defaultValuesMap, DefaultValuesTemplate } from "@/app/forms/RHF-default-values";
 
-// A config object to define how many dimensions each shape needs
+/**
+ * Configuration object defining how many dimensions each shape requires.
+ * Used to dynamically generate the correct number of input fields for each shape type.
+ */
 const shapeDimensionConfig: Record<string, number> = {
   Square: 1,
   Rectangle: 2,
@@ -14,7 +17,10 @@ const shapeDimensionConfig: Record<string, number> = {
   Circle: 1,    // (radius)
 };
 
-// Descriptive messages for specific shape sides
+/**  
+ * Descriptive labels for specific shape sides
+ * Shown as placeholders in dimension inputs for clarity
+*/
 const shapeDimensionLabelsConfig: Record<string, string[]> = {
   Square: ["Length side"],
   Rectangle: ["Length side 1", "Length side 2"],
@@ -25,6 +31,10 @@ const shapeDimensionLabelsConfig: Record<string, string[]> = {
   Circle: ["Radius of circle"],
 };
 
+/**
+ * Default unit costs and minimums for various concrete construction items and options.
+ * Automatically populates cost fields based on user selections.
+ */
 const costData = {
   formwork: { unit: "$/lineal m", cost: 1.0, minimum: 50 },
   polyLiner10: { unit: "$/m2", cost: 2.0, minimum: 51 },
@@ -63,7 +73,7 @@ export default function CalculatorForm() {
   const [backendTotal, setBackendTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Watches
+   // Watches for form state changes to trigger effects
   const projectType = watch("projectType");
   const polyLinerWatch = watch("polyLinerOptions.polyLiner")
   const polyLinerSpecWatch = watch("polyLinerOptions.polyLinerSpec")
@@ -76,12 +86,16 @@ export default function CalculatorForm() {
   // Watch each shape's type so changing the select triggers the dimensions effect ---
   const shapeTypeWatch = watch(shapeFields.map((_, i) => `shapes.${i}.shape`)); // array of shape types
 
-  // When projectType changes, update form defaults
+  /**
+   * Reset the form to defaults whenever the project type changes.
+   */
   useEffect(() => {
     if (projectType) reset(defaultValuesMap[projectType]);
   }, [projectType, reset]);
 
-// PolyLine Costing
+ /**
+   * Automatically update poly liner costs when the user selects or changes spec.
+   */
   useEffect(() => {
     // Use getValues() to read the immediate state after a potential reset
     const isPolyLinerEnabled = getValues("polyLinerOptions.polyLiner");
@@ -295,6 +309,7 @@ export default function CalculatorForm() {
           <div key={field.id} className="border border-gray-300 p-4 mb-4 rounded-lg bg-white shadow-sm">
             <h4 className="font-medium text-gray-800 mb-3">Shape {index + 1}</h4>
             
+            {/* Dropdown Menu to select shapes */}
             <label className="block mb-3">
             <span className="block text-sm font-medium text-gray-700 mb-1">Shape Type</span>
               <select {...register(`shapes.${index}.shape`)} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
@@ -339,7 +354,6 @@ export default function CalculatorForm() {
                 })}
               </div>
             </div>
-            
 
             {/* Remove Shape Button */}
             {shapeFields.length > 1 && (
@@ -391,6 +405,7 @@ export default function CalculatorForm() {
               </div>
             </span>
           </span>
+          {/* Dropdown Menu to select surface finish */}
           <select {...register("cosmeticOptions.surfaceFinish")}
           className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
             <option value="trowelled">Trowelled</option>
@@ -424,7 +439,7 @@ export default function CalculatorForm() {
             </span>
           </span>
         </label>
-
+        {/* Input Poly Liner Spec (Only appears on check) */}
         <label>
           {polyLinerWatch && (
             <label className="block mb-4">
