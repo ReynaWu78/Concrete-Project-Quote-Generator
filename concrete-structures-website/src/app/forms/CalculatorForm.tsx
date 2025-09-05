@@ -263,22 +263,24 @@ export default function CalculatorForm() {
 
   return (
     <div className="flex">
-        {/* Sidebar */}
-        <aside className="w-48 sticky top-4 h-screen p-4 bg-gray-50 rounded-lg shadow-md mr-6">
-          <h2 className="font-bold text-lg mb-4">Jump To</h2>
-          <ul className="space-y-2">
-            {sections.map((section) => (
-              <li key={section.id}>
-                <button
-                  onClick={() => scrollToSection(section.id)}
-                  className="text-blue-600 hover:text-blue-800 font-medium transition-colors"
-                >
-                  {section.label}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </aside>
+      {/* Sidebar */}
+      <aside className="w-56 sticky top-6 h-fit max-h-screen p-5 bg-white rounded-2xl shadow-lg mr-8 border border-gray-100">
+        <h2 className="font-semibold text-xl text-gray-800 mb-5 tracking-wide">
+          Jump To
+        </h2>
+        <ul className="space-y-2">
+          {sections.map((section) => (
+            <li key={section.id}>
+              <button
+                onClick={() => scrollToSection(section.id)}
+                className="w-full text-left px-3 py-2 rounded-lg text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium transition-colors duration-200 ease-in-out"
+              >
+                {section.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </aside>
     <form onSubmit={handleSubmit(onSubmit)} className="max-w-3xl mx-auto p-6 bg-white rounded-xl shadow-md">
       
       <div className="mb-8 text-center">
