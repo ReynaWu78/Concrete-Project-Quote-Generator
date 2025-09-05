@@ -76,10 +76,14 @@ export default function CalculatorForm() {
     if (projectType) reset(defaultValuesMap[projectType]);
   }, [projectType, reset]);
 
-  // PolyLine Costing
+// PolyLine Costing
   useEffect(() => {
-    if (polyLinerWatch) {
-      if (polyLinerSpecWatch == 10) {
+    // Use getValues() to read the immediate state after a potential reset
+    const isPolyLinerEnabled = getValues("polyLinerOptions.polyLiner");
+    const specValue = getValues("polyLinerOptions.polyLinerSpec");
+
+    if (isPolyLinerEnabled) {
+      if (specValue == 10) {
         setValue("costs.polyLiner", costData.polyLiner10.cost)
         setValue("minimums.polyLiner", costData.polyLiner10.minimum)
       } else {
@@ -90,57 +94,51 @@ export default function CalculatorForm() {
       setValue("costs.polyLiner", -1)
       setValue("minimums.polyLiner", -1)
     }
-  }, [polyLinerWatch, polyLinerSpecWatch, setValue]);
+    // Add projectType to the dependency array to trigger this effect on form reset.
+    // Keep the watch variables to also trigger on direct user interaction.
+  }, [projectType, polyLinerWatch, polyLinerSpecWatch, setValue, getValues]);
 
-  // Slab Steel Costing
+// Slab Steel & Bar Chairs Costing - Combined and fixed
   useEffect(() => {
-    if (slabSteelWatch) {
-      setValue("costs.slabSteel", costData.slabMesh.cost)
-      setValue("minimums.slabSteel", costData.slabMesh.minimum)
-    } else {
-      setValue("costs.slabSteel", -1)
-      setValue("minimums.slabSteel", -1)
-    }
-  }, [slabSteelWatch, setValue]);
+    // getValues() reads the latest form state, which is crucial after a reset
+    const currentSlabSteel = getValues("slabOptions.slabSteel");
 
-  // Footings Steel
+    if (currentSlabSteel) {
+      // Set costs for Slab Steel
+      setValue("costs.slabSteel", costData.slabMesh.cost);
+      setValue("minimums.slabSteel", costData.slabMesh.minimum);
+      // Set costs for Bar Chairs
+      setValue("costs.barChairs", costData.barChairs.cost);
+      setValue("minimums.barChairs", costData.barChairs.minimum);
+    } else {
+      // Reset costs for both
+      setValue("costs.slabSteel", -1);
+      setValue("minimums.slabSteel", -1);
+      setValue("costs.barChairs", -1);
+      setValue("minimums.barChairs", -1);
+    }
+    // Re-run this logic when projectType changes OR when the checkbox is clicked
+  }, [projectType, slabSteelWatch, setValue, getValues]);
+
+
+  // Footings Steel & Concrete - Combined and fixed
   useEffect(() => {
-    if (footingsWatch) {
-      setValue("costs.footingsSteel", costData.footingsMesh.cost)
-      setValue("minimums.footingsSteel", costData.footingsMesh.minimum)
+    // getValues() reads the latest form state, which is crucial after a reset
+    const currentFootings = getValues("footingsOptions.footingsRequired");
+
+    if (currentFootings) {
+      setValue("costs.footingsSteel", costData.footingsMesh.cost);
+      setValue("minimums.footingsSteel", costData.footingsMesh.minimum);
+      setValue("costs.footingsConcrete", costData.concreteFootings.cost);
+      setValue("minimums.footingsConcrete", costData.concreteFootings.minimum);
     } else {
-      setValue("costs.footingsSteel", -1)
-      setValue("minimums.footingsSteel", -1)
+      setValue("costs.footingsSteel", -1);
+      setValue("minimums.footingsSteel", -1);
+      setValue("costs.footingsConcrete", -1);
+      setValue("minimums.footingsConcrete", -1);
     }
-  }, [footingsWatch, setValue]);
-
-  // Bar Chairs
-  useEffect(() => {
-    // Default value
-    const defaultSlabSteel = defaultValuesMap[projectType]?.slabOptions.slabSteel;
-
-    if (defaultSlabSteel) {
-      setValue("costs.barChairs", costData.barChairs.cost)
-      setValue("minimums.barChairs", costData.barChairs.minimum)
-    } else {
-      setValue("costs.barChairs", -1)
-      setValue("minimums.barChairs", -1)
-    }
-  }, [projectType, setValue]);
-
-  // Slab Concrete --> never changes! yay!
-  // Slab Concrete Pump --> same as above!
-
-  // Footings Concrete
-  useEffect(() => {
-    if (footingsWatch) {
-      setValue("costs.footingsConcrete", costData.concreteFootings.cost)
-      setValue("minimums.footingsConcrete", costData.concreteFootings.minimum)
-    } else {
-      setValue("costs.footingsConcrete", -1)
-      setValue("minimums.footingsConcrete", -1)
-    }
-  }, [footingsWatch, setValue]);
+    // Re-run this logic when projectType changes OR when the checkbox is clicked
+  }, [projectType, footingsWatch, setValue, getValues]);
 
   // Footings Concrete Pump --> never changes
 

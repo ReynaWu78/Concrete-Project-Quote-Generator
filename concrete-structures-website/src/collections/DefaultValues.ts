@@ -420,6 +420,10 @@ export function calculateFootingsSteelBarChairCost(totalPerimeter: number, paylo
 
 export function calculateFootingsConcreteSupplycost(totalPerimeter: number, payload: any) {
 
+  if (!payload.footingsOptions.footingsRequired) {
+    return 0;
+  }
+
   const footingsTotalVolume = totalPerimeter * (payload.footingsOptions.footingsWidth/1000)*(payload.footingsOptions.footingsDepth/1000);
   const footingsCost = footingsTotalVolume * payload.costs.footingsConcrete;
   const minCost = payload.minimums.footingsConcrete;
