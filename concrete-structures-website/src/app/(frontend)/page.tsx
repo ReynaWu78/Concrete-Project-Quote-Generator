@@ -1,9 +1,8 @@
-import ClientApp from './ClientApp';
+"use case"
+import CalculatorForm from "@/app/forms/CalculatorForm";
 
-export default function Page() {
-  return (
-    <main>
-      <ClientApp />
-    </main>
-  );
+function App() {
+  return <CalculatorForm />;
 }
+
+export default App;
