@@ -61,8 +61,9 @@ const costData = {
  */
 
 export default function CalculatorForm() {
-  const { register, handleSubmit, watch, reset, setValue, control, getValues } = useForm<DefaultValuesTemplate>({
+  const { register, handleSubmit, watch, reset, setValue, control, getValues, formState: { errors } } = useForm<DefaultValuesTemplate>({
     defaultValues: defaultValuesMap["Path"], // initial defaults
+    mode: 'onChange', // <-- ADD THIS LINE
   });
 
   const { fields: shapeFields, append: appendShape, remove: removeShape } = useFieldArray({
@@ -495,7 +496,32 @@ export default function CalculatorForm() {
                     const inputId = `shapes.${index}.dimensions.${dimIndex}`;
                     return (
                       <div key={dimIndex}>
-                        <input id={inputId} type="number" step="any" placeholder={dimensionLabel} {...register(`shapes.${index}.dimensions.${dimIndex}.dimensionValue`, { valueAsNumber: true, })} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+                        <input
+                          id={inputId}
+                          type="number"
+                          step="any"
+                          placeholder={dimensionLabel}
+
+                          // Validation rules to the register function.
+                          {...register(`shapes.${index}.dimensions.${dimIndex}.dimensionValue`, {
+                            required: "This field cannot be empty.",
+                            min: {
+                              value: 0.0001,
+                              message: "Dimension must be a positive number.",
+                            },
+                          })}
+                          className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                            errors.shapes?.[index]?.dimensions?.[dimIndex]?.dimensionValue
+                              ? "border-red-500"
+                              : "border-gray-300"
+                          }`}
+                        />
+                        {/* This block will only render if there is a validation error for this specific input. */}
+                        {errors.shapes?.[index]?.dimensions?.[dimIndex]?.dimensionValue && (
+                          <p className="text-red-500 text-xs mt-1">
+                            {errors.shapes[index]?.dimensions?.[dimIndex]?.dimensionValue?.message}
+                          </p>
+                        )}
                       </div>
                     );
                   })}
@@ -586,9 +612,26 @@ export default function CalculatorForm() {
               <span className="block text-sm font-medium text-gray-700 mb-1">Poly Liner Spec</span>
               <input
                 type="number"
-                {...register("polyLinerOptions.polyLinerSpec", {valueAsNumber: true})}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"
+                step="any"
+                // Validation rules.
+                {...register("polyLinerOptions.polyLinerSpec", {
+                  required: "This field cannot be empty.",
+                  min: {
+                    value: 0.0001,
+                    message: "Specification must be a positive number.",
+                  },
+                })}
+                className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                  errors.polyLinerOptions?.polyLinerSpec
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
               />
+              {errors.polyLinerOptions?.polyLinerSpec && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.polyLinerOptions.polyLinerSpec.message}
+                </p>
+              )}
           </label>
           )}
         </label>
@@ -615,7 +658,28 @@ export default function CalculatorForm() {
 
         <label className="block mb-4">
           <span className="block text-sm font-medium text-gray-700 mb-1">Slab Thickness (mm)</span>  
-        <input type="number" {...register("slabOptions.slabThickness")} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+        <input
+            type="number"
+            step="any"
+            // Validation rules.
+            {...register("slabOptions.slabThickness", {
+              required: "This field cannot be empty.",
+              min: {
+                value: 0.0001,
+                message: "Thickness must be a positive number.",
+              },
+            })}
+            className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+              errors.slabOptions?.slabThickness
+                ? "border-red-500"
+                : "border-gray-300"
+            }`}
+          />
+          {errors.slabOptions?.slabThickness && (
+            <p className="text-red-500 text-xs mt-1">
+              {errors.slabOptions.slabThickness.message}
+            </p>
+          )}
         </label>
         <label className="flex items-center gap-2 mb-4 cursor-pointer">
           <input type="checkbox" {...register("slabOptions.slabSteel")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"/>
@@ -667,12 +731,54 @@ export default function CalculatorForm() {
 
             <label className="block">
               <span className="block text-sm font-medium text-gray-700 mb-1">Footings Width (mm)</span>
-              <input type="number" {...register("footingsOptions.footingsWidth")} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+               <input
+                type="number"
+                step="any"
+                // Validation
+                {...register("footingsOptions.footingsWidth", {
+                  required: "This field cannot be empty.",
+                  min: {
+                    value: 0.0001,
+                    message: "Width must be a positive number.",
+                  },
+                })}
+                className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                  errors.footingsOptions?.footingsWidth
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
+              />
+              {errors.footingsOptions?.footingsWidth && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.footingsOptions.footingsWidth.message}
+                </p>
+              )}
             </label>
 
             <label className="block">
               <span className="block text-sm font-medium text-gray-700 mb-1">Footings Depth (mm)</span>
-              <input type="number" {...register("footingsOptions.footingsDepth")} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+             <input
+                type="number"
+                step="any"
+                {...register("footingsOptions.footingsDepth", {
+                  valueAsNumber: true,
+                  required: "This field cannot be empty.",
+                  min: {
+                    value: 0.0001,
+                    message: "Depth must be a positive number.",
+                  },
+                })}
+                className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                  errors.footingsOptions?.footingsDepth
+                    ? "border-red-500"
+                    : "border-gray-300"
+                }`}
+              />
+              {errors.footingsOptions?.footingsDepth && (
+                <p className="text-red-500 text-xs mt-1">
+                  {errors.footingsOptions.footingsDepth.message}
+                </p>
+              )}
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer">
