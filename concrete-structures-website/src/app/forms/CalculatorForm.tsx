@@ -65,17 +65,11 @@ export default function CalculatorForm() {
     defaultValues: defaultValuesMap["Path"], // initial defaults
   });
 
-  // const { fields: shapeFields, append: appendShape, remove: removeShape } = useFieldArray({
-  //   control,
-  //   name: "shapes",
-  // });
-
-      // --- MODIFICATION HERE ---
   const {
     fields: shapeFields,
     append: appendShape,
     remove: removeShape,
-    replace: replaceShapes // <-- Add this
+    replace: replaceShapes
   } = useFieldArray({
     control,
     name: "shapes",
