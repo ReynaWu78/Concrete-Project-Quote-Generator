@@ -62,8 +62,7 @@ const costData = {
 
 export default function CalculatorForm() {
   const { register, handleSubmit, watch, reset, setValue, control, getValues, formState: { errors } } = useForm<DefaultValuesTemplate>({
-    defaultValues: defaultValuesMap["Path"], // initial defaults
-    mode: 'onChange', // <-- ADD THIS LINE
+    mode: 'onChange',
   });
 
   const { fields: shapeFields, append: appendShape, remove: removeShape } = useFieldArray({
@@ -541,7 +540,7 @@ export default function CalculatorForm() {
 
         {/* Add Shape Button */}
         {shapeFields.length < 2 && (
-          <button type="button" onClick={() => appendShape({ shape: 'Square', dimensions: [{ dimensionValue: null }], })} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
+          <button type="button" onClick={() => appendShape({ shape: null, dimensions: [{ dimensionValue: null }], })} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
             + Add Another Shape
           </button>
         )}
@@ -552,17 +551,19 @@ export default function CalculatorForm() {
         <h3 className="font-semibold text-gray-700 text-lg mb-4">Cosmetic Options</h3>
 
         <label className="flex items-center gap-2 mb-4">
-          <input type="checkbox" 
-          {...register("cosmeticOptions.colouredConcrete")} 
-          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"/>
+          <input 
+            type="checkbox" 
+            {...register("cosmeticOptions.colouredConcrete")} 
+            className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+          />
           <span className="text-gray-700">Coloured Concrete</span>
         </label>
 
-
         <label className="block">
-            <span className="block text-sm font-medium text-gray-700 mb-1 flex items-center" /* wraps text and icon together*/>
+          <span className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
             Surface Finish
-            <span className="ml-2 relative group" /*anchors the tooltip to the icon*/>
+            {/* Tooltip Icon... */}
+            <span className="ml-2 relative group">
               <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
               </svg>
@@ -571,17 +572,29 @@ export default function CalculatorForm() {
               </div>
             </span>
           </span>
-          {/* Dropdown Menu to select surface finish */}
-          <select {...register("cosmeticOptions.surfaceFinish")}
-          className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+          
+          <select
+            {...register("cosmeticOptions.surfaceFinish", { required: "Please select a surface finish." })}
+            className={`w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 
+              ${errors.cosmeticOptions?.surfaceFinish ? "border-red-500" : "border-gray-300"}
+              ${!surfaceFinishWatch ? "text-gray-500" : "text-gray-900"}
+            `}
+          >
+            <option value="" disabled>Select a finish</option>
             <option value="trowelled">Trowelled</option>
             <option value="brushed">Brushed</option>
             <option value="stamped">Stamped</option>
             <option value="exposedAggregate">Exposed Aggregate</option>
           </select>
+
+          {errors.cosmeticOptions?.surfaceFinish && (
+            <p className="text-red-500 text-xs mt-1">
+              {errors.cosmeticOptions.surfaceFinish.message}
+            </p>
+          )}
+
           <br></br>
         </label>
-
       </div>
 
 
