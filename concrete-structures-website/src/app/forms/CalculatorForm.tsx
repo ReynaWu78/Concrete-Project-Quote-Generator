@@ -65,7 +65,18 @@ export default function CalculatorForm() {
     defaultValues: defaultValuesMap["Path"], // initial defaults
   });
 
-  const { fields: shapeFields, append: appendShape, remove: removeShape } = useFieldArray({
+  // const { fields: shapeFields, append: appendShape, remove: removeShape } = useFieldArray({
+  //   control,
+  //   name: "shapes",
+  // });
+
+      // --- MODIFICATION HERE ---
+  const {
+    fields: shapeFields,
+    append: appendShape,
+    remove: removeShape,
+    replace: replaceShapes // <-- Add this
+  } = useFieldArray({
     control,
     name: "shapes",
   });
@@ -85,6 +96,70 @@ export default function CalculatorForm() {
 
   // Watch each shape's type so changing the select triggers the dimensions effect ---
   const shapeTypeWatch = watch(shapeFields.map((_, i) => `shapes.${i}.shape`)); // array of shape types
+
+  const handleExport = () => {
+    const data = getValues();
+    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
+      JSON.stringify(data, null, 2)
+    )}`;
+    const link = document.createElement("a");
+    link.href = jsonString;
+    link.download = "project-config.json";
+    link.click();
+  };
+
+  /**
+ * Handles the import of a project configuration from a JSON file.
+ * Reads the file, parses it, and resets the form with the imported data.
+ */
+  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = (e) => {
+      const text = e.target?.result;
+      if (typeof text === 'string') {
+        try {
+          const data = JSON.parse(text);
+
+          // --- MODIFICATION HERE ---
+
+          // 1. Separate the shapes array from the rest of the form data
+          const { shapes, ...restOfData } = data;
+
+          // 2. Use reset for all the simple fields.
+          // This will correctly update everything EXCEPT the project geometry.
+          reset(restOfData);
+
+          // 3. Use the 'replace' method for the shapes field array.
+          // This tells useFieldArray to rebuild its state with the new data.
+          if (shapes && Array.isArray(shapes)) {
+            replaceShapes(shapes);
+          }
+
+          // 4. Update the totalCost display state as before
+          if (data.totalCost !== undefined) {
+            setBackendTotal(data.totalCost);
+          } else {
+            setBackendTotal(null);
+          }
+
+          event.target.value = '';
+
+        } catch (error) {
+          console.error("Error parsing JSON file:", error);
+          alert("There was an error reading the JSON file. Please ensure it's correctly formatted.");
+        }
+      }
+    };
+
+    reader.readAsText(file);
+};
 
   /**
    * Reset the form to defaults whenever the project type changes.
@@ -220,25 +295,27 @@ export default function CalculatorForm() {
 
   const onSubmit = async (data: any) => {
     setLoading(true);
+    console.log(data); 
 
-    console.log(data);
-
-    // POST directly to your Payload collection endpoint (you said this already works)
     const res = await fetch("/api/defaultValues", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json"
+      },
       body: JSON.stringify(data),
     });
 
     const createdDoc = await res.json();
-
-    // Payload should add totalCost in your beforeChange hook; check common locations
     const total = createdDoc?.doc.totalCost ?? null;
 
     if (typeof total === "number") {
       setBackendTotal(total);
+      // Add this line to update the form's state
+      setValue('totalCost', total); 
     } else {
       setBackendTotal(null);
+      // Also clear it in the form state if it's null
+      setValue('totalCost', null);
     }
 
     setLoading(false);
@@ -791,6 +868,34 @@ export default function CalculatorForm() {
           readOnly
           value={backendTotal !== null ? String(backendTotal) : ""}
           className="w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-700 focus:ring-2 focus:ring-blue-500"
+        />
+      </div>
+
+      <div className="flex items-center space-x-4 mt-4">
+        <button
+          type="button"
+          onClick={handleExport}
+          className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700 transition-colors"
+        >
+          Export as JSON
+        </button>
+
+        {/* --- NEW UPLOAD BUTTON --- */}
+        <button
+          type="button"
+          onClick={() => document.getElementById('json-upload')?.click()}
+          className="px-4 py-2 bg-gray-600 text-white font-medium rounded-lg shadow hover:bg-gray-700 transition-colors"
+        >
+          Import from JSON
+        </button>
+
+        {/* --- HIDDEN FILE INPUT --- */}
+        <input
+          type="file"
+          id="json-upload"
+          accept=".json"
+          onChange={handleImport}
+          className="hidden" // Hides the default ugly input
         />
       </div>
     </form>
