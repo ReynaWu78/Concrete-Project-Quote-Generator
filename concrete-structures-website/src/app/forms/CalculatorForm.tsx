@@ -223,7 +223,7 @@ export default function CalculatorForm() {
 
     console.log(data);
 
-    // POST directly to your Payload collection endpoint (you said this already works)
+    // POST directly to your Payload collection endpoint
     const res = await fetch("/api/defaultValues", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -472,9 +472,15 @@ export default function CalculatorForm() {
                   </span>
                 )}
 
-
                 </span>
-                <select {...register(`shapes.${index}.shape`)} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500">
+                <select {...register(`shapes.${index}.shape`, { required: "Please select a shape." })}
+                  className={`
+                    w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500
+                    ${!currentShapeType ? "text-gray-500" : "text-gray-900"}
+                    ${errors.shapes?.[index]?.shape ? "border-red-500" : "border-gray-300"}
+                  `}
+                >
+                  <option value="" disabled>Select a shape</option>
                   <option value="Square">Square</option>
                   <option value="Rectangle">Rectangle</option>
                   <option value="Circle">Circle</option>
@@ -483,6 +489,13 @@ export default function CalculatorForm() {
                   <option value="Hexagon">Hexagon</option>
                   <option value="Octagon">Octagon</option>
                 </select>
+
+                {errors.shapes?.[index]?.shape && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.shapes[index]?.shape?.message}
+                  </p>
+                )}
+
               </label>
 
               {/* Dynamic Dimensions Inputs */}
