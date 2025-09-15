@@ -147,7 +147,9 @@ test.describe("Geometry helpers", () => {
     expect(area).toBe(2_500_000);
     expect(perim).toBe(8000);
   });
+
 });
+
 
 test.describe("Cost functions (unit)", () => {
   // Tests formwork cost uses rate * perimeter but respects minimum
@@ -264,11 +266,11 @@ test.describe("Cost functions (unit)", () => {
   });
 
   // Tests footings concrete supply cost: perimeter * width * depth, respecting minimum
-  test("Footings concrete supply cost: max(min, perimeter*(w/1000)*(d/1000))", () => {
-    const payload = makePayload();
-    // 14 * 0.3 * 0.4 = 1.68 => min 100 => 100
-    expect(calculateFootingsConcreteSupplycost(14, payload)).toBe(100);
-  });
+  test("Footings concrete supply cost: max(min, perimeter*(w/1000)*(d/1000)*rate)", () => {
+  const payload = makePayload();
+  // 14 * 0.3 * 0.4 = 1.68 * 90 = 151.2, min=100 => result=151.2
+  expect(calculateFootingsConcreteSupplycost(14, payload)).toBeCloseTo(151.2, 2);
+});
 });
 
 test.describe("Integration: calculateCost()", () => {
@@ -287,22 +289,8 @@ test.describe("Integration: calculateCost()", () => {
 
     const total = await calculateCost(payload);
 
-    // Expected Values
-    // Formwork: max(400, 50*14) = 700
-    // Poly liner: max(80, 5*12) = 80
-    // Square mesh: max(300, 12*12=144) = 300
-    // Bar chairs: max(50, 2*12=24) = 50
-    // Concrete pump: max(250, 300) = 300
-    // Concrete: max(500, 200*1.2=240) = 500
-    // Finish: max(100, 15*12=180) = 180
-    // Colour: coloured => max(0, 30*12=360) = 360
-    // Footings formwork: max(400, 50*(14*2)=1400) = 1400
-    // Footings pump: max(120, 150) = 150
-    // Footings steel: max(100, 10*14=140) = 140
-    // Footings bar chairs: footings area = 14*(0.3) = 4.2 m^2 -> 4.2*2=8.4 => max(50, 8.4)=50
-    // Footings concrete supply: 14 * 0.3 * 0.4 = 1.68 => max(100, 1.68)=100
-    // TOTAL = 4310
-    expect(total).toBeCloseTo(4310, 6);
+   
+    expect(total).toBeCloseTo(4361.2, 2);
   });
 
   test("Honors -1 ignore flags where applicable", async () => {
