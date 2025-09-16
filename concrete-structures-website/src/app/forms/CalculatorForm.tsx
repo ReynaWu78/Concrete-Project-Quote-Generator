@@ -90,6 +90,7 @@ export default function CalculatorForm() {
   const colouredConcreteWatch = watch("cosmeticOptions.colouredConcrete")
   const surfaceFinishWatch = watch("cosmeticOptions.surfaceFinish")
   const shapesWatch = watch("shapes");
+  const slabConcreteSpecWatch = watch("slabOptions.concreteSpec");
 
   // Watch each shape's type so changing the select triggers the dimensions effect ---
   const shapeTypeWatch = watch(shapeFields.map((_, i) => `shapes.${i}.shape`)); // array of shape types
@@ -850,9 +851,20 @@ export default function CalculatorForm() {
         </label>
 
         <label className="block mb-0">
-        <span className="block text-sm font-medium text-gray-700 mb-1">Slab Concrete Spec</span>
-          <input type="text" {...register("slabOptions.concreteSpec")} 
-          className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          {/* Slab Concrete Spec Dropdown */}
+          <label className="block mb-0">
+            <span className="block text-sm font-medium text-gray-700 mb-1">Slab Concrete Spec</span>
+            <select
+              {...register("slabOptions.concreteSpec", { required: "Please select a concrete specification." })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 
+                ${errors.slabOptions?.concreteSpec ? "border-red-500" : "border-gray-300"}
+              `}
+            >
+              <option value="N25">N25</option>
+              <option value="N32">N32</option>
+            </select>
+
+          </label>
         </label>
       </div>
 
@@ -958,8 +970,25 @@ export default function CalculatorForm() {
             </label>
 
             <label className="block mb-0">
-              <span className="block text-sm font-medium text-gray-700 mb-1">Footings Concrete Spec</span>
-              <input type="text" {...register("footingsOptions.concreteSpec")} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              {/* Footings Concrete Spec Dropdown */}
+              <label className="block mb-0">
+                <span className="block text-sm font-medium text-gray-700 mb-1">Footings Concrete Spec</span>
+                <select
+                  {...register("footingsOptions.concreteSpec", { required: "Please select a concrete specification." })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 
+                    ${errors.footingsOptions?.concreteSpec ? "border-red-500" : "border-gray-300"}
+                  `}
+                >
+                  {/* Placeholder option */}
+                  <option value="" disabled hidden>Select a specification</option>
+                  
+                  {/* Selectable options */}
+                  <option value="N25">N25</option>
+                  <option value="N32">N32</option>
+                </select>
+
+        
+              </label>
             </label>
             <br />
           </div>
