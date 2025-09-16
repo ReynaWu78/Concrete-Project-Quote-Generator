@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { defaultValuesMap, DefaultValuesTemplate } from "@/app/forms/RHF-default-values";
+import jsPDF from 'jspdf'; // added for pdf generation
+import 'jspdf-autotable'; // added for pdf generation
 
 /**
  * Configuration object defining how many dimensions each shape requires.
@@ -72,6 +74,7 @@ export default function CalculatorForm() {
 
   const [backendTotal, setBackendTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
+  const [submittedData, setSubmittedData] = useState<any>(null);  //added for new PDF report download feature
 
    // Watches for form state changes to trigger effects
   const projectType = watch("projectType");
@@ -235,6 +238,8 @@ export default function CalculatorForm() {
     // Payload should add totalCost in your beforeChange hook; check common locations
     const total = createdDoc?.doc.totalCost ?? null;
 
+    setSubmittedData(createdDoc?.doc || createdDoc); //added for pdf report generation
+
     if (typeof total === "number") {
       setBackendTotal(total);
     } else {
@@ -243,6 +248,62 @@ export default function CalculatorForm() {
 
     setLoading(false);
   };
+
+  const downloadReport = () => { //added for pdf generation
+    if (!submittedData) return;
+  
+    const doc = new jsPDF();
+    let y = 20;
+  
+    doc.setFontSize(16);
+    doc.text('Concrete Project Report', 14, y); y += 12;
+  
+    doc.setFontSize(12);
+    doc.text(`Project Type: ${submittedData.projectType}`, 14, y); y += 8;
+    doc.text(`Total Cost: $${submittedData.totalCost.toFixed(2)}`, 14, y); y += 12;
+  
+    // Shapes
+    submittedData.shapes.forEach((shape: any, i: number) => {
+      const dims = shape.dimensions.map((d: any) => d.dimensionValue).join(' x ');
+      doc.text(`Shape #${i + 1}: ${shape.shape}`, 14, y); y += 8;
+      doc.text(`Dimensions (mm): ${dims}`, 18, y); y += 10;
+    });
+  
+    // Cosmetic options
+    doc.text('Cosmetic Options:', 14, y); y += 8;
+    doc.text(`- Coloured Concrete: ${submittedData.cosmeticOptions.colouredConcrete ? 'Yes' : 'No'}`, 18, y); y += 8;
+    doc.text(`- Surface Finish: ${submittedData.cosmeticOptions.surfaceFinish || 'None'}`, 18, y); y += 12;
+  
+    // Slab options
+    doc.text('Slab Options:', 14, y); y += 8;
+    doc.text(`- Thickness: ${submittedData.slabOptions.slabThickness} mm`, 18, y); y += 8;
+    doc.text(`- Steel: ${submittedData.slabOptions.slabSteel ? 'Yes' : 'No'}`, 18, y); y += 8;
+    doc.text(`- Pump: ${submittedData.slabOptions.slabPump ? 'Yes' : 'No'}`, 18, y); y += 8;
+    doc.text(`- Concrete Spec: ${submittedData.slabOptions.concreteSpec || 'N/A'}`, 18, y); y += 12;
+  
+    // Poly liner
+    doc.text('Poly Liner Options:', 14, y); y += 8;
+    doc.text(`- Enabled: ${submittedData.polyLinerOptions.polyLiner ? 'Yes' : 'No'}`, 18, y); y += 8;
+    if (submittedData.polyLinerOptions.polyLiner) {
+      doc.text(`- Spec: ${submittedData.polyLinerOptions.polyLinerSpec || 'N/A'}`, 18, y); y += 12;
+    }
+  
+    // Footings
+    doc.text('Footings Options:', 14, y); y += 8;
+    doc.text(`- Required: ${submittedData.footingsOptions.footingsRequired ? 'Yes' : 'No'}`, 18, y); y += 8;
+    if (submittedData.footingsOptions.footingsRequired) {
+      doc.text(`- Width: ${submittedData.footingsOptions.footingsWidth} mm`, 18, y); y += 8;
+      doc.text(`- Depth: ${submittedData.footingsOptions.footingsDepth} mm`, 18, y); y += 8;
+      doc.text(`- Steel: ${submittedData.footingsOptions.footingsSteel ? 'Yes' : 'No'}`, 18, y); y += 8;
+      doc.text(`- Pump: ${submittedData.footingsOptions.pumpRequired ? 'Yes' : 'No'}`, 18, y); y += 8;
+      doc.text(`- Concrete Spec: ${submittedData.footingsOptions.concreteSpec || 'N/A'}`, 18, y); y += 12;
+    }
+  
+    doc.save('ProjectReport.pdf');
+  };
+  
+  
+
   // Sidebar sections
   const sections = [
     { id: "project-type", label: "Project Type" },
@@ -776,11 +837,23 @@ export default function CalculatorForm() {
         </div>
       </div>
 
-      <div className="mt-3">
-        <button type="submit" disabled={loading} className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors">
-          {loading ? "Calculating…" : "Submit"}
+      <div className="mt-3 flex items-center gap-3">
+        <button type="submit" disabled={loading}
+          className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+        >
+        {loading ? "Calculating…" : "Submit"}
         </button>
-      </div>
+
+        {submittedData && ( //added for pdf download
+        <button
+        type="button"
+        onClick={downloadReport}
+        className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 transition-colors"
+        >
+        Download Report
+        </button>
+        )}
+</div>
 
       {/* NEW: Read-only text field that displays the backend total returned by Payload */}
       <div className="mt-6">
