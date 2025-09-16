@@ -165,28 +165,32 @@ export default function CalculatorForm() {
     if (projectType) reset(defaultValuesMap[projectType]);
   }, [projectType, reset]);
 
- /**
-   * Automatically update poly liner costs when the user selects or changes spec.
-   */
+ // Automatically update poly liner costs when the user selects or changes spec.
   useEffect(() => {
-    // Use getValues() to read the immediate state after a potential reset
+   
     const isPolyLinerEnabled = getValues("polyLinerOptions.polyLiner");
-    const specValue = getValues("polyLinerOptions.polyLinerSpec");
 
     if (isPolyLinerEnabled) {
-      if (specValue == 10) {
-        setValue("costs.polyLiner", costData.polyLiner10.cost)
-        setValue("minimums.polyLiner", costData.polyLiner10.minimum)
+      const specValue = getValues("polyLinerOptions.polyLinerSpec");
+      if (specValue === null || specValue === undefined) {
+        setValue("polyLinerOptions.polyLinerSpec", "", { shouldTouch: true });
+      }
+      
+      if (polyLinerSpecWatch == 10) {
+        setValue("costs.polyLiner", costData.polyLiner10.cost);
+        setValue("minimums.polyLiner", costData.polyLiner10.minimum);
+      } else if (polyLinerSpecWatch == 15) {
+        setValue("costs.polyLiner", costData.polyLiner15.cost);
+        setValue("minimums.polyLiner", costData.polyLiner15.minimum);
       } else {
-        setValue("costs.polyLiner", costData.polyLiner15.cost)
-        setValue("minimums.polyLiner", costData.polyLiner15.minimum)
+        setValue("costs.polyLiner", -1);
+        setValue("minimums.polyLiner", -1);
       }
     } else {
-      setValue("costs.polyLiner", -1)
-      setValue("minimums.polyLiner", -1)
+      setValue("costs.polyLiner", -1);
+      setValue("minimums.polyLiner", -1);
+      setValue("polyLinerOptions.polyLinerSpec", "");
     }
-    // Add projectType to the dependency array to trigger this effect on form reset.
-    // Keep the watch variables to also trigger on direct user interaction.
   }, [projectType, polyLinerWatch, polyLinerSpecWatch, setValue, getValues]);
 
 // Slab Steel & Bar Chairs Costing - Combined and fixed
@@ -768,28 +772,29 @@ export default function CalculatorForm() {
           {polyLinerWatch && (
             <label className="block mb-4">
               <span className="block text-sm font-medium text-gray-700 mb-1">Poly Liner Spec</span>
-              <input
-                type="number"
-                step="any"
-                // Validation rules.
-                {...register("polyLinerOptions.polyLinerSpec", {
-                  required: "This field cannot be empty.",
-                  min: {
-                    value: 0.0001,
-                    message: "Specification must be a positive number.",
-                  },
-                })}
-                className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
-                  errors.polyLinerOptions?.polyLinerSpec
-                    ? "border-red-500"
-                    : "border-gray-300"
-                }`}
-              />
-              {errors.polyLinerOptions?.polyLinerSpec && (
-                <p className="text-red-500 text-xs mt-1">
-                  {errors.polyLinerOptions.polyLinerSpec.message}
-                </p>
-              )}
+              <div>
+                <select
+                  {...register("polyLinerOptions.polyLinerSpec", { required: "Please select a specification." })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 
+                    ${errors.polyLinerOptions?.polyLinerSpec ? "border-red-500" : "border-gray-300"}
+                    ${
+                      !polyLinerSpecWatch ? 'text-gray-500': 'text-gray-900'}
+                  `}
+                >
+                  <option value="" disabled>
+                    Select a specification
+                  </option>
+                  <option value="10">10mm</option>
+                  <option value="15">15mm</option>
+                </select>
+
+                {/* Error message display remains the same */}
+                {errors.polyLinerOptions?.polyLinerSpec && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.polyLinerOptions.polyLinerSpec.message}
+                  </p>
+                )}
+            </div>
           </label>
           )}
         </label>
