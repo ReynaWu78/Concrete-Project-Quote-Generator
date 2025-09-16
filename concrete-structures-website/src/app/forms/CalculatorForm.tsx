@@ -979,29 +979,45 @@ export default function CalculatorForm() {
           <input type="number" step="any" {...register("minimums.formwork")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
           {/* --- Row for Poly Liner --- */}
-          <label className="text-gray-700 self-center">Poly Liner</label>
-          <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
-          <input type="number" step="any" {...register("costs.polyLiner")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.polyLiner")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          {polyLinerWatch && (
+            <>
+              <label className="text-gray-700 self-center">Poly Liner</label>
+              <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
+              <input type="number" step="any" {...register("costs.polyLiner")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <input type="number" step="any" {...register("minimums.polyLiner")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+            </>
+          )}
 
           {/* --- Row for Slab Steel --- */}
-          <label className="text-gray-700 self-center">Slab Steel</label>
-          <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
-          <input type="number" step="any" {...register("costs.slabSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.slabSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          {slabSteelWatch && (
+            <>
+              <label className="text-gray-700 self-center">Slab Steel</label>
+              <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
+              <input type="number" step="any" {...register("costs.slabSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <input type="number" step="any" {...register("minimums.slabSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+            </>
+          )}
 
           {/* --- Row for Footings Steel --- */}
-          <label className="text-gray-700 self-center">Footings Steel</label>
-          <span className="text-sm text-gray-600 self-center">$/lineal m</span>
-          <input type="number" step="any" {...register("costs.footingsSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.footingsSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          {footingsWatch && (
+            <>
+              <label className="text-gray-700 self-center">Footings Steel</label>
+              <span className="text-sm text-gray-600 self-center">$/lineal m</span>
+              <input type="number" step="any" {...register("costs.footingsSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <input type="number" step="any" {...register("minimums.footingsSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+            </>
+          )}
 
           {/* --- Row for Bar Chairs --- */}
-          <label className="text-gray-700 self-center">Bar Chairs</label>
-          <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
-          <input type="number" step="any" {...register("costs.barChairs")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.barChairs")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          
+          {slabSteelWatch && (
+            <>
+              <label className="text-gray-700 self-center">Bar Chairs</label>
+              <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
+              <input type="number" step="any" {...register("costs.barChairs")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <input type="number" step="any" {...register("minimums.barChairs")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+            </>
+          )}
+
           {/* --- Row for Slab Concrete --- */}
           <label className="text-gray-700 self-center">Slab Concrete</label>
           <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
@@ -1015,10 +1031,14 @@ export default function CalculatorForm() {
           <input type="number" step="any" {...register("minimums.slabConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
           {/* --- Row for Footings Concrete --- */}
-          <label className="text-gray-700 self-center">Footings Concrete</label>
-          <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
-          <input type="number" step="any" {...register("costs.footingsConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.footingsConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          {footingsWatch && (
+            <>
+              <label className="text-gray-700 self-center">Footings Concrete</label>
+              <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
+              <input type="number" step="any" {...register("costs.footingsConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <input type="number" step="any" {...register("minimums.footingsConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+            </>
+          )}
 
           {/* --- Row for Footings Concrete Pump --- */}
           <label className="text-gray-700 self-center">Footings Concrete Pump</label>
@@ -1027,16 +1047,25 @@ export default function CalculatorForm() {
           <input type="number" step="any" {...register("minimums.footingsConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
 
           {/* --- Row for Coloured Concrete --- */}
-          <label className="text-gray-700 self-center">Coloured Concrete</label>
-          <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
-          <input type="number" step="any" {...register("costs.slabConcreteColoured")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.slabConcreteColoured")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          {colouredConcreteWatch && (
+            <>
+              <label className="text-gray-700 self-center">Coloured Concrete</label>
+              <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
+              <input type="number" step="any" {...register("costs.slabConcreteColoured")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <input type="number" step="any" {...register("minimums.slabConcreteColoured")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+            </>
+          )}
 
           {/* --- Row for Surface Finish --- */}
-          <label className="text-gray-700 self-center">Surface Finish</label>
-          <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
-          <input type="number" step="any" {...register("costs.slabConcreteFinish")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.slabConcreteFinish")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          {surfaceFinishWatch && (
+            <>
+              <label className="text-gray-700 self-center">Surface Finish</label>
+            <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
+            <input type="number" step="any" {...register("costs.slabConcreteFinish")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+            <input type="number" step="any" {...register("minimums.slabConcreteFinish")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+            </>
+          )}
+
         </div>
       </div>
 
