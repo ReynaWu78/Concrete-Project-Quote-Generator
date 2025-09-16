@@ -20,9 +20,6 @@ export interface SlabOptions {
   slabPump: boolean
   slabThickness: number | null
   slabSteel: boolean
-  // NOTE: in your Payload schema you spread `concreteSpec` which uses the name
-  // `footingsConcreteSpec`. If you prefer `slabConcreteSpec`, keep both in place
-  // and populate the one you actually use in Payload.
   concreteSpec?: string | null
 }
 
