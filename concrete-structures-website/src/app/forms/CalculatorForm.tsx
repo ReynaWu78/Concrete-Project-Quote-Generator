@@ -91,6 +91,7 @@ export default function CalculatorForm() {
   const colouredConcreteWatch = watch("cosmeticOptions.colouredConcrete")
   const surfaceFinishWatch = watch("cosmeticOptions.surfaceFinish")
   const shapesWatch = watch("shapes");
+  const slabConcreteSpecWatch = watch("slabOptions.concreteSpec");
 
   // Watch each shape's type so changing the select triggers the dimensions effect ---
   const shapeTypeWatch = watch(shapeFields.map((_, i) => `shapes.${i}.shape`)); // array of shape types
@@ -166,28 +167,32 @@ export default function CalculatorForm() {
     if (projectType) reset(defaultValuesMap[projectType]);
   }, [projectType, reset]);
 
- /**
-   * Automatically update poly liner costs when the user selects or changes spec.
-   */
+ // Automatically update poly liner costs when the user selects or changes spec.
   useEffect(() => {
-    // Use getValues() to read the immediate state after a potential reset
+   
     const isPolyLinerEnabled = getValues("polyLinerOptions.polyLiner");
-    const specValue = getValues("polyLinerOptions.polyLinerSpec");
 
     if (isPolyLinerEnabled) {
-      if (specValue == 10) {
-        setValue("costs.polyLiner", costData.polyLiner10.cost)
-        setValue("minimums.polyLiner", costData.polyLiner10.minimum)
+      const specValue = getValues("polyLinerOptions.polyLinerSpec");
+      if (specValue === null || specValue === undefined) {
+        setValue("polyLinerOptions.polyLinerSpec", "", { shouldTouch: true });
+      }
+      
+      if (polyLinerSpecWatch == 10) {
+        setValue("costs.polyLiner", costData.polyLiner10.cost);
+        setValue("minimums.polyLiner", costData.polyLiner10.minimum);
+      } else if (polyLinerSpecWatch == 15) {
+        setValue("costs.polyLiner", costData.polyLiner15.cost);
+        setValue("minimums.polyLiner", costData.polyLiner15.minimum);
       } else {
-        setValue("costs.polyLiner", costData.polyLiner15.cost)
-        setValue("minimums.polyLiner", costData.polyLiner15.minimum)
+        setValue("costs.polyLiner", -1);
+        setValue("minimums.polyLiner", -1);
       }
     } else {
-      setValue("costs.polyLiner", -1)
-      setValue("minimums.polyLiner", -1)
+      setValue("costs.polyLiner", -1);
+      setValue("minimums.polyLiner", -1);
+      setValue("polyLinerOptions.polyLinerSpec", "");
     }
-    // Add projectType to the dependency array to trigger this effect on form reset.
-    // Keep the watch variables to also trigger on direct user interaction.
   }, [projectType, polyLinerWatch, polyLinerSpecWatch, setValue, getValues]);
 
 // Slab Steel & Bar Chairs Costing - Combined and fixed
@@ -769,28 +774,29 @@ export default function CalculatorForm() {
           {polyLinerWatch && (
             <label className="block mb-4">
               <span className="block text-sm font-medium text-gray-700 mb-1">Poly Liner Spec</span>
-              <input
-                type="number"
-                step="any"
-                // Validation rules.
-                {...register("polyLinerOptions.polyLinerSpec", {
-                  required: "This field cannot be empty.",
-                  min: {
-                    value: 0.0001,
-                    message: "Specification must be a positive number.",
-                  },
-                })}
-                className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
-                  errors.polyLinerOptions?.polyLinerSpec
-                    ? "border-red-500"
-                    : "border-gray-300"
-                }`}
-              />
-              {errors.polyLinerOptions?.polyLinerSpec && (
-                <p className="text-red-500 text-xs mt-1">
-                  {errors.polyLinerOptions.polyLinerSpec.message}
-                </p>
-              )}
+              <div>
+                <select
+                  {...register("polyLinerOptions.polyLinerSpec", { required: "Please select a specification." })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 
+                    ${errors.polyLinerOptions?.polyLinerSpec ? "border-red-500" : "border-gray-300"}
+                    ${
+                      !polyLinerSpecWatch ? 'text-gray-500': 'text-gray-900'}
+                  `}
+                >
+                  <option value="" disabled>
+                    Select a specification
+                  </option>
+                  <option value="10">10mm</option>
+                  <option value="15">15mm</option>
+                </select>
+
+                {/* Error message display remains the same */}
+                {errors.polyLinerOptions?.polyLinerSpec && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.polyLinerOptions.polyLinerSpec.message}
+                  </p>
+                )}
+            </div>
           </label>
           )}
         </label>
@@ -846,9 +852,20 @@ export default function CalculatorForm() {
         </label>
 
         <label className="block mb-0">
-        <span className="block text-sm font-medium text-gray-700 mb-1">Slab Concrete Spec</span>
-          <input type="text" {...register("slabOptions.concreteSpec")} 
-          className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          {/* Slab Concrete Spec Dropdown */}
+          <label className="block mb-0">
+            <span className="block text-sm font-medium text-gray-700 mb-1">Slab Concrete Spec</span>
+            <select
+              {...register("slabOptions.concreteSpec", { required: "Please select a concrete specification." })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 
+                ${errors.slabOptions?.concreteSpec ? "border-red-500" : "border-gray-300"}
+              `}
+            >
+              <option value="N25">N25</option>
+              <option value="N32">N32</option>
+            </select>
+
+          </label>
         </label>
       </div>
 
@@ -954,19 +971,35 @@ export default function CalculatorForm() {
             </label>
 
             <label className="block mb-0">
-              <span className="block text-sm font-medium text-gray-700 mb-1">Footings Concrete Spec</span>
-              <input type="text" {...register("footingsOptions.concreteSpec")} className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              {/* Footings Concrete Spec Dropdown */}
+              <label className="block mb-0">
+                <span className="block text-sm font-medium text-gray-700 mb-1">Footings Concrete Spec</span>
+                <select
+                  {...register("footingsOptions.concreteSpec", { required: "Please select a concrete specification." })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 
+                    ${errors.footingsOptions?.concreteSpec ? "border-red-500" : "border-gray-300"}
+                  `}
+                >
+                  {/* Placeholder option */}
+                  <option value="" disabled hidden>Select a specification</option>
+                  
+                  {/* Selectable options */}
+                  <option value="N25">N25</option>
+                  <option value="N32">N32</option>
+                </select>
+
+        
+              </label>
             </label>
             <br />
           </div>
         )}
       </div>
 
-      { /* Costs Section Updated with Superscripts */ }
       <div id="costs" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <h3 className="font-semibold text-gray-700 text-lg mb-4">Costs</h3>
         
-        <div className="grid grid-cols-4 gap-x-4 gap-y-3 items-center">
+        <div className="grid grid-cols-4 gap-x-4 gap-y-3 items-start"> 
           {/* Headers */}
           <span className="font-semibold text-gray-700">Item</span>
           <span className="font-semibold text-gray-700">Unit</span>
@@ -976,16 +1009,84 @@ export default function CalculatorForm() {
           {/* --- Row for Formwork --- */}
           <label className="text-gray-700 self-center">Formwork</label>
           <span className="text-sm text-gray-600 self-center">$/lineal m</span>
-          <input type="number" step="any" {...register("costs.formwork")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.formwork")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          <div>
+            <input
+              type="number"
+              step="any"
+              {...register("costs.formwork", {
+                required: "This field cannot be empty.",
+                min: { value: 0, message: "Cost must be a postive number." },
+              })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                errors.costs?.formwork ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.costs?.formwork && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.costs.formwork.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <input
+              type="number"
+              step="any"
+              {...register("minimums.formwork", {
+                required: "This field cannot be empty.",
+                min: { value: 0, message: "Cost must be a postive number." },
+              })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                errors.minimums?.formwork ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.minimums?.formwork && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.minimums.formwork.message}
+              </p>
+            )}
+          </div>
 
           {/* --- Row for Poly Liner --- */}
           {polyLinerWatch && (
             <>
               <label className="text-gray-700 self-center">Poly Liner</label>
               <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
-              <input type="number" step="any" {...register("costs.polyLiner")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-              <input type="number" step="any" {...register("minimums.polyLiner")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("costs.polyLiner", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.costs?.polyLiner ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.costs?.polyLiner && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.costs.polyLiner.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("minimums.polyLiner", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.minimums?.polyLiner ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.minimums?.polyLiner && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.minimums.polyLiner.message}
+                  </p>
+                )}
+              </div>
             </>
           )}
 
@@ -994,8 +1095,42 @@ export default function CalculatorForm() {
             <>
               <label className="text-gray-700 self-center">Slab Steel</label>
               <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
-              <input type="number" step="any" {...register("costs.slabSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-              <input type="number" step="any" {...register("minimums.slabSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("costs.slabSteel", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.costs?.slabSteel ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.costs?.slabSteel && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.costs.slabSteel.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("minimums.slabSteel", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.minimums?.slabSteel ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.minimums?.slabSteel && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.minimums.slabSteel.message}
+                  </p>
+                )}
+              </div>
             </>
           )}
 
@@ -1004,8 +1139,42 @@ export default function CalculatorForm() {
             <>
               <label className="text-gray-700 self-center">Footings Steel</label>
               <span className="text-sm text-gray-600 self-center">$/lineal m</span>
-              <input type="number" step="any" {...register("costs.footingsSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-              <input type="number" step="any" {...register("minimums.footingsSteel")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("costs.footingsSteel", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.costs?.footingsSteel ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.costs?.footingsSteel && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.costs.footingsSteel.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("minimums.footingsSteel", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.minimums?.footingsSteel ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.minimums?.footingsSteel && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.minimums.footingsSteel.message}
+                  </p>
+                )}
+              </div>
             </>
           )}
 
@@ -1014,46 +1183,250 @@ export default function CalculatorForm() {
             <>
               <label className="text-gray-700 self-center">Bar Chairs</label>
               <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
-              <input type="number" step="any" {...register("costs.barChairs")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-              <input type="number" step="any" {...register("minimums.barChairs")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("costs.barChairs", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.costs?.barChairs ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.costs?.barChairs && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.costs.barChairs.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("minimums.barChairs", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.minimums?.barChairs ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.minimums?.barChairs && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.minimums.barChairs.message}
+                  </p>
+                )}
+              </div>
             </>
           )}
 
           {/* --- Row for Slab Concrete --- */}
           <label className="text-gray-700 self-center">Slab Concrete</label>
           <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
-          <input type="number" step="any" {...register("costs.slabConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.slabConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          <div>
+            <input
+              type="number"
+              step="any"
+              {...register("costs.slabConcrete", {
+                required: "This field cannot be empty.",
+                min: { value: 0, message: "Cost must be a postive number." },
+              })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                errors.costs?.slabConcrete ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.costs?.slabConcrete && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.costs.slabConcrete.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <input
+              type="number"
+              step="any"
+              {...register("minimums.slabConcrete", {
+                required: "This field cannot be empty.",
+                min: { value: 0, message: "Cost must be a postive number." },
+              })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                errors.minimums?.slabConcrete ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.minimums?.slabConcrete && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.minimums.slabConcrete.message}
+              </p>
+            )}
+          </div>
 
           {/* --- Row for Slab Concrete Pump --- */}
           <label className="text-gray-700 self-center">Slab Concrete Pump</label>
           <span className="text-sm text-gray-600 self-center">$</span>
-          <input type="number" step="any" {...register("costs.slabConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.slabConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          <div>
+            <input
+              type="number"
+              step="any"
+              {...register("costs.slabConcretePump", {
+                required: "This field cannot be empty.",
+                min: { value: 0, message: "Cost must be a postive number." },
+              })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                errors.costs?.slabConcretePump ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.costs?.slabConcretePump && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.costs.slabConcretePump.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <input
+              type="number"
+              step="any"
+              {...register("minimums.slabConcretePump", {
+                required: "This field cannot be empty.",
+                min: { value: 0, message: "Cost must be a postive number." },
+              })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                errors.minimums?.slabConcretePump ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.minimums?.slabConcretePump && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.minimums.slabConcretePump.message}
+              </p>
+            )}
+          </div>
 
           {/* --- Row for Footings Concrete --- */}
           {footingsWatch && (
             <>
               <label className="text-gray-700 self-center">Footings Concrete</label>
               <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
-              <input type="number" step="any" {...register("costs.footingsConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-              <input type="number" step="any" {...register("minimums.footingsConcrete")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("costs.footingsConcrete", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.costs?.footingsConcrete ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.costs?.footingsConcrete && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.costs.footingsConcrete.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("minimums.footingsConcrete", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.minimums?.footingsConcrete ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.minimums?.footingsConcrete && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.minimums.footingsConcrete.message}
+                  </p>
+                )}
+              </div>
             </>
           )}
 
           {/* --- Row for Footings Concrete Pump --- */}
           <label className="text-gray-700 self-center">Footings Concrete Pump</label>
           <span className="text-sm text-gray-600 self-center">$</span>
-          <input type="number" step="any" {...register("costs.footingsConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-          <input type="number" step="any" {...register("minimums.footingsConcretePump")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+          <div>
+            <input
+              type="number"
+              step="any"
+              {...register("costs.footingsConcretePump", {
+                required: "This field cannot be empty.",
+                min: { value: 0, message: "Cost must be a postive number." },
+              })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                errors.costs?.footingsConcretePump ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.costs?.footingsConcretePump && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.costs.footingsConcretePump.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <input
+              type="number"
+              step="any"
+              {...register("minimums.footingsConcretePump", {
+                required: "This field cannot be empty.",
+                min: { value: 0, message: "Cost must be a postive number." },
+              })}
+              className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                errors.minimums?.footingsConcretePump ? "border-red-500" : "border-gray-300"
+              }`}
+            />
+            {errors.minimums?.footingsConcretePump && (
+              <p className="text-red-500 text-xs mt-1">
+                {errors.minimums.footingsConcretePump.message}
+              </p>
+            )}
+          </div>
 
           {/* --- Row for Coloured Concrete --- */}
           {colouredConcreteWatch && (
             <>
               <label className="text-gray-700 self-center">Coloured Concrete</label>
               <span className="text-sm text-gray-600 self-center">$/m<sup>3</sup></span>
-              <input type="number" step="any" {...register("costs.slabConcreteColoured")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-              <input type="number" step="any" {...register("minimums.slabConcreteColoured")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("costs.slabConcreteColoured", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.costs?.slabConcreteColoured ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.costs?.slabConcreteColoured && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.costs.slabConcreteColoured.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("minimums.slabConcreteColoured", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.minimums?.slabConcreteColoured ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.minimums?.slabConcreteColoured && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.minimums.slabConcreteColoured.message}
+                  </p>
+                )}
+              </div>
             </>
           )}
 
@@ -1061,12 +1434,45 @@ export default function CalculatorForm() {
           {surfaceFinishWatch && (
             <>
               <label className="text-gray-700 self-center">Surface Finish</label>
-            <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
-            <input type="number" step="any" {...register("costs.slabConcreteFinish")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
-            <input type="number" step="any" {...register("minimums.slabConcreteFinish")} className="p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500"/>
+              <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("costs.slabConcreteFinish", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.costs?.slabConcreteFinish ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.costs?.slabConcreteFinish && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.costs.slabConcreteFinish.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <input
+                  type="number"
+                  step="any"
+                  {...register("minimums.slabConcreteFinish", {
+                    required: "This field cannot be empty.",
+                    min: { value: 0, message: "Cost must be a postive number." },
+                  })}
+                  className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                    errors.minimums?.slabConcreteFinish ? "border-red-500" : "border-gray-300"
+                  }`}
+                />
+                {errors.minimums?.slabConcreteFinish && (
+                  <p className="text-red-500 text-xs mt-1">
+                    {errors.minimums.slabConcreteFinish.message}
+                  </p>
+                )}
+              </div>
             </>
           )}
-
         </div>
       </div>
 
