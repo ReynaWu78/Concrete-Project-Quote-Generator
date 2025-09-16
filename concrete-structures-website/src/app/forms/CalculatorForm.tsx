@@ -326,60 +326,207 @@ export default function CalculatorForm() {
     setLoading(false);
   };
 
-  const downloadReport = () => { //added for pdf generation
+  // CONFIG OPTIONS FOR PDF REPORT
+  const PDF_CONFIG = {
+    MARGIN: 14,
+    PAGE_WIDTH: 210,
+    PAGE_HEIGHT: 297,
+    
+    // Colors from the design
+    MAIN_HEADER_BG: '#2D3748', // Dark blue-gray
+    MAIN_HEADER_TEXT: '#FFFFFF', // White
+    SECTION_HEADER_TEXT: '#2D3748',
+    LINE_COLOR: '#E2E8F0', // Light gray for separators
+    LABEL_COLOR: '#718096', // Muted gray for small labels
+    VALUE_COLOR: '#2D3748', // Dark text for values
+    VALUE_RED: '#E53E3E', // Red for "No"
+    VALUE_GREEN: '#38A169', // Green for "Yes"
+
+    // Font Sizes
+    H1_SIZE: 20,
+    H2_SIZE: 14,
+    BODY_SIZE: 11,
+    LABEL_SIZE: 9,
+    
+    // Layout
+    VALUE_X_POS: 100,
+    LINE_SPACING: 7,
+    SECTION_SPACING: 5,
+  };
+
+  class PdfWriter {
+    doc: jsPDF;
+    y: number;
+
+    constructor() {
+      this.doc = new jsPDF();
+      this.y = 0; // Start at 0 because the main header has no top margin
+    }
+
+    checkPageBreak(spaceNeeded: number) {
+      if (this.y + spaceNeeded > PDF_CONFIG.PAGE_HEIGHT - PDF_CONFIG.MARGIN) {
+        this.doc.addPage();
+        this.y = PDF_CONFIG.MARGIN;
+      }
+    }
+
+    // Main dark header bar
+    writeMainHeader(text: string) {
+      const headerHeight = 25;
+      this.doc.setFillColor(PDF_CONFIG.MAIN_HEADER_BG);
+      this.doc.rect(0, 0, PDF_CONFIG.PAGE_WIDTH, headerHeight, 'F');
+
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.setFontSize(PDF_CONFIG.H1_SIZE);
+      this.doc.setTextColor(PDF_CONFIG.MAIN_HEADER_TEXT);
+      this.doc.text(text, PDF_CONFIG.PAGE_WIDTH / 2, headerHeight / 2, { align: 'center', baseline: 'middle' });
+      
+      this.y = headerHeight + 15;
+    }
+
+    // Two-column "Project Type" and "Total Cost" section
+    writeTopSummary(leftLabel: string, leftValue: string, rightLabel: string, rightValue: string) {
+      this.checkPageBreak(20);
+      const valueY = this.y + 5;
+      
+      // Left side
+      this.doc.setFont('helvetica', 'normal');
+      this.doc.setFontSize(PDF_CONFIG.LABEL_SIZE);
+      this.doc.setTextColor(PDF_CONFIG.LABEL_COLOR);
+      this.doc.text(leftLabel, PDF_CONFIG.MARGIN, this.y);
+      
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.setFontSize(PDF_CONFIG.H2_SIZE);
+      this.doc.setTextColor(PDF_CONFIG.VALUE_COLOR);
+      this.doc.text(leftValue, PDF_CONFIG.MARGIN, valueY);
+      
+      // Right side
+      this.doc.setFont('helvetica', 'normal');
+      this.doc.setFontSize(PDF_CONFIG.LABEL_SIZE);
+      this.doc.setTextColor(PDF_CONFIG.LABEL_COLOR);
+      this.doc.text(rightLabel, PDF_CONFIG.PAGE_WIDTH - PDF_CONFIG.MARGIN, this.y, { align: 'right' });
+      
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.setFontSize(PDF_CONFIG.H2_SIZE);
+      this.doc.setTextColor(PDF_CONFIG.VALUE_COLOR);
+      this.doc.text(rightValue, PDF_CONFIG.PAGE_WIDTH - PDF_CONFIG.MARGIN, valueY, { align: 'right' });
+      
+      this.y = valueY + 15;
+    }
+
+    // Section header with a line underneath
+    writeSectionHeader(text: string) {
+      this.checkPageBreak(15);
+      this.doc.setFont('helvetica', 'bold');
+      this.doc.setFontSize(PDF_CONFIG.H2_SIZE);
+      this.doc.setTextColor(PDF_CONFIG.SECTION_HEADER_TEXT);
+      this.doc.text(text, PDF_CONFIG.MARGIN, this.y);
+      this.y += PDF_CONFIG.LINE_SPACING;
+
+      this.doc.setDrawColor(PDF_CONFIG.LINE_COLOR);
+      this.doc.line(PDF_CONFIG.MARGIN, this.y, PDF_CONFIG.PAGE_WIDTH - PDF_CONFIG.MARGIN, this.y);
+      this.y += PDF_CONFIG.LINE_SPACING * 1.5;
+    }
+
+    // Key-value row with conditional coloring for "Yes"/"No"
+    writeTwoColumnRow(label: string, value: string | number) {
+      this.checkPageBreak(10);
+      
+      // Draw label
+      this.doc.setFont('helvetica', 'normal');
+      this.doc.setFontSize(PDF_CONFIG.BODY_SIZE);
+      this.doc.setTextColor(PDF_CONFIG.VALUE_COLOR);
+      this.doc.text(label, PDF_CONFIG.MARGIN, this.y);
+
+      // --- Conditional Formatting for Value ---
+      const valueStr = String(value);
+      let valueColor = PDF_CONFIG.VALUE_COLOR;
+      let valueFont = 'normal';
+
+      if (valueStr.toLowerCase() === 'no') {
+        valueColor = PDF_CONFIG.VALUE_RED;
+        valueFont = 'bold';
+      } else if (valueStr.toLowerCase() === 'yes') {
+        valueColor = PDF_CONFIG.VALUE_GREEN;
+        valueFont = 'bold';
+      }
+      
+      this.doc.setFont('helvetica', valueFont);
+      this.doc.setTextColor(valueColor);
+      this.doc.text(valueStr, PDF_CONFIG.VALUE_X_POS, this.y);
+
+      this.y += PDF_CONFIG.LINE_SPACING;
+    }
+
+    addSpacing(space: number) {
+      this.y += space;
+    }
+
+    save(filename: string) {
+      this.doc.save(filename);
+    }
+  }
+
+  // Main Function
+
+  const downloadReport = () => {
     if (!submittedData) return;
-  
-    const doc = new jsPDF();
-    let y = 20;
-  
-    doc.setFontSize(16);
-    doc.text('Concrete Project Report', 14, y); y += 12;
-  
-    doc.setFontSize(12);
-    doc.text(`Project Type: ${submittedData.projectType}`, 14, y); y += 8;
-    doc.text(`Total Cost: $${submittedData.totalCost.toFixed(2)}`, 14, y); y += 12;
-  
-    // Shapes
+
+    const writer = new PdfWriter();
+
+    writer.writeMainHeader('Concrete Project Report');
+
+    writer.writeTopSummary(
+      'Project Type',
+      submittedData.projectType,
+      'Total Cost',
+      `$${submittedData.totalCost.toFixed(2)}`
+    );
+
+    // --- Shape Details ---
+    writer.writeSectionHeader('Shape Details');
     submittedData.shapes.forEach((shape: any, i: number) => {
       const dims = shape.dimensions.map((d: any) => d.dimensionValue).join(' x ');
-      doc.text(`Shape #${i + 1}: ${shape.shape}`, 14, y); y += 8;
-      doc.text(`Dimensions (mm): ${dims}`, 18, y); y += 10;
+      writer.writeTwoColumnRow(`Shape #${i + 1}`, shape.shape);
+      writer.writeTwoColumnRow('Dimensions (mm)', dims);
     });
-  
-    // Cosmetic options
-    doc.text('Cosmetic Options:', 14, y); y += 8;
-    doc.text(`- Coloured Concrete: ${submittedData.cosmeticOptions.colouredConcrete ? 'Yes' : 'No'}`, 18, y); y += 8;
-    doc.text(`- Surface Finish: ${submittedData.cosmeticOptions.surfaceFinish || 'None'}`, 18, y); y += 12;
-  
-    // Slab options
-    doc.text('Slab Options:', 14, y); y += 8;
-    doc.text(`- Thickness: ${submittedData.slabOptions.slabThickness} mm`, 18, y); y += 8;
-    doc.text(`- Steel: ${submittedData.slabOptions.slabSteel ? 'Yes' : 'No'}`, 18, y); y += 8;
-    doc.text(`- Pump: ${submittedData.slabOptions.slabPump ? 'Yes' : 'No'}`, 18, y); y += 8;
-    doc.text(`- Concrete Spec: ${submittedData.slabOptions.concreteSpec || 'N/A'}`, 18, y); y += 12;
-  
-    // Poly liner
-    doc.text('Poly Liner Options:', 14, y); y += 8;
-    doc.text(`- Enabled: ${submittedData.polyLinerOptions.polyLiner ? 'Yes' : 'No'}`, 18, y); y += 8;
+    writer.addSpacing(10);
+
+    // --- Cosmetic Options ---
+    writer.writeSectionHeader('Cosmetic Options');
+    writer.writeTwoColumnRow('Coloured Concrete', submittedData.cosmeticOptions.colouredConcrete ? 'Yes' : 'No');
+    writer.writeTwoColumnRow('Surface Finish', submittedData.cosmeticOptions.surfaceFinish || 'None');
+    writer.addSpacing(10);
+
+    // --- Slab Options ---
+    writer.writeSectionHeader('Slab Options');
+    writer.writeTwoColumnRow('Thickness', `${submittedData.slabOptions.slabThickness} mm`);
+    writer.writeTwoColumnRow('Steel Reinforcement', submittedData.slabOptions.slabSteel ? 'Yes' : 'No');
+    writer.writeTwoColumnRow('Pump Required', submittedData.slabOptions.slabPump ? 'Yes' : 'No');
+    writer.writeTwoColumnRow('Concrete Spec', submittedData.slabOptions.concreteSpec || 'N/A');
+    writer.addSpacing(10);
+
+    // --- Poly Liner Options ---
     if (submittedData.polyLinerOptions.polyLiner) {
-      doc.text(`- Spec: ${submittedData.polyLinerOptions.polyLinerSpec || 'N/A'}`, 18, y); y += 12;
+      writer.writeSectionHeader('Poly Liner Options');
+      writer.writeTwoColumnRow('Enabled', 'Yes');
+      writer.writeTwoColumnRow('Spec', submittedData.polyLinerOptions.polyLinerSpec || 'N/A');
+      writer.addSpacing(10);
     }
-  
-    // Footings
-    doc.text('Footings Options:', 14, y); y += 8;
-    doc.text(`- Required: ${submittedData.footingsOptions.footingsRequired ? 'Yes' : 'No'}`, 18, y); y += 8;
+
+    // --- Footings Options ---
     if (submittedData.footingsOptions.footingsRequired) {
-      doc.text(`- Width: ${submittedData.footingsOptions.footingsWidth} mm`, 18, y); y += 8;
-      doc.text(`- Depth: ${submittedData.footingsOptions.footingsDepth} mm`, 18, y); y += 8;
-      doc.text(`- Steel: ${submittedData.footingsOptions.footingsSteel ? 'Yes' : 'No'}`, 18, y); y += 8;
-      doc.text(`- Pump: ${submittedData.footingsOptions.pumpRequired ? 'Yes' : 'No'}`, 18, y); y += 8;
-      doc.text(`- Concrete Spec: ${submittedData.footingsOptions.concreteSpec || 'N/A'}`, 18, y); y += 12;
+      writer.writeSectionHeader('Footings Options');
+      writer.writeTwoColumnRow('Required', 'Yes');
+      writer.writeTwoColumnRow('Width', `${submittedData.footingsOptions.footingsWidth} mm`);
+      writer.writeTwoColumnRow('Depth', `${submittedData.footingsOptions.footingsDepth} mm`);
+      writer.writeTwoColumnRow('Steel', submittedData.footingsOptions.footingsSteel ? 'Yes' : 'No');
+      writer.writeTwoColumnRow('Pump', submittedData.footingsOptions.pumpRequired ? 'Yes' : 'No');
+      writer.writeTwoColumnRow('Concrete Spec', submittedData.footingsOptions.concreteSpec || 'N/A');
     }
-  
-    doc.save('ProjectReport.pdf');
+
+    writer.save('ProjectReport.pdf');
   };
-  
-  
 
   // Sidebar sections
   const sections = [
