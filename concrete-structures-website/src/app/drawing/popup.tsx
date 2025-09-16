@@ -2,9 +2,6 @@
 import React, { useState } from "react";
 import Draw from "../drawing/draw";
 
-// No portals, no focus-trap, no Tailwind — just the basics.
-// Click the button to open; click the ✕ or the dim background to close.
-
 export default function DrawBoxPopup() {
   const [open, setOpen] = useState(false);
 
@@ -41,11 +38,10 @@ export default function DrawBoxPopup() {
 
   return (
     <div style={{ padding: 24 }}>
-      <button onClick={() => setOpen(true)}>Open popup</button>
+      <button onClick={() => setOpen(true)}>Open drawing popup</button>
 
       {open && (
         <div style={overlay} onMouseDown={(e) => {
-          // Close if you click the dim background (not inside the box)
           if (e.currentTarget === e.target) setOpen(false);
         }}>
           <div style={box}>

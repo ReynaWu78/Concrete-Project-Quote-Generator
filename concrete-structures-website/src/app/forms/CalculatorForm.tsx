@@ -4,6 +4,7 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { defaultValuesMap, DefaultValuesTemplate } from "@/app/forms/RHF-default-values";
 import jsPDF from 'jspdf'; // added for pdf generation
 import 'jspdf-autotable'; // added for pdf generation
+import DrawBoxPopup from "../drawing/popup";
 
 /**
  * Configuration object defining how many dimensions each shape requires.
@@ -444,7 +445,7 @@ export default function CalculatorForm() {
           return (
             <div key={field.id} className="border border-gray-300 p-4 mb-4 rounded-lg bg-white shadow-sm">
               <h4 className="font-medium text-gray-800 mb-3">Shape {index + 1}</h4>
-              
+              <DrawBoxPopup />
               <label className="block mb-3">
                 <span className="flex items-center text-sm font-medium text-gray-700 mb-1">
                   Shape Type
