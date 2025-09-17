@@ -1,6 +1,6 @@
 // How to execute test-cases:
 // - Launch the database server
-// - Run the command 'pnpm test' in CLI
+// - Run the command 'npx playwright test tests/e2e/defaultValues.spec.ts' in CLI
 // - Results stored in HTML file 
 // - Check the results with the command 'npx playwright show-report'
 
