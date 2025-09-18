@@ -129,6 +129,10 @@ test.describe("Geometry helpers", () => {
     expect(calculateArea(ShapeType.Rectangle, [2000, 3000])).toBe(6_000_000);
   });
 
+  test("calculatePerimeter - Rectangle", () => {
+    expect(calculatePerimeter(ShapeType.Rectangle, [2000, 3000])).toBe(10000);
+  });
+
   // Tests that perimeter of a circle matches valid formulae
   test("calculatePerimeter - Circle r=1000 (mm)", () => {
     const p = calculatePerimeter(ShapeType.Circle, [1000]);
