@@ -139,6 +139,12 @@ test.describe("Geometry helpers", () => {
     expect(p).toBeCloseTo(2 * Math.PI * 1000, 6);
   });
 
+  
+  test("calculateArea - Circle r=1000 (mm)", () => {
+    const p = calculateArea(ShapeType.Circle, [1000]);
+    expect(p).toBeCloseTo( Math.PI * 1000 * 1000, 6);
+  });
+
   // Tests both area and perimeter of a square are correct
   test("calculateArea/Perimeter - Square side=2000 (mm)", () => {
     expect(calculateArea(ShapeType.Square, [2000])).toBe(4_000_000);
