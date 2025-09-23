@@ -125,6 +125,27 @@ export default function PolygonDraw() {
               strokeWidth={1}
             />
           ))}
+          {/* Grid scale numbers (top & left edges) */}
+          {[...Array(Math.floor(800 / GRID_SIZE) + 1)].map((_, i) => (
+            <Text
+              key={`x-scale-${i}`}
+              x={i * GRID_SIZE}
+              y={0}
+              text={`${i * GRID_SIZE}`}
+              fontSize={10}
+              fill="#666"
+            />
+          ))}
+          {[...Array(Math.floor(600 / GRID_SIZE) + 1)].map((_, i) => (
+            <Text
+              key={`y-scale-${i}`}
+              x={0}
+              y={i * GRID_SIZE}
+              text={`${i * GRID_SIZE}`}
+              fontSize={10}
+              fill="#666"
+            />
+          ))}
 
           {/* Finished polygons */}
           {polygons.map((poly, i) => (
