@@ -342,6 +342,8 @@ export function calculateConcreteCost(totalVolume: number, payload: any) {
   const concreteCost = totalVolume * payload.costs.slabConcrete;
   const concreteMinCost = payload.minimums.slabConcrete;
 
+  console.log(totalVolume, payload.costs.slabConcrete);
+
   return Math.max(concreteCost, concreteMinCost);
 
 }

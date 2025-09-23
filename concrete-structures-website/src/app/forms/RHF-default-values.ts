@@ -66,7 +66,7 @@ export const minimumData: Required<Minimums> = {
     slabSteel: 53,
     footingsSteel: 54,
     barChairs: 55,
-    slabConcrete: 1000,
+    slabConcrete: 57,
     slabConcretePump: 1000,
     footingsConcrete: 400,
     footingsConcretePump: 500,
