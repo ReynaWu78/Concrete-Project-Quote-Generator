@@ -1,167 +1,103 @@
 "use client";
 
-import React from "react";
-import { Stage, Layer, Line, Circle } from "react-konva";
-import type { KonvaEventObject } from "konva/lib/Node";
-import { originator } from "./memento/orignator";
+import React, { useState } from "react";
+import { Stage, Layer, Line } from "react-konva";
 
-type Tool = "pen" | "eraser";
+type Point = { x: number; y: number };
 
-type Stroke = {
-  points: number[];
-  colour: string;
-  width: number;
-  globalCompositeOperation?: GlobalCompositeOperation;
-};
+export default function PolygonDraw() {
+  const [polygonPoints, setPolygonPoints] = useState<Point[]>([]);
+  const [polygons, setPolygons] = useState<Point[][]>([]);
+  const [lines, setLines] = useState<Point[][]>([]);
+  const [cursor, setCursor] = useState<Point | null>(null);
 
-/* 
-Can save drawings just by saving the strokes array
-*/
+  // Add point on click
+  const handleClick = (e: any) => {
+    const stage = e.target.getStage();
+    if (!stage) return;
 
-export default function Draw() {
-  const [strokes, setStrokes] = React.useState<Stroke[]>([]);
-  const [isDrawing, setIsDrawing] = React.useState(false);
-  const [tool, setTool] = React.useState<Tool>("pen");
-  const [cursor, setCursor] = React.useState<{ x: number; y: number } | null>(null);
-  const stageRef = React.useRef<any>(null);
+    const pointer = stage.getPointerPosition();
+    if (!pointer) return;
 
-  const brushColour = "#222";
-  const brushWidth = 4;
-  const eraserWidth = 24; 
+    if (polygonPoints.length > 0) {
+      // Add temporary line from last point to new point
+      setLines((prev) => [
+        ...prev,
+        [polygonPoints[polygonPoints.length - 1], { x: pointer.x, y: pointer.y }],
+      ]);
+    }
 
-  const getPos = (
-    e: KonvaEventObject<MouseEvent | TouchEvent>
-  ): { x: number; y: number } | null => {
-    const p = e.target.getStage()?.getPointerPosition();
-    return p || null;
+    setPolygonPoints((prev) => [...prev, { x: pointer.x, y: pointer.y }]);
   };
 
-  const makeStroke = (x: number, y: number): Stroke => {
-    if (tool === "pen") {
-      return {
-        points: [x, y],
-        colour: brushColour,
-        width: brushWidth,
-        globalCompositeOperation: "source-over",
-      };
-    } else {
-      // For erasing we draw with destination-out to punch through existing pixels.
-      return {
-        points: [x, y],
-        colour: "rgba(0,0,0,1)", // color is ignored for destination-out, but keep opaque
-        width: eraserWidth,
-        globalCompositeOperation: "destination-out",
-      };
+  // Complete polygon on double-click
+  const handleDoubleClick = () => {
+    if (polygonPoints.length > 2) {
+      setPolygons((prev) => [...prev, polygonPoints]);
+      setPolygonPoints([]);
+      setLines([]);
     }
   };
 
-  const handlePointerDown = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-    const pos = getPos(e);
-    if (!pos) return;
-    setIsDrawing(true);
-    setCursor(pos)
-    setStrokes((prev) => prev.concat([makeStroke(pos.x, pos.y)]));
+  // Track mouse for preview line
+  const handleMouseMove = (e: any) => {
+    const stage = e.target.getStage();
+    if (!stage || polygonPoints.length === 0) {
+      setCursor(null);
+      return;
+    }
+    const pointer = stage.getPointerPosition();
+    if (!pointer) return;
+    setCursor(pointer);
   };
-
-  const handlePointerMove = (e: KonvaEventObject<MouseEvent | TouchEvent>) => {
-    const pos = getPos(e);
-    if (pos) setCursor(pos);
-    if (!isDrawing || !pos) return;
-
-    setStrokes((prev) => {
-      if (prev.length === 0) return prev;
-      const copy = prev.slice();
-      const last = { ...copy[copy.length-1] };
-      last.points = last.points.concat([pos.x, pos.y])
-      copy[copy.length-1] = last;
-      return copy;
-    });
-  };
-
-  const clearAll = () => {
-    setIsDrawing(false);
-    setStrokes([]);
-  }
-
-  const handlePointerUp = () => setIsDrawing(false);
-
-  const handlePointerDraw = () => {
-    setIsDrawing(false);
-    originator.action(strokes);
-  }
-
-  const handleUndo = () => {
-    setIsDrawing(false);
-    const val = originator.undo()
-    if (val) setStrokes(val);
-  }
 
   return (
-    <div style={{ display: "grid", gap: 8 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <label htmlFor="tool">Tool:</label>
-        <select
-          id="tool"
-          value={tool}
-          onChange={(e) => setTool(e.target.value as Tool)}
-        >
-          <option value="pen">Pen</option>
-          <option value="eraser">Eraser</option>
-        </select>
-        <button onClick={clearAll}>Clear</button>
-        <button onClick={handleUndo}>Undo</button>
-      </div>
+    <Stage
+      width={800}
+      height={600}
+      onClick={handleClick}
+      onDblClick={handleDoubleClick}
+      onMouseMove={handleMouseMove}
+      style={{ border: "1px solid black", cursor: "crosshair" }}
+    >
+      <Layer>
+        {/* Completed polygons */}
+        {polygons.map((pts, i) => (
+          <Line
+            key={i}
+            points={pts.flatMap((p) => [p.x, p.y])}
+            closed
+            fill="rgba(255,0,0,0.3)"
+            stroke="black"
+            strokeWidth={2}
+          />
+        ))}
 
-      <Stage
-        ref={stageRef}
-        width={800}
-        height={500}
-        style={{
-          border: "1px solid #000",
-          borderRadius: 6,
-          touchAction: "none",
-          cursor: tool === "eraser" ? "none" : "crosshair", // hide OS cursor for eraser
-        }}
-        onMouseDown={handlePointerDown}
-        onMouseMove={handlePointerMove}
-        onMouseUp={handlePointerDraw}
-        onMouseLeave={handlePointerUp}
-        onTouchStart={handlePointerDown}
-        onTouchMove={handlePointerMove}
-        onTouchEnd={handlePointerUp}
-      >
-        {/* Drawing layer */}
-        <Layer>
-          {strokes.map((s, i) => (
-            <Line
-              key={i}
-              points={s.points}
-              stroke={s.colour}
-              strokeWidth={s.width}
-              lineCap="round"
-              lineJoin="round"
-              tension={0}
-              globalCompositeOperation={s.globalCompositeOperation || "source-over"}
-            />
-          ))}
-        </Layer>
+        {/* Temporary lines between points */}
+        {lines.map((pts, i) => (
+          <Line
+            key={`line-${i}`}
+            points={pts.flatMap((p) => [p.x, p.y])}
+            stroke="black"
+            strokeWidth={2}
+          />
+        ))}
 
-        {/* Overlay preview (non-interactive) */}
-        <Layer listening={false}>
-          {tool === "eraser" && cursor && (
-            <Circle
-              x={cursor.x}
-              y={cursor.y}
-              radius={eraserWidth / 2}
-              stroke="red"
-              strokeWidth={2}
-              fill="white"       // white background
-              opacity={0.9}      // tweak if you want translucency
-              perfectDrawEnabled={false}
-            />
-          )}
-        </Layer>
-      </Stage>
-    </div>
+        {/* Preview line to cursor */}
+        {cursor && polygonPoints.length > 0 && (
+          <Line
+            points={[
+              polygonPoints[polygonPoints.length - 1].x,
+              polygonPoints[polygonPoints.length - 1].y,
+              cursor.x,
+              cursor.y,
+            ]}
+            stroke="black"
+            strokeWidth={2}
+            dash={[4, 4]}
+          />
+        )}
+      </Layer>
+    </Stage>
   );
 }
