@@ -51,8 +51,8 @@ export default function FootingsOptionsSection() {
               {...register("footingsOptions.footingsWidth", {
                 required: "This field cannot be empty.",
                 min: {
-                  value: 0.0001,
-                  message: "Width must be a positive number.",
+                  value: 0,
+                  message: "Width cannot be a negaitve number.",
                 },
               })}
               className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
@@ -77,8 +77,8 @@ export default function FootingsOptionsSection() {
                 valueAsNumber: true,
                 required: "This field cannot be empty.",
                 min: {
-                  value: 0.0001,
-                  message: "Depth must be a positive number.",
+                  value: 0,
+                  message: "Depth must not be a negative number.",
                 },
               })}
               className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${

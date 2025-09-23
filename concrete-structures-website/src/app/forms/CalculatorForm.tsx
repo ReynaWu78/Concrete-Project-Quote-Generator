@@ -15,6 +15,7 @@ import FootingsOptionsSection from '@/components/calculator-form/sections/Footin
 import CostsSection from '@/components/calculator-form/sections/CostsSection';
 
 import { downloadReport } from '@/components/calculator-form/utils/pdfUtils';
+import { exportConfig, importConfig } from '@/components/calculator-form/utils/jsonUtils'; // Added imports for JSON utils
 
 import { FormProvider } from '@/components/calculator-form/contexts/FormContext';
 import { costData } from '@/components/calculator-form/utils/constants';
@@ -65,68 +66,12 @@ export default function CalculatorForm() {
   const shapeTypeWatch = watch(shapeFields.map((_, i) => `shapes.${i}.shape`)); // array of shape types
 
   const handleExport = () => {
-    const data = getValues();
-    const jsonString = `data:text/json;charset=utf-8,${encodeURIComponent(
-      JSON.stringify(data, null, 2)
-    )}`;
-    const link = document.createElement("a");
-    link.href = jsonString;
-    link.download = "project-config.json";
-    link.click();
+    exportConfig(getValues);
   };
 
-  /**
- * Handles the import of a project configuration from a JSON file.
- * Reads the file, parses it, and resets the form with the imported data.
- */
   const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-
-    if (!file) {
-      return;
-    }
-
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-      const text = e.target?.result;
-      if (typeof text === 'string') {
-        try {
-          const data = JSON.parse(text);
-
-          // --- MODIFICATION HERE ---
-
-          // 1. Separate the shapes array from the rest of the form data
-          const { shapes, ...restOfData } = data;
-
-          // 2. Use reset for all the simple fields.
-          // This will correctly update everything EXCEPT the project geometry.
-          reset(restOfData);
-
-          // 3. Use the 'replace' method for the shapes field array.
-          // This tells useFieldArray to rebuild its state with the new data.
-          if (shapes && Array.isArray(shapes)) {
-            replaceShapes(shapes);
-          }
-
-          // 4. Update the totalCost display state as before
-          if (data.totalCost !== undefined) {
-            setBackendTotal(data.totalCost);
-          } else {
-            setBackendTotal(null);
-          }
-
-          event.target.value = '';
-
-        } catch (error) {
-          console.error("Error parsing JSON file:", error);
-          alert("There was an error reading the JSON file. Please ensure it's correctly formatted.");
-        }
-      }
-    };
-
-    reader.readAsText(file);
-};
+    importConfig(event, reset, replaceShapes, setBackendTotal);
+  };
 
   /**
    * Reset the form to defaults whenever the project type changes.
