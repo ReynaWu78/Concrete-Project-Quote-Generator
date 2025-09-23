@@ -65,7 +65,8 @@ const costData = {
 
 export default function CalculatorForm() {
   const { register, handleSubmit, watch, reset, setValue, control, getValues, formState: { errors } } = useForm<DefaultValuesTemplate>({
-    mode: 'onChange',
+    mode: 'onBlur',
+    reValidateMode: "onChange",
   });
 
   const {
@@ -758,7 +759,7 @@ export default function CalculatorForm() {
                 )}
 
                 </span>
-                <select {...register(`shapes.${index}.shape`, { required: "Please select a shape." })}
+                <select data-testid={`shape-${index}-select`} {...register(`shapes.${index}.shape`, { required: "Please select a shape." })}
                   className={`
                     w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500
                     ${!currentShapeType ? "text-gray-500" : "text-gray-900"}
@@ -786,7 +787,7 @@ export default function CalculatorForm() {
               {/* Dynamic Dimensions Inputs */}
               <div className="mb-3">
                 <span className="block text-sm font-medium text-gray-700 mb-2">Dimensions (mm)</span>
-                <div className="space-y-2">
+                <div className="space-y-2" data-testid={`shape-${index}-dimensions`} /* added testid to test validation */> 
                   {getValues(`shapes.${index}.dimensions`)?.map((dim, dimIndex) => {
                     const currentShapeType = getValues(`shapes.${index}.shape`);
                     const dimensionLabel = shapeDimensionLabelsConfig[currentShapeType]?.[dimIndex] || `Dimension ${dimIndex + 1}`;
@@ -871,7 +872,7 @@ export default function CalculatorForm() {
             </span>
           </span>
           
-          <select
+          <select data-testid="surface-finish-select"
             {...register("cosmeticOptions.surfaceFinish", { required: "Please select a surface finish." })}
             className={`w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 
               ${errors.cosmeticOptions?.surfaceFinish ? "border-red-500" : "border-gray-300"}
@@ -1624,7 +1625,7 @@ export default function CalculatorForm() {
       </div>
 
       <div className="mt-3 flex items-center gap-3">
-        <button type="submit" disabled={loading}
+        <button type="submit" disabled={loading} data-testid="calculator-submit"
           className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
         >
         {loading ? "Calculating…" : "Submit"}
