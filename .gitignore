@@ -1,3 +1,6 @@
 react-todo/
 App 2.css
 .DS_Store
+package-lock.json
+package.json
+concrete-structures-website\.vscode
