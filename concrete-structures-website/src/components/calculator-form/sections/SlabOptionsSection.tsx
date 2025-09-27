@@ -1,13 +1,39 @@
-import { useFormContext } from '@/components/calculator-form/contexts/FormContext';
-import { DefaultValuesTemplate } from '@/app/forms/RHF-default-values'; 
+/**
+ * @fileoverview SlabOptionsSection - Component for concrete slab specifications and options
+ *
+ * This component handles core slab configuration options that directly affect structural requirements and cost calculations:
+ *
+ * - Slab Pump: Required for large projects or difficult access areas
+ * - Slab Thickness: Critical structural parameter (auto-set by project type)
+ * - Slab Steel: Reinforcement mesh for structural integrity
+ * - Concrete Spec: Strength grade (N25 standard, N32 high-strength)
+ *
+ * The slab thickness is automatically set based on project type selection but can be manually adjusted. 
+ * Steel reinforcement and pump requirements trigger additional cost calculations.
+ */
 
+import { useFormContext } from '@/components/calculator-form/contexts/FormContext';
+import { DefaultValuesTemplate } from '@/app/forms/RHF-default-values';
+
+/**
+ * SlabOptionsSection Component
+ *
+ * Renders form controls for fundamental slab specifications including pumping requirements, thickness, steel reinforcement, and concrete strength grade.
+ *
+ * @returns {JSX.Element} Slab options form section
+ */
 export default function SlabOptionsSection() {
+  // Access form registration and error handling from context
   const { register, errors } = useFormContext<DefaultValuesTemplate>();
 
   return (
     <div id="slab-options" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
       <h3 className="font-semibold text-gray-700 text-lg mb-4">Slab Options</h3>
 
+      {/*
+        Concrete Pump Checkbox
+        Required for large areas or locations where concrete trucks cannot reach
+      */}
       <label className="flex items-center gap-2 mb-4 cursor-pointer">
         <input type="checkbox" {...register("slabOptions.slabPump")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500" />
         <span className="text-gray-700 flex items-center">
@@ -23,12 +49,17 @@ export default function SlabOptionsSection() {
         </span>
       </label>
 
+      {/*
+        Slab Thickness Input
+        Auto-populated based on project type but can be manually adjusted
+        Critical for structural integrity and volume calculations
+      */}
       <label className="block mb-4">
-        <span className="block text-sm font-medium text-gray-700 mb-1">Slab Thickness (mm)</span>  
+        <span className="block text-sm font-medium text-gray-700 mb-1">Slab Thickness (mm)</span>
         <input
           type="number"
           step="any"
-          // Validation rules.
+          // Validation rules - must be positive number
           {...register("slabOptions.slabThickness", {
             required: "This field cannot be empty.",
             min: {
@@ -48,22 +79,34 @@ export default function SlabOptionsSection() {
           </p>
         )}
       </label>
+      {/*
+        Steel Reinforcement Checkbox
+        Adds mesh reinforcement for structural strength
+        Automatically includes bar chairs when selected
+      */}
       <label className="flex items-center gap-2 mb-4 cursor-pointer">
         <input type="checkbox" {...register("slabOptions.slabSteel")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"/>
         <span className="text-gray-700">Slab Steel</span>
       </label>
 
+      {/*
+        Concrete Specification Dropdown
+        N25: Standard grade (25 MPa compressive strength) - residential use
+        N32: High-strength grade (32 MPa compressive strength) - commercial use
+      */}
       <label className="block mb-0">
         {/* Slab Concrete Spec Dropdown */}
         <label className="block mb-0">
           <span className="block text-sm font-medium text-gray-700 mb-1">Slab Concrete Spec</span>
           <select
             {...register("slabOptions.concreteSpec", { required: "Please select a concrete specification." })}
-            className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 
+            className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500
               ${errors.slabOptions?.concreteSpec ? "border-red-500" : "border-gray-300"}
             `}
           >
+            {/* Standard residential grade */}
             <option value="N25">N25</option>
+            {/* High-strength commercial grade */}
             <option value="N32">N32</option>
           </select>
 

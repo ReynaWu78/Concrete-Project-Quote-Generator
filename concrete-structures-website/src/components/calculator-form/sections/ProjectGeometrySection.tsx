@@ -1,17 +1,58 @@
+/**
+ * @fileoverview ProjectGeometrySection - Component for defining project shapes and dimensions
+ *
+ * This component handles the geometric input section where users define the shapes and dimensions that make up their concrete project. 
+ * It supports up to 2 shapes with dynamic dimension inputs based on the selected shape type.
+ *
+ * Supported shapes and their required dimensions:
+ * - Square: 1 dimension (side length)
+ * - Rectangle: 2 dimensions (length, width)
+ * - Circle: 1 dimension (radius)
+ * - Parallelogram: 3 dimensions (base, side, height)
+ * - Trapezium: 5 dimensions (long horizontal, short horizontal, long inclined, short inclined, height)
+ * - Hexagon: 1 dimension (side length)
+ * - Octagon: 1 dimension (side length)
+ *
+ * Features:
+ * - Dynamic dimension fields based on shape selection
+ * - Interactive SVG diagrams with tooltips for each shape
+ * - Form validation for shape selection and dimension inputs
+ * - Add/remove shapes (max 2 shapes per project)
+ * - Automatic dimension array resizing when shape type changes
+ *
+ * The component uses React Hook Form's useFieldArray for dynamic shape management and integrates with the parent CalculatorForm's useEffect for dimension handling.
+ */
+
 // src/components/calculator-form/sections/ProjectGeometrySection.tsx
 import { UseFieldArrayAppend, UseFieldArrayRemove } from 'react-hook-form'; // For prop types (append/remove)
 import { useFormContext } from '@/components/calculator-form/contexts/FormContext'; // For accessing form methods (register, watch, etc.)
 import { DefaultValuesTemplate } from '@/app/forms/RHF-default-values'; // Form type (adjust path if needed)
 import { shapeDimensionConfig, shapeDimensionLabelsConfig } from '@/components/calculator-form/utils/constants'; // Constants for dimensions
 
-// Prop types (passed from parent CalculatorForm.tsx)
+/**
+ * Props interface for ProjectGeometrySection component
+ * These props are passed from the parent CalculatorForm component
+ */
 interface Props {
+  /** Array of shape field objects from useFieldArray */
   fields: any[]; // From useFieldArray
+  /** Function to add a new shape to the array */
   append: UseFieldArrayAppend<DefaultValuesTemplate, "shapes">;
+  /** Function to remove a shape from the array */
   remove: UseFieldArrayRemove;
+  /** Array of watched shape types for reactive dimension updates */
   shapeTypeWatch: string[]; // Watched shape types
 }
 
+/**
+ * ProjectGeometrySection Component
+ *
+ * Renders dynamic shape and dimension input fields with interactive SVG diagrams.
+ * Handles shape addition/removal and automatic dimension field management.
+ *
+ * @param {Props} props - Component props containing field array methods and data
+ * @returns {JSX.Element} Project geometry form section with shape/dimension inputs
+ */
 export default function ProjectGeometrySection({ fields, append, remove, shapeTypeWatch }: Props) {
   // Access form methods via context (no props needed for these)
   const { register, watch, errors, getValues } = useFormContext<DefaultValuesTemplate>();
@@ -19,7 +60,13 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
   return (
     <div id="project-geometry" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
       <h3 className="block font-semibold text-gray-700 mb-2">Project Geometry</h3>
+
+      {/*
+        Dynamic shape rendering - iterates through each shape in the fields array
+        Each shape has its own dropdown, dimension inputs, and optional remove button
+      */}
       {fields.map((field, index) => {
+        // Watch current shape type for reactive dimension field updates
         const currentShapeType = watch(`shapes.${index}.shape`);
         return (
           <div key={field.id} className="border border-gray-300 p-4 mb-4 rounded-lg bg-white shadow-sm">

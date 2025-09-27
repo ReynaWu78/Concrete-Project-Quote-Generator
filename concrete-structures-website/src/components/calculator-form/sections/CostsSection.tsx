@@ -1,9 +1,37 @@
-import { useFormContext } from '@/components/calculator-form/contexts/FormContext'; 
+/**
+ * @fileoverview CostsSection - Component for managing unit costs and minimums
+ *
+ * This component displays and manages the cost configuration table that drives all cost calculations in the concrete calculator. It provides inputs for:
+ * - Unit Costs: Price per unit of measurement ($/m², $/m³, $/lineal m, etc.)
+ * - Minimum Costs: Minimum charges regardless of quantity
+ *
+ * The section dynamically shows/hides cost rows based on selected options:
+ * - Poly Liner costs: Only visible when poly liner is selected
+ * - Steel/Bar Chair costs: Only visible when slab steel is selected
+ * - Footings costs: Only visible when footings are required
+ * - Coloured Concrete costs: Only visible when coloured concrete is selected
+ * - Surface Finish costs: Only visible when a finish is selected
+ *
+ * All cost inputs are validated for positive numbers and required fields.
+ * These values are used by the backend calculation functions in DefaultValues.ts.
+ */
+
+import { useFormContext } from '@/components/calculator-form/contexts/FormContext';
 import { DefaultValuesTemplate } from '@/app/forms/RHF-default-values';
 
+/**
+ * CostsSection Component
+ *
+ * Renders a dynamic cost configuration table with conditional rows based on selected options. 
+ * Provides input fields for unit costs and minimum charges.
+ *
+ * @returns {JSX.Element} Cost configuration table with conditional visibility
+ */
 export default function CostsSection() {
+  // Access form methods and watch for conditional cost row visibility
   const { register, watch, errors } = useFormContext<DefaultValuesTemplate>();
 
+  // Watch various options to conditionally show/hide related cost rows
   const polyLinerWatch = watch("polyLinerOptions.polyLiner");
   const slabSteelWatch = watch("slabOptions.slabSteel");
   const footingsWatch = watch("footingsOptions.footingsRequired");
