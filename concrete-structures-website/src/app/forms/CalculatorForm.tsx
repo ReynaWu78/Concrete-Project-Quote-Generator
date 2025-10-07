@@ -1,100 +1,157 @@
-"use client"
+"use client";
 import { useEffect, useState } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, FieldErrors } from "react-hook-form";
 import { defaultValuesMap, DefaultValuesTemplate } from "@/app/forms/RHF-default-values";
-import jsPDF from 'jspdf'; // added for pdf generation
-import 'jspdf-autotable'; // added for pdf generation
+
 import DrawBoxPopup from "../drawing/popup";
 
-import ProjectTypeSection from '@/components/calculator-form/sections/ProjectTypeSelection';
-import ProjectGeometrySection from '@/components/calculator-form/sections/ProjectGeometrySection';
-import CosmeticOptionsSection from '@/components/calculator-form/sections/CosmeticOptionsSection';
-import PolyLinerOptionsSection from '@/components/calculator-form/sections/PolyLinerOptionsSection';
-import SlabOptionsSection from '@/components/calculator-form/sections/SlabOptionsSection';
-import FootingsOptionsSection from '@/components/calculator-form/sections/FootingsOptionsSection';
-import CostsSection from '@/components/calculator-form/sections/CostsSection';
+import ProjectTypeSection from "@/components/calculator-form/sections/ProjectTypeSelection";
+import ProjectGeometrySection from "@/components/calculator-form/sections/ProjectGeometrySection";
+import CosmeticOptionsSection from "@/components/calculator-form/sections/CosmeticOptionsSection";
+import PolyLinerOptionsSection from "@/components/calculator-form/sections/PolyLinerOptionsSection";
+import SlabOptionsSection from "@/components/calculator-form/sections/SlabOptionsSection";
+import FootingsOptionsSection from "@/components/calculator-form/sections/FootingsOptionsSection";
+import CostsSection from "@/components/calculator-form/sections/CostsSection";
 
-import { downloadReport } from '@/components/calculator-form/utils/pdfUtils';
-import { exportConfig, importConfig } from '@/components/calculator-form/utils/jsonUtils'; // Added imports for JSON utils
+import { downloadReport } from "@/components/calculator-form/utils/pdfUtils";
+import { exportConfig, importConfig } from "@/components/calculator-form/utils/jsonUtils";
 
-import { FormProvider } from '@/components/calculator-form/contexts/FormContext';
-import { costData } from '@/components/calculator-form/utils/constants';
-import { shapeDimensionLabelsConfig } from '@/components/calculator-form/utils/constants';
-import { shapeDimensionConfig } from '@/components/calculator-form/utils/constants';
+import { FormProvider } from "@/components/calculator-form/contexts/FormContext";
+import { costData, shapeDimensionConfig } from "@/components/calculator-form/utils/constants";
 
-/**
- * Renders a dynamic form for calculating the cost of concrete projects based on user-defined geometry and options.
- * It automatically adjusts fields based on selections, updates costs in real-time, and submits the final data to a backend API for calculation.
- */
+// error aggregator  
+function collectErrorMessages(errors: FieldErrors, parentKey = ""): string[] {
+  const messages: string[] = [];
+  const defaultMsg = (type?: string) => {
+    switch (type) {
+      case "required":
+        return "this field is required";
+      case "min":
+        return "value is too small";
+      case "max":
+        return "value is too large";
+      case "minLength":
+        return "too short";
+      case "maxLength":
+        return "too long";
+      case "pattern":
+        return "invalid format";
+      case "validate":
+        return "invalid value";
+      default:
+        return "invalid value";
+    }
+  };
+
+  for (const key in errors) {
+    const err: any = (errors as any)[key];
+    const path = parentKey ? `${parentKey}.${key}` : key;
+    if (!err) continue;
+
+    if (typeof err === "object" && ("type" in err || "message" in err) && !Array.isArray(err)) {
+      const msg = err.message || defaultMsg(err.type);
+      messages.push(`${path}: ${msg}`);
+      continue;
+    }
+    if (Array.isArray(err)) {
+      err.forEach((child, idx) => {
+        if (!child) return;
+        if (typeof child === "object" && ("type" in child || "message" in child)) {
+          const msg = child.message || defaultMsg(child.type);
+          messages.push(`${path}[${idx}]: ${msg}`);
+        } else {
+          messages.push(...collectErrorMessages(child as FieldErrors, `${path}[${idx}]`));
+        }
+      });
+      continue;
+    }
+    if (typeof err === "object") {
+      messages.push(...collectErrorMessages(err as FieldErrors, path));
+    }
+  }
+  return messages;
+}
 
 export default function CalculatorForm() {
-  // FIXED: Define formMethods as the full return from useForm (required for FormProvider and useFieldArray)
+
   const formMethods = useForm<DefaultValuesTemplate>({
-    mode: 'onBlur',
+    mode: "onSubmit",
     reValidateMode: "onChange",
+    shouldUnregister: false, // keep fields registered across hidden pages
   });
 
-  // Destructure individual methods from formMethods (including 'control' for useFieldArray)
-  const { register, watch, reset, setValue, control, getValues, formState: { errors } } = formMethods;
+  const {
+    register,
+    watch,
+    reset,
+    setValue,
+    control,
+    getValues,
+    handleSubmit,
+    setError,
+    clearErrors, 
+    formState: { errors },
+  } = formMethods;
+
+  // Pre-register fields that may be on other pages so they validate on submit
+  useEffect(() => {
+    register("cosmeticOptions.surfaceFinish", {
+      required: "Please select a surface finish.",
+    });
+  }, [register]);
 
   const {
     fields: shapeFields,
     append: appendShape,
     remove: removeShape,
-    replace: replaceShapes
-  } = useFieldArray({
-    control,  // Now control is defined and passed here
-    name: "shapes",
-  });
+    replace: replaceShapes,
+  } = useFieldArray({ control, name: "shapes" });
 
+  const [currentPage, setCurrentPage] = useState(0);
   const [backendTotal, setBackendTotal] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
-  const [submittedData, setSubmittedData] = useState<any>(null);  //added for new PDF report download feature
+  const [submittedData, setSubmittedData] = useState<any>(null);
+  const [serverError, setServerError] = useState<string | null>(null);
 
-   // Watches for form state changes to trigger effects
+  const errorList = collectErrorMessages(errors as FieldErrors);
+
+  // watches  
   const projectType = watch("projectType");
-  const polyLinerWatch = watch("polyLinerOptions.polyLiner")
-  const polyLinerSpecWatch = watch("polyLinerOptions.polyLinerSpec")
-  const slabSteelWatch = watch("slabOptions.slabSteel")
-  const footingsWatch = watch("footingsOptions.footingsRequired")
-  const colouredConcreteWatch = watch("cosmeticOptions.colouredConcrete")
-  const surfaceFinishWatch = watch("cosmeticOptions.surfaceFinish")
+  const polyLinerWatch = watch("polyLinerOptions.polyLiner");
+  const polyLinerSpecWatch = watch("polyLinerOptions.polyLinerSpec");
+  const slabSteelWatch = watch("slabOptions.slabSteel");
+  const footingsWatch = watch("footingsOptions.footingsRequired");
+  const colouredConcreteWatch = watch("cosmeticOptions.colouredConcrete");
+  const surfaceFinishWatch = watch("cosmeticOptions.surfaceFinish");
   const shapesWatch = watch("shapes");
-  const slabConcreteSpecWatch = watch("slabOptions.concreteSpec");
+  const shapeTypeWatch = watch(shapeFields.map((_, i) => `shapes.${i}.shape`));
 
-  // Watch each shape's type so changing the select triggers the dimensions effect ---
-  const shapeTypeWatch = watch(shapeFields.map((_, i) => `shapes.${i}.shape`)); // array of shape types
-
-  const handleExport = () => {
-    exportConfig(getValues);
-  };
-
-  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
+  // JSON I/O  
+  const handleExport = () => exportConfig(getValues);
+  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) =>
     importConfig(event, reset, replaceShapes, setBackendTotal);
-  };
 
-  /**
-   * Reset the form to defaults whenever the project type changes.
-   */
+  // reset on projectType change  
   useEffect(() => {
-    if (projectType) reset(defaultValuesMap[projectType]);
-  }, [projectType, reset]);
+    if (projectType) {
+      reset(defaultValuesMap[projectType]);
+      // Ensure surfaceFinish exists post-reset so required validator can fire
+      const v = getValues("cosmeticOptions.surfaceFinish");
+      if (v == null) setValue("cosmeticOptions.surfaceFinish", "");
+      clearErrors(); // <-- clear all stale errors after a reset
+    }
+  }, [projectType, reset, getValues, setValue, clearErrors]);
 
- // Automatically update poly liner costs when the user selects or changes spec.
+  //  derived costs  
+  // Poly-liner
   useEffect(() => {
-   
-    const isPolyLinerEnabled = getValues("polyLinerOptions.polyLiner");
-
-    if (isPolyLinerEnabled) {
+    const enabled = getValues("polyLinerOptions.polyLiner");
+    if (enabled) {
       const specValue = getValues("polyLinerOptions.polyLinerSpec");
-      if (specValue === null || specValue === undefined) {
-        setValue("polyLinerOptions.polyLinerSpec", "", { shouldTouch: true });
-      }
-      
-      if (polyLinerSpecWatch == 10) {
+      if (specValue == 10) {
         setValue("costs.polyLiner", costData.polyLiner10.cost);
         setValue("minimums.polyLiner", costData.polyLiner10.minimum);
-      } else if (polyLinerSpecWatch == 15) {
+      } else if (specValue == 15) {
         setValue("costs.polyLiner", costData.polyLiner15.cost);
         setValue("minimums.polyLiner", costData.polyLiner15.minimum);
       } else {
@@ -108,35 +165,24 @@ export default function CalculatorForm() {
     }
   }, [projectType, polyLinerWatch, polyLinerSpecWatch, setValue, getValues]);
 
-// Slab Steel & Bar Chairs Costing - Combined and fixed
+  // Slab steel + bar chairs
   useEffect(() => {
-    // getValues() reads the latest form state, which is crucial after a reset
-    const currentSlabSteel = getValues("slabOptions.slabSteel");
-
-    if (currentSlabSteel) {
-      // Set costs for Slab Steel
+    if (getValues("slabOptions.slabSteel")) {
       setValue("costs.slabSteel", costData.slabMesh.cost);
       setValue("minimums.slabSteel", costData.slabMesh.minimum);
-      // Set costs for Bar Chairs
       setValue("costs.barChairs", costData.barChairs.cost);
       setValue("minimums.barChairs", costData.barChairs.minimum);
     } else {
-      // Reset costs for both
       setValue("costs.slabSteel", -1);
       setValue("minimums.slabSteel", -1);
       setValue("costs.barChairs", -1);
       setValue("minimums.barChairs", -1);
     }
-    // Re-run this logic when projectType changes OR when the checkbox is clicked
   }, [projectType, slabSteelWatch, setValue, getValues]);
 
-
-  // Footings Steel & Concrete - Combined and fixed
+  // Footings
   useEffect(() => {
-    // getValues() reads the latest form state, which is crucial after a reset
-    const currentFootings = getValues("footingsOptions.footingsRequired");
-
-    if (currentFootings) {
+    if (getValues("footingsOptions.footingsRequired")) {
       setValue("costs.footingsSteel", costData.footingsMesh.cost);
       setValue("minimums.footingsSteel", costData.footingsMesh.minimum);
       setValue("costs.footingsConcrete", costData.concreteFootings.cost);
@@ -147,182 +193,481 @@ export default function CalculatorForm() {
       setValue("costs.footingsConcrete", -1);
       setValue("minimums.footingsConcrete", -1);
     }
-    // Re-run this logic when projectType changes OR when the checkbox is clicked
   }, [projectType, footingsWatch, setValue, getValues]);
 
-  // Footings Concrete Pump --> never changes
-
-  // Coloured Concrete - Independent Effect
+  // Coloured concrete
   useEffect(() => {
-    console.log("colour")
     if (colouredConcreteWatch) {
-        setValue("costs.slabConcreteColoured", costData.colouredConcrete.cost);
-        setValue("minimums.slabConcreteColoured", costData.colouredConcrete.minimum);
+      setValue("costs.slabConcreteColoured", costData.colouredConcrete.cost);
+      setValue("minimums.slabConcreteColoured", costData.colouredConcrete.minimum);
     } else {
-        setValue("costs.slabConcreteColoured", -1);
-        setValue("minimums.slabConcreteColoured", -1);
+      setValue("costs.slabConcreteColoured", -1);
+      setValue("minimums.slabConcreteColoured", -1);
     }
   }, [colouredConcreteWatch, setValue]);
 
-  // Surface Finish - Independent Effect
+  // Surface finish
   useEffect(() => {
-    console.log("surface")
     const finishUnitCosts: Record<string, number> = {
-        trowelled: costData.slabFinish.trowelled.cost,
-        brushed: costData.slabFinish.brushed.cost,
-        stamped: costData.slabFinish.stamped.cost,
-        exposedAggregate: costData.slabFinish.exposedAggregate.cost,
+      trowelled: costData.slabFinish.trowelled.cost,
+      brushed: costData.slabFinish.brushed.cost,
+      stamped: costData.slabFinish.stamped.cost,
+      exposedAggregate: costData.slabFinish.exposedAggregate.cost,
     };
-
     const finishMinCosts: Record<string, number> = {
-        trowelled: costData.slabFinish.trowelled.minimum,
-        brushed: costData.slabFinish.brushed.minimum,
-        stamped: costData.slabFinish.stamped.minimum,
-        exposedAggregate: costData.slabFinish.exposedAggregate.minimum,
+      trowelled: costData.slabFinish.trowelled.minimum,
+      brushed: costData.slabFinish.brushed.minimum,
+      stamped: costData.slabFinish.stamped.minimum,
+      exposedAggregate: costData.slabFinish.exposedAggregate.minimum,
     };
-
-    // Set costs based on the selected finish, or reset if the selection is invalid
     setValue("costs.slabConcreteFinish", finishUnitCosts[surfaceFinishWatch] ?? -1);
     setValue("minimums.slabConcreteFinish", finishMinCosts[surfaceFinishWatch] ?? -1);
-    
   }, [surfaceFinishWatch, setValue]);
 
-
-  // Resize dimensions whenever shapes array changes OR a shape's type changes
- useEffect(() => {
-    if (shapesWatch) {
-      shapesWatch.forEach((shape, index) => {
-        // Prefer the watched shape type (in case the shape object hasn't updated yet)
-        const shapeType = (shapeTypeWatch && shapeTypeWatch[index]) ?? shape.shape;
-        const requiredDimensions = shapeDimensionConfig[shapeType] || 1;
-        const currentDimensions = shape.dimensions?.length || 0;
-
-        if (requiredDimensions !== currentDimensions) {
-          // Create a new array with the correct number of dimension fields
-          const newDimensions = Array.from({ length: requiredDimensions }, () => ({
-            dimensionValue: null, // <-- CHANGE: Use null instead of 0
-          }));
-          // Use setValue to replace the old dimensions array with the new one
-          setValue(`shapes.${index}.dimensions`, newDimensions);
-        }
-      });
-    }
+  // Resize dims on shape change
+  useEffect(() => {
+    if (!shapesWatch) return;
+    shapesWatch.forEach((shape, index) => {
+      const shapeType = (shapeTypeWatch && (shapeTypeWatch as any)[index]) ?? shape.shape;
+      const required = shapeDimensionConfig[shapeType] || 1;
+      const current = shape.dimensions?.length || 0;
+      if (required !== current) {
+        setValue(
+          `shapes.${index}.dimensions`,
+          Array.from({ length: required }, () => ({ dimensionValue: null }))
+        );
+      }
+    });
   }, [shapesWatch, shapeTypeWatch, setValue]);
 
+  // page-scoped error clearing helpers 
+  const PAGE_ERROR_PATHS: Record<number, string[]> = {
+    0: ["projectType", "shapes"],
+    1: ["cosmeticOptions", "polyLinerOptions", "slabOptions", "footingsOptions"],
+    2: ["costs", "minimums", "totalCost"],
+  };
+
+  function clearPageErrors(page: number) {
+    clearErrors(PAGE_ERROR_PATHS[page] as any);
+  }
+
+  // page-level validators  
+  async function validateGeometryPage() {
+    // Clear previous geometry errors with RHF API
+    clearPageErrors(0);
+
+    let ok = true;
+    const data = getValues();
+    const shapes = Array.isArray(data.shapes) ? data.shapes : [];
+
+    if (shapes.length === 0) {
+      setError("shapes.0.shape" as const, { type: "required", message: "shape is required" });
+      ok = false;
+    }
+
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i] ?? {};
+      if (!s.shape) {
+        setError(`shapes.${i}.shape` as const, { type: "required", message: "shape is required" });
+        ok = false;
+      }
+      const req = s.shape ? (shapeDimensionConfig as any)[s.shape] ?? 1 : 1;
+      const dims = Array.isArray(s.dimensions) ? s.dimensions : [];
+      for (let j = 0; j < req; j++) {
+        const dv = dims[j]?.dimensionValue;
+        if (dv === null || dv === undefined || dv === "") {
+          setError(`shapes.${i}.dimensions.${j}.dimensionValue` as const, {
+            type: "required",
+            message: "dimension is required",
+          });
+          ok = false;
+        }
+      }
+    }
+
+    if (!ok) setCurrentPage(0);
+    return ok;
+  }
+
+  async function validateCosmeticsPage() {
+    // Clear previous cosmetics/errors before re-validating
+    clearPageErrors(1);
+    const ok = await formMethods.trigger("cosmeticOptions.surfaceFinish");
+    if (!ok) setCurrentPage(1);
+    return ok;
+  }
+
+  // submitters  
   const onSubmit = async (data: any) => {
     setLoading(true);
-    console.log(data); 
-    // POST directly to your Payload collection endpoint
-    const res = await fetch("/api/defaultValues", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(data),
-    });
+    setServerError(null);
 
-    const createdDoc = await res.json();
-    const total = createdDoc?.doc.totalCost ?? null;
+    // Extra guard: geometry required (in case user bypasses Next)
+    let hasIssues = false;
+    const shapes = Array.isArray(data.shapes) ? data.shapes : [];
 
-    setSubmittedData(createdDoc?.doc || createdDoc); //added for pdf report generation
+    for (let i = 0; i < shapes.length; i++) {
+      const s = shapes[i] ?? {};
+      if (!s.shape) {
+        setError(`shapes.${i}.shape` as const, { type: "required", message: "shape is required" });
+        hasIssues = true;
+      }
+      const req = s.shape ? (shapeDimensionConfig as any)[s.shape] ?? 1 : 1;
+      const dims = Array.isArray(s.dimensions) ? s.dimensions : [];
+      for (let j = 0; j < req; j++) {
+        const dv = dims[j]?.dimensionValue;
+        if (dv === null || dv === undefined || dv === "") {
+          setError(`shapes.${i}.dimensions.${j}.dimensionValue` as const, {
+            type: "required",
+            message: "dimension is required",
+          });
+          hasIssues = true;
+        }
+      }
+    }
+
+    // Extra guard: cosmetic surface finish required
+    const cosmeticOk = await formMethods.trigger("cosmeticOptions.surfaceFinish");
+    if (!cosmeticOk) {
+      hasIssues = true;
+      setCurrentPage(1);
+    }
+
+    if (hasIssues) {
+      setLoading(false);
+      return;
+    }
+
+    const safeData = {
+      ...data,
+      shapes: shapes
+        .filter((s: any) => s && s.shape)
+        .map((s: any) => ({
+          ...s,
+          dimensions: (Array.isArray(s.dimensions) ? s.dimensions : []).map((d: any) => ({
+            ...d,
+            dimensionValue:
+              d?.dimensionValue === "" || d?.dimensionValue === undefined ? null : d.dimensionValue,
+          })),
+        })),
+    };
+
+    let createdDoc: any;
+    try {
+      const res = await fetch("/api/defaultValues", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(safeData),
+      });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const msg =
+          payload?.message ||
+          payload?.error ||
+          "The server could not calculate costs for the provided shapes.";
+        setServerError(msg);
+        setLoading(false);
+        return;
+      }
+      createdDoc = payload;
+    } catch (e: any) {
+      setServerError(e?.message || "Network/Server error during submission.");
+      setLoading(false);
+      return;
+    }
+
+    const total = createdDoc?.doc?.totalCost ?? null;
+    setSubmittedData(createdDoc?.doc || createdDoc);
 
     if (typeof total === "number") {
       setBackendTotal(total);
-      // Add this line to update the form's state
-      setValue('totalCost', total); 
+      setValue("totalCost", total);
     } else {
       setBackendTotal(null);
-      // Also clear it in the form state if it's null
-      setValue('totalCost', null);
+      setValue("totalCost", null as any);
     }
-
     setLoading(false);
+    setCurrentPage(2);
   };
+
+  const onError = (err: FieldErrors) => {
+    const list = collectErrorMessages(err);
+    const first = list[0] || "";
+    if (/^(projectType|shapes)/.test(first)) setCurrentPage(0);
+    else if (/^(cosmeticOptions|polyLinerOptions|slabOptions|footingsOptions)/.test(first))
+      setCurrentPage(1);
+    else setCurrentPage(2);
+  };
+
+  // Collapsible helper 
+  function CollapsibleSection({
+    title,
+    errorPaths = [],
+    defaultOpen = false,
+    children,
+  }: {
+    title: string;
+    errorPaths?: string[];
+    defaultOpen?: boolean;
+    children: React.ReactNode;
+  }) {
+    const [open, setOpen] = useState<boolean>(defaultOpen);
+
+    // find if any error exists under provided paths
+    const hasError = errorPaths.some((p) => {
+      const segs = p.replace(/\[(\d+)\]/g, ".$1").split(".");
+      let node: any = errors;
+      for (const s of segs) {
+        if (!node) return false;
+        node = node[s];
+      }
+      return !!node;
+    });
+
+    useEffect(() => {
+      if (hasError) setOpen(true);
+    }, [hasError]);
+
+    return (
+      <details
+        open={open}
+        onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
+        className="mb-4 rounded-lg border border-gray-200 overflow-hidden"
+      >
+        <summary
+          className={`cursor-pointer select-none px-4 py-3 text-sm font-medium flex items-center justify-between
+          ${hasError ? "bg-red-50 text-red-700" : "bg-gray-50 text-gray-800"}
+          hover:bg-gray-100`}
+        >
+          <span>{title}</span>
+          <span className="ml-4 text-xs">{open ? "Hide" : "Show"}</span>
+        </summary>
+        <div className="p-4">{children}</div>
+      </details>
+    );
+  }
+
+  // Main UI
+  const sections = [
+    { id: "project-type", label: "Project Type", page: 0 },
+    { id: "project-geometry", label: "Project Geometry", page: 0 },
+    { id: "cosmetic-options", label: "Cosmetic Options", page: 1 },
+    { id: "polyliner-options", label: "Poly Liner Options", page: 1 },
+    { id: "slab-options", label: "Slab Options", page: 1 },
+    { id: "footings-options", label: "Footings Options", page: 1 },
+    { id: "costs", label: "Costs", page: 2 },
+  ];
 
   return (
     <div className="flex">
-    <form onSubmit={formMethods.handleSubmit(onSubmit)} className="max-w-3xl mx-auto p-6 bg-white rounded-xl shadow-md">
-      
-      <div className="mb-8 text-center">
-        <h1 className="text-3xl font-bold text-gray-800 mb-2">Concrete Structures</h1>
-        <p className="text-gray-600 text-sm sm:text-base">
-        Helping homeowners and contractors get quick and easy quotes for simple concrete structures.
-        </p>
+      {/* Top navbar */}
+      <nav className="fixed top-0 left-0 w-full h-14 bg-black text-white flex items-center justify-between px-6 shadow-md z-50">
+        <div className="flex flex-col leading-tight">
+          <h1 className="text-lg font-bold">Concrete Structures</h1>
+          <span className="text-xs text-gray-300"></span>
+        </div>
+        <div className="flex space-x-4">
+          {sections.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => setCurrentPage(s.page)}
+              className={`text-sm transition-colors ${
+                currentPage === s.page ? "text-blue-400" : "hover:text-gray-300"
+              }`}
+            >
+              {s.label}
+            </button>
+          ))}
+          <DrawBoxPopup>
+            {({ open }) => (
+              <button
+                type="button"
+                onClick={open}
+                className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm"
+              >
+                Open drawing tool
+              </button>
+            )}
+          </DrawBoxPopup>
+        </div>
+      </nav>
+
+      {/* Main content */}
+      <div className="w-full pt-14">
+        <form onSubmit={handleSubmit(onSubmit, onError)} className="max-w-3xl mx-auto p-6 bg-white rounded-xl shadow-md">
+          {/* Progress */}
+          <div className="w-full bg-gray-200 h-3 rounded-full mb-6">
+            <div className="h-3 bg-green-600 rounded-full transition-all duration-300" style={{ width: `${((currentPage + 1) / 3) * 100}%` }}></div>
+          </div>
+
+          {/* Server error */}
+          {serverError && (
+            <div className="mb-4 p-3 border border-red-400 bg-red-50 text-red-700 rounded">
+              <p className="font-semibold">Server error</p>
+              <p className="text-sm">{serverError}</p>
+            </div>
+          )}
+
+          {/* Error panel */}
+          {errorList.length > 0 && (
+            <div className="mb-4 p-3 border border-red-400 bg-red-50 text-red-700 rounded">
+              <p className="font-semibold mb-1">Please fix the following:</p>
+              <ul className="list-disc pl-5 space-y-1 text-sm">
+                {errorList.map((msg, i) => (
+                  <li key={i}>{msg}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          <FormProvider formMethods={formMethods}>
+            {currentPage === 0 && (
+              <>
+                <CollapsibleSection title="Project Type" errorPaths={["projectType"]}>
+                  <ProjectTypeSection />
+                </CollapsibleSection>
+
+                <CollapsibleSection title="Project Geometry" errorPaths={["shapes"]}>
+                  <ProjectGeometrySection
+                    fields={shapeFields}
+                    append={appendShape}
+                    remove={removeShape}
+                    shapeTypeWatch={shapeTypeWatch}
+                  />
+                </CollapsibleSection>
+              </>
+            )}
+
+            {currentPage === 1 && (
+              <>
+                <CollapsibleSection
+                  title="Cosmetic Options"
+                  errorPaths={["cosmeticOptions.surfaceFinish", "cosmeticOptions.colouredConcrete"]}
+                >
+                  <CosmeticOptionsSection />
+                </CollapsibleSection>
+
+                <CollapsibleSection
+                  title="Poly Liner Options"
+                  errorPaths={["polyLinerOptions.polyLiner", "polyLinerOptions.polyLinerSpec"]}
+                >
+                  <PolyLinerOptionsSection />
+                </CollapsibleSection>
+
+                <CollapsibleSection title="Slab Options" errorPaths={["slabOptions"]}>
+                  <SlabOptionsSection />
+                </CollapsibleSection>
+
+                <CollapsibleSection title="Footings Options" errorPaths={["footingsOptions"]}>
+                  <FootingsOptionsSection />
+                </CollapsibleSection>
+              </>
+            )}
+
+            {currentPage === 2 && (
+              <>
+                <CollapsibleSection
+                  title="Costs"
+                  errorPaths={["totalCost", "costs", "minimums"]}
+                  defaultOpen={true}
+                >
+                  <CostsSection />
+                  <div className="mt-6">
+                    <label htmlFor="backend-total" className="block text-sm font-medium text-gray-700 mb-1">
+                      Total Cost
+                    </label>
+                    <input
+                      id="backend-total"
+                      type="text"
+                      readOnly
+                      value={backendTotal !== null ? String(backendTotal) : ""}
+                      className="w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-700 focus:ring-2 focus:ring-blue-500"
+                    />
+                  </div>
+
+                  <div className="flex items-center space-x-4 mt-4">
+                    <button
+                      type="button"
+                      onClick={handleExport}
+                      className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700"
+                    >
+                      Export as JSON
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById("json-upload")?.click()}
+                      className="px-4 py-2 bg-gray-600 text-white font-medium rounded-lg shadow hover:bg-gray-700"
+                    >
+                      Import from JSON
+                    </button>
+
+                    <input type="file" id="json-upload" accept=".json" onChange={handleImport} className="hidden" />
+                  </div>
+                </CollapsibleSection>
+              </>
+            )}
+          </FormProvider>
+
+          {/* Bottom nav */}
+          <div className="flex justify-between mt-6">
+            {currentPage > 0 && (
+              <button
+                type="button"
+                onClick={() => setCurrentPage((p) => p - 1)}
+                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
+              >
+                Back
+              </button>
+            )}
+
+            {currentPage < 2 ? (
+              <button
+                type="button"
+                onClick={async () => {
+                  if (currentPage === 0) {
+                    const ok = await validateGeometryPage();
+                    if (ok) {
+                      clearPageErrors(1); // proactively clear next page errors
+                      setCurrentPage(1);
+                    }
+                  } else if (currentPage === 1) {
+                    const ok = await validateCosmeticsPage();
+                    if (ok) {
+                      clearPageErrors(2); // proactively clear next page errors
+                      setCurrentPage(2);
+                    }
+                  }
+                }}
+                className="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+              >
+                Next
+              </button>
+            ) : (
+              <div className="flex items-center gap-3 ml-auto">
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-4 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 disabled:bg-gray-400"
+                >
+                  {loading ? "Calculating…" : "Submit"}
+                </button>
+
+                {submittedData && (
+                  <button
+                    type="button"
+                    onClick={() => downloadReport(submittedData)}
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                  >
+                    Download Report
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </form>
       </div>
-      
-      <FormProvider formMethods={formMethods}>
-        <ProjectTypeSection />
-        <ProjectGeometrySection 
-          fields={shapeFields} 
-          append={appendShape} 
-          remove={removeShape} 
-          shapeTypeWatch={shapeTypeWatch} 
-        />
-        <CosmeticOptionsSection />
-        <PolyLinerOptionsSection />
-        <SlabOptionsSection />
-        <FootingsOptionsSection />
-        <CostsSection />
-      </FormProvider>
-
-      <div className="mt-3 flex items-center gap-3">
-        <button type="submit" disabled={loading} data-testid="calculator-submit"
-          className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
-        >
-        {loading ? "Calculating…" : "Submit"}
-        </button>
-
-        {submittedData && ( //added for pdf download
-        <button
-        type="button"
-        onClick={() => downloadReport(submittedData)}
-        className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-400 transition-colors"
-        >
-        Download Report
-        </button>
-        )}
-</div>
-
-      {/* NEW: Read-only text field that displays the backend total returned by Payload */}
-      <div className="mt-6">
-        <label htmlFor="backend-total" className="block text-sm font-medium text-gray-700 mb-1">Total Cost</label>
-        <input
-          id="backend-total"
-          type="text"
-          readOnly
-          value={backendTotal !== null ? String(backendTotal) : ""}
-          className="w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-700 focus:ring-2 focus:ring-blue-500"
-        />
-      </div>
-
-      <div className="flex items-center space-x-4 mt-4">
-        <button
-          type="button"
-          onClick={handleExport}
-          className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700 transition-colors"
-        >
-          Export as JSON
-        </button>
-
-        {/* --- NEW UPLOAD BUTTON --- */}
-        <button
-          type="button"
-          onClick={() => document.getElementById('json-upload')?.click()}
-          className="px-4 py-2 bg-gray-600 text-white font-medium rounded-lg shadow hover:bg-gray-700 transition-colors"
-        >
-          Import from JSON
-        </button>
-
-        {/* --- HIDDEN FILE INPUT --- */}
-        <input
-          type="file"
-          id="json-upload"
-          accept=".json"
-          onChange={handleImport}
-          className="hidden" // Hides the default ugly input
-        />
-      </div>
-    </form>
     </div>
   );
 }
