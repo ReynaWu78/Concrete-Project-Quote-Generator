@@ -19,6 +19,56 @@ import { exportConfig, importConfig } from "@/components/calculator-form/utils/j
 import { FormProvider } from "@/components/calculator-form/contexts/FormContext";
 import { costData, shapeDimensionConfig } from "@/components/calculator-form/utils/constants";
 
+// Collapsible helper 
+function CollapsibleSection({
+  title,
+  errorPaths = [],
+  defaultOpen = false,
+  errors,
+  children,
+}: {
+  title: string;
+  errorPaths?: string[];
+  defaultOpen?: boolean;
+  errors: FieldErrors;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState<boolean>(defaultOpen);
+
+  // find if any error exists under provided paths
+  const hasError = errorPaths.some((p) => {
+    const segs = p.replace(/\[(\d+)\]/g, ".$1").split(".");
+    let node: any = errors;
+    for (const s of segs) {
+      if (!node) return false;
+      node = node[s];
+    }
+    return !!node;
+  });
+
+  useEffect(() => {
+    if (hasError) setOpen(true);
+  }, [hasError]);
+
+  return (
+    <details
+      open={open}
+      onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
+      className="mb-4 rounded-lg border border-gray-200 overflow-hidden"
+    >
+      <summary
+        className={`cursor-pointer select-none px-4 py-3 text-sm font-medium flex items-center justify-between
+        ${hasError ? "bg-red-50 text-red-700" : "bg-gray-50 text-gray-800"}
+        hover:bg-gray-100`}
+      >
+        <span>{title}</span>
+        <span className="ml-4 text-xs">{open ? "Hide" : "Show"}</span>
+      </summary>
+      <div className="p-4">{children}</div>
+    </details>
+  );
+}
+
 // error aggregator  
 function collectErrorMessages(errors: FieldErrors, parentKey = ""): string[] {
   const messages: string[] = [];
@@ -399,54 +449,6 @@ export default function CalculatorForm() {
     else setCurrentPage(2);
   };
 
-  // Collapsible helper 
-  function CollapsibleSection({
-    title,
-    errorPaths = [],
-    defaultOpen = false,
-    children,
-  }: {
-    title: string;
-    errorPaths?: string[];
-    defaultOpen?: boolean;
-    children: React.ReactNode;
-  }) {
-    const [open, setOpen] = useState<boolean>(defaultOpen);
-
-    // find if any error exists under provided paths
-    const hasError = errorPaths.some((p) => {
-      const segs = p.replace(/\[(\d+)\]/g, ".$1").split(".");
-      let node: any = errors;
-      for (const s of segs) {
-        if (!node) return false;
-        node = node[s];
-      }
-      return !!node;
-    });
-
-    useEffect(() => {
-      if (hasError) setOpen(true);
-    }, [hasError]);
-
-    return (
-      <details
-        open={open}
-        onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
-        className="mb-4 rounded-lg border border-gray-200 overflow-hidden"
-      >
-        <summary
-          className={`cursor-pointer select-none px-4 py-3 text-sm font-medium flex items-center justify-between
-          ${hasError ? "bg-red-50 text-red-700" : "bg-gray-50 text-gray-800"}
-          hover:bg-gray-100`}
-        >
-          <span>{title}</span>
-          <span className="ml-4 text-xs">{open ? "Hide" : "Show"}</span>
-        </summary>
-        <div className="p-4">{children}</div>
-      </details>
-    );
-  }
-
   // Main UI
   const sections = [
     { id: "project-type", label: "Project Type", page: 0 },
@@ -524,11 +526,11 @@ export default function CalculatorForm() {
           <FormProvider formMethods={formMethods}>
             {currentPage === 0 && (
               <>
-                <CollapsibleSection title="Project Type" errorPaths={["projectType"]}>
+                <CollapsibleSection title="Project Type" errorPaths={["projectType"]} errors={errors}>
                   <ProjectTypeSection />
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Project Geometry" errorPaths={["shapes"]}>
+                <CollapsibleSection title="Project Geometry" errorPaths={["shapes"]} errors={errors}>
                   <ProjectGeometrySection
                     fields={shapeFields}
                     append={appendShape}
@@ -544,22 +546,20 @@ export default function CalculatorForm() {
                 <CollapsibleSection
                   title="Cosmetic Options"
                   errorPaths={["cosmeticOptions.surfaceFinish", "cosmeticOptions.colouredConcrete"]}
+                  errors={errors}
                 >
                   <CosmeticOptionsSection />
                 </CollapsibleSection>
 
-                <CollapsibleSection
-                  title="Poly Liner Options"
-                  errorPaths={["polyLinerOptions.polyLiner", "polyLinerOptions.polyLinerSpec"]}
-                >
+                <CollapsibleSection title="Poly Liner Options" errorPaths={["polyLinerOptions.polyLiner", "polyLinerOptions.polyLinerSpec"]} errors={errors}>
                   <PolyLinerOptionsSection />
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Slab Options" errorPaths={["slabOptions"]}>
+                <CollapsibleSection title="Slab Options" errorPaths={["slabOptions"]} errors={errors}>
                   <SlabOptionsSection />
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Footings Options" errorPaths={["footingsOptions"]}>
+                <CollapsibleSection title="Footings Options" errorPaths={["footingsOptions"]} errors={errors}>
                   <FootingsOptionsSection />
                 </CollapsibleSection>
               </>
@@ -567,11 +567,7 @@ export default function CalculatorForm() {
 
             {currentPage === 2 && (
               <>
-                <CollapsibleSection
-                  title="Costs"
-                  errorPaths={["totalCost", "costs", "minimums"]}
-                  defaultOpen={true}
-                >
+                <CollapsibleSection title="Costs" errorPaths={["totalCost", "costs", "minimums"]} defaultOpen={true} errors={errors}>
                   <CostsSection />
                   <div className="mt-6">
                     <label htmlFor="backend-total" className="block text-sm font-medium text-gray-700 mb-1">
