@@ -69,8 +69,8 @@ function CollapsibleSection({
   );
 }
 
-// error aggregator  
-function collectErrorMessages(errors: FieldErrors, parentKey = ""): string[] {
+// Manage error messages
+function collectErrorMessages(errors: FieldErrors): string[] {
   const messages: string[] = [];
   const defaultMsg = (type?: string) => {
     switch (type) {
@@ -95,32 +95,32 @@ function collectErrorMessages(errors: FieldErrors, parentKey = ""): string[] {
 
   for (const key in errors) {
     const err: any = (errors as any)[key];
-    const path = parentKey ? `${parentKey}.${key}` : key;
     if (!err) continue;
 
     if (typeof err === "object" && ("type" in err || "message" in err) && !Array.isArray(err)) {
       const msg = err.message || defaultMsg(err.type);
-      messages.push(`${path}: ${msg}`);
+      messages.push(msg); // <-- just the message, no path prefix
       continue;
     }
     if (Array.isArray(err)) {
-      err.forEach((child, idx) => {
+      err.forEach((child) => {
         if (!child) return;
         if (typeof child === "object" && ("type" in child || "message" in child)) {
           const msg = child.message || defaultMsg(child.type);
-          messages.push(`${path}[${idx}]: ${msg}`);
+          messages.push(msg); // <-- same here
         } else {
-          messages.push(...collectErrorMessages(child as FieldErrors, `${path}[${idx}]`));
+          messages.push(...collectErrorMessages(child as FieldErrors));
         }
       });
       continue;
     }
     if (typeof err === "object") {
-      messages.push(...collectErrorMessages(err as FieldErrors, path));
+      messages.push(...collectErrorMessages(err as FieldErrors));
     }
   }
   return messages;
 }
+
 
 export default function CalculatorForm() {
 
