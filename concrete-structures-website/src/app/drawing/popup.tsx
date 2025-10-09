@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import Draw from "../drawing/draw";
+import PolygonDraw from "./PolygonDraw";
 
 export default function DrawBoxPopup() {
   const [open, setOpen] = useState(false);
@@ -62,7 +62,7 @@ export default function DrawBoxPopup() {
             <button aria-label="Close" style={closeBtn} onClick={() => setOpen(false)}>
               ×
             </button>
-            <Draw />
+            <PolygonDraw />
           </div>
         </div>
       )}
