@@ -99,7 +99,7 @@ function collectErrorMessages(errors: FieldErrors): string[] {
 
     if (typeof err === "object" && ("type" in err || "message" in err) && !Array.isArray(err)) {
       const msg = err.message || defaultMsg(err.type);
-      messages.push(msg); // <-- just the message, no path prefix
+      messages.push(msg); 
       continue;
     }
     if (Array.isArray(err)) {
@@ -107,7 +107,7 @@ function collectErrorMessages(errors: FieldErrors): string[] {
         if (!child) return;
         if (typeof child === "object" && ("type" in child || "message" in child)) {
           const msg = child.message || defaultMsg(child.type);
-          messages.push(msg); // <-- same here
+          messages.push(msg);
         } else {
           messages.push(...collectErrorMessages(child as FieldErrors));
         }
@@ -127,7 +127,7 @@ export default function CalculatorForm() {
   const formMethods = useForm<DefaultValuesTemplate>({
     mode: "onSubmit",
     reValidateMode: "onChange",
-    shouldUnregister: false, // keep fields registered across hidden pages
+    shouldUnregister: false, 
   });
 
   const {
@@ -473,7 +473,16 @@ export default function CalculatorForm() {
             <button
               key={s.id}
               type="button"
-              onClick={() => setCurrentPage(s.page)}
+              onClick={async () => {
+                // Disallow skipping forward unless current page validations pass
+                if (s.page > currentPage) {
+                  let ok = true;
+                  if (currentPage === 0) ok = await validateGeometryPage();
+                  else if (currentPage === 1) ok = await validateCosmeticsPage();
+                  if (!ok) return; // block forward navigation if invalid
+                }
+                setCurrentPage(s.page);
+              }}
               className={`text-sm transition-colors ${
                 currentPage === s.page ? "text-blue-400" : "hover:text-gray-300"
               }`}
@@ -496,13 +505,18 @@ export default function CalculatorForm() {
       </nav>
 
       {/* Main content */}
-      <div className="w-full pt-14">
-        <form onSubmit={handleSubmit(onSubmit, onError)} className="max-w-3xl mx-auto p-6 bg-white rounded-xl shadow-md">
-          {/* Progress */}
-          <div className="w-full bg-gray-200 h-3 rounded-full mb-6">
-            <div className="h-3 bg-green-600 rounded-full transition-all duration-300" style={{ width: `${((currentPage + 1) / 3) * 100}%` }}></div>
-          </div>
-
+     <div className="w-full min-h-screen bg-white flex items-center justify-center pt-14 transition-colors duration-700">
+  <form
+    onSubmit={handleSubmit(onSubmit, onError)}
+    className="w-full max-w-3xl mx-auto p-8 bg-white rounded-xl shadow-lg"
+  >
+    {/* Progress bar wrapper */}
+    <div className="w-full bg-gray-200 h-3 rounded-full mb-6">
+      <div
+        className="h-3 bg-green-600 rounded-full transition-all duration-300"
+        style={{ width: `${((currentPage + 1) / 3) * 100}%` }}
+      ></div>
+    </div>
           {/* Server error */}
           {serverError && (
             <div className="mb-4 p-3 border border-red-400 bg-red-50 text-red-700 rounded">
