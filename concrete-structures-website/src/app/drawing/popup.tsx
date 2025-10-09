@@ -20,8 +20,8 @@ export default function DrawBoxPopup() {
     background: "#fff",
     borderRadius: 12,
     boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-    width: "800",
-    height: "500",
+    width: 800,               
+    height: 500,              
     padding: 20,
     position: "relative",
   };
@@ -37,22 +37,31 @@ export default function DrawBoxPopup() {
   };
 
   return (
-    <div style={{ padding: 24 }}>
-      <button onClick={() => setOpen(true)}>Open drawing popup</button>
+    <>
+      {/* Blue trigger button for the navbar */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm"
+      >
+        Open drawing tool
+      </button>
 
       {open && (
-        <div style={overlay} onMouseDown={(e) => {
-          if (e.currentTarget === e.target) setOpen(false);
-        }}>
+        <div
+          style={overlay}
+          onMouseDown={(e) => {
+            if (e.currentTarget === e.target) setOpen(false);
+          }}
+        >
           <div style={box}>
             <button aria-label="Close" style={closeBtn} onClick={() => setOpen(false)}>
               ×
             </button>
-
             <Draw />
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
