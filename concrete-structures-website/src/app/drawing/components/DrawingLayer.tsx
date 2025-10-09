@@ -93,6 +93,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
             fill="rgba(255,0,0,0.3)"
             stroke="black"
             strokeWidth={2}
+            listening={false}
           />
           {/* Area Text */}
           <Text
@@ -232,6 +233,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
             fill="rgba(0, 128, 0, 0.3)"
             stroke="green"
             strokeWidth={2}
+            listening={false}
           />
           <Text
             x={rect.x}
@@ -254,6 +256,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
             fill="rgba(255, 165, 0, 0.3)"
             stroke="orange"
             strokeWidth={2}
+            listening={false}
           />
           <Text
             x={circle.x - circle.radiusX}
@@ -274,6 +277,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
             points={getFlattenedPoints(pts)}
             stroke="black"
             strokeWidth={2}
+            listening={false}
           />
           <Text
             x={(pts[0].x + pts[1].x) / 2}
@@ -338,6 +342,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
                 stroke="orange"
                 strokeWidth={2}
                 dash={[4, 4]}
+                listening={false}
               />
               <Text
                 x={(constrainedLineStart.x + cursor.x) / 2}
