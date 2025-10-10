@@ -1,0 +1,355 @@
+// drawing/hooks/useDrawingState.ts
+import { useState, useMemo } from "react";
+import { KonvaEventObject } from "konva/lib/Node";
+import {
+  Point,
+  DrawingTool,
+  PolygonData,
+  LineData,
+  CurveData,
+  RectangleData,
+  CircleData,
+} from "../types";
+import {
+  calculatePolygonArea,
+  calculateCurveLength,
+  constrainPoint,
+  calculateEllipsePerimeter,
+  calculateLineLength,
+} from "../utils/geometry";
+
+const GRID_SIZE = 25;
+const CANVAS_WIDTH = 758;
+const CANVAS_HEIGHT = 380;
+
+// Expose all state and handlers needed by the main component and sub-components
+export type DrawingState = ReturnType<typeof useDrawingState>;
+
+// ========================================
+// STATE MANAGEMENT
+// ========================================
+
+export const useDrawingState = () => {
+  // --- Shape State ---
+  const [polygons, setPolygons] = useState<PolygonData[]>([]);
+  const [straightLines, setStraightLines] = useState<LineData[]>([]);
+  const [constrainedLines, setConstrainedLines] = useState<LineData[]>([]);
+  const [curves, setCurves] = useState<CurveData[]>([]);
+  const [rectangles, setRectangles] = useState<RectangleData[]>([]);
+  const [circles, setCircles] = useState<CircleData[]>([]);
+
+  // --- Current Drawing State (In-Progress) ---
+  const [activeTool, setActiveTool] = useState<DrawingTool>("polygon");
+  const [polygonPoints, setPolygonPoints] = useState<Point[]>([]);
+  const [lines, setLines] = useState<Point[][]>([]); // Polygon segment lines
+  const [liveLineLengths, setLiveLineLengths] = useState<number[]>([]);
+  const [lineStart, setLineStart] = useState<Point | null>(null); // For straight/constrained line
+  const [constrainedLineStart, setConstrainedLineStart] = useState<Point | null>(null);
+  const [rectangleStart, setRectangleStart] = useState<Point | null>(null);
+  const [circleCenter, setCircleCenter] = useState<Point | null>(null);
+  const [currentCurve, setCurrentCurve] = useState<number[]>([]);
+  const [isDrawingCurve, setIsDrawingCurve] = useState(false);
+
+  // --- UI/Preview State ---
+  const [cursor, setCursor] = useState<Point | null>(null);
+  const [currentLength, setCurrentLength] = useState<number | null>(null); // Live measurement
+  const [scale, setScale] = useState(1);
+  const [showVertices, setShowVertices] = useState(true);
+
+  // ========================================
+  // MOUSE EVENT HANDLERS
+  // ========================================
+
+  const getPointerPosition = (e: KonvaEventObject<MouseEvent>) => {
+    const stage = e.target.getStage();
+    return stage ? stage.getPointerPosition() : null;
+  };
+
+  const handleClick = (e: KonvaEventObject<MouseEvent>) => {
+    if (e.target !== e.target.getStage()) return;
+    const pointer = getPointerPosition(e);
+    if (!pointer) return;
+
+    if (activeTool === "polygon") {
+      if (polygonPoints.length > 0) {
+        const lastPoint = polygonPoints[polygonPoints.length - 1];
+        const length = calculateLineLength(lastPoint, pointer);
+        setLiveLineLengths((prev) => [...prev, length]);
+        setLines((prev) => [...prev, [lastPoint, pointer]]);
+      }
+      setPolygonPoints((prev) => [...prev, pointer]);
+    } else if (activeTool === "line") {
+      if (!lineStart) {
+        setLineStart(pointer);
+      } else {
+        const length = calculateLineLength(lineStart, pointer);
+        setStraightLines((prev) => [...prev, { start: lineStart, end: pointer, length }]);
+        setLineStart(null);
+        setCursor(null);
+        setCurrentLength(null);
+      }
+    } else if (activeTool === "constrainedLine") {
+      if (!constrainedLineStart) {
+        setConstrainedLineStart(pointer);
+      } else {
+        const constrainedEnd = constrainPoint(constrainedLineStart, pointer);
+        const length = calculateLineLength(constrainedLineStart, constrainedEnd);
+        setConstrainedLines((prev) => [...prev, { start: constrainedLineStart, end: constrainedEnd, length }]);
+        setConstrainedLineStart(null);
+        setCursor(null);
+        setCurrentLength(null);
+      }
+    } else if (activeTool === "rectangle") {
+      if (!rectangleStart) {
+        setRectangleStart(pointer);
+      } else {
+        const width = Math.abs(pointer.x - rectangleStart.x);
+        const height = Math.abs(pointer.y - rectangleStart.y);
+        const x = Math.min(pointer.x, rectangleStart.x);
+        const y = Math.min(pointer.y, rectangleStart.y);
+        const perimeter = 2 * (width + height);
+        const area = width * height;
+        setRectangles((prev) => [...prev, { x, y, width, height, perimeter, area }]);
+        setRectangleStart(null);
+        setCursor(null);
+        setCurrentLength(null);
+      }
+    } else if (activeTool === "circle") {
+      if (!circleCenter) {
+        setCircleCenter(pointer);
+      } else {
+        const radiusX = Math.abs(pointer.x - circleCenter.x);
+        const radiusY = Math.abs(pointer.y - circleCenter.y);
+        const perimeter = calculateEllipsePerimeter(radiusX, radiusY);
+        const area = Math.PI * radiusX * radiusY;
+        setCircles((prev) => [...prev, { x: circleCenter.x, y: circleCenter.y, radiusX, radiusY, perimeter, area }]);
+        setCircleCenter(null);
+        setCursor(null);
+        setCurrentLength(null);
+      }
+    }
+  };
+
+  const handleMouseMove = (e: KonvaEventObject<MouseEvent>) => {
+    const pointer = getPointerPosition(e);
+    if (!pointer) return;
+
+    if (activeTool === "polygon" && polygonPoints.length > 0) {
+      setCursor(pointer);
+      const lastPoint = polygonPoints[polygonPoints.length - 1];
+      setCurrentLength(calculateLineLength(lastPoint, pointer));
+    } else if (activeTool === "line" && lineStart) {
+      setCursor(pointer);
+      setCurrentLength(calculateLineLength(lineStart, pointer));
+    } else if (activeTool === "constrainedLine" && constrainedLineStart) {
+      const constrainedEnd = constrainPoint(constrainedLineStart, pointer);
+      setCursor(constrainedEnd);
+      setCurrentLength(calculateLineLength(constrainedLineStart, constrainedEnd));
+    } else if (activeTool === "rectangle" && rectangleStart) {
+      setCursor(pointer);
+      const width = Math.abs(pointer.x - rectangleStart.x);
+      const height = Math.abs(pointer.y - rectangleStart.y);
+      setCurrentLength(2 * (width + height));
+    } else if (activeTool === "circle" && circleCenter) {
+      setCursor(pointer);
+      const radiusX = Math.abs(pointer.x - circleCenter.x);
+      const radiusY = Math.abs(pointer.y - circleCenter.y);
+      setCurrentLength(calculateEllipsePerimeter(radiusX, radiusY));
+    } else if (activeTool === "curve" && isDrawingCurve) {
+      setCurrentCurve((prev) => [...prev, pointer.x, pointer.y]);
+    } else {
+      setCursor(null);
+      setCurrentLength(null);
+    }
+  };
+
+  const handleMouseDown = (e: KonvaEventObject<MouseEvent>) => {
+    if (activeTool !== "curve") return;
+    const pointer = getPointerPosition(e);
+    if (!pointer) return;
+
+    setIsDrawingCurve(true);
+    setCurrentCurve([pointer.x, pointer.y]);
+  };
+
+  const handleMouseUp = () => {
+    if (activeTool !== "curve" || !isDrawingCurve) return;
+
+    if (currentCurve.length > 2) {
+      const length = calculateCurveLength(currentCurve);
+      setCurves((prev) => [...prev, { points: currentCurve, length }]);
+    }
+
+    setIsDrawingCurve(false);
+    setCurrentCurve([]);
+  };
+
+  const handleDoubleClick = () => {
+    if (activeTool !== "polygon" || polygonPoints.length < 3) return;
+
+    const firstPoint = polygonPoints[0];
+    const lastPoint = polygonPoints[polygonPoints.length - 1];
+    const finalLength = calculateLineLength(firstPoint, lastPoint);
+
+    const finalLineLengths = [...liveLineLengths, finalLength];
+    const area = calculatePolygonArea(polygonPoints);
+
+    setPolygons((prev) => [
+      ...prev,
+      { points: polygonPoints, lineLengths: finalLineLengths, area },
+    ]);
+
+    // Reset the current drawing
+    setPolygonPoints([]);
+    setLines([]);
+    setLiveLineLengths([]);
+    setCurrentLength(null);
+    setCursor(null);
+  };
+
+  // ========================================
+  // UI ACTION HANDLERS
+  // ========================================
+
+  const handleClear = () => {
+    setPolygonPoints([]);
+    setLines([]);
+    setLiveLineLengths([]);
+    setPolygons([]);
+    setStraightLines([]);
+    setLineStart(null);
+    setCurves([]);
+    setCurrentCurve([]);
+    setIsDrawingCurve(false);
+    setConstrainedLines([]);
+    setConstrainedLineStart(null);
+    setRectangles([]);
+    setRectangleStart(null);
+    setCircles([]);
+    setCircleCenter(null);
+    setCursor(null);
+    setCurrentLength(null);
+  };
+
+  const handleZoomIn = () => setScale((prev) => Math.min(prev + 0.1, 3));
+  const handleZoomOut = () => setScale((prev) => Math.max(prev - 0.1, 0.5));
+  
+  // Logic for updating polygon vertices on drag
+  const handleVertexDrag = (
+    e: KonvaEventObject<DragEvent>,
+    polyIndex: number,
+    vertexIndex: number
+  ) => {
+    const poly = polygons[polyIndex];
+    const newPoints = [...poly.points];
+    // Konva rects are positioned by top-left corner, so add half the size (4) to get the center
+    newPoints[vertexIndex] = { x: e.target.x() + 4, y: e.target.y() + 4 };
+    
+    const newArea = calculatePolygonArea(newPoints);
+    const newLineLengths = newPoints.map((p, i) => {
+      const next = newPoints[(i + 1) % newPoints.length];
+      return calculateLineLength(p, next);
+    });
+
+    const newPolygons = [...polygons];
+    newPolygons[polyIndex] = { points: newPoints, lineLengths: newLineLengths, area: newArea };
+    setPolygons(newPolygons);
+  };
+
+  // Logic for adding a vertex to a polygon edge
+  const handleAddVertex = (polyIndex: number, vertexIndex: number) => {
+    const poly = polygons[polyIndex];
+    const pt = poly.points[vertexIndex];
+    const nextPt = poly.points[(vertexIndex + 1) % poly.points.length];
+    const midX = (pt.x + nextPt.x) / 2;
+    const midY = (pt.y + nextPt.y) / 2;
+
+    const newPoints = [...poly.points];
+    newPoints.splice(vertexIndex + 1, 0, { x: midX, y: midY });
+    
+    const newArea = calculatePolygonArea(newPoints);
+    const newLineLengths = newPoints.map((p, i) => {
+      const next = newPoints[(i + 1) % newPoints.length];
+      return calculateLineLength(p, next);
+    });
+
+    const newPolygons = [...polygons];
+    newPolygons[polyIndex] = { points: newPoints, lineLengths: newLineLengths, area: newArea };
+    setPolygons(newPolygons);
+  };
+
+  // ========================================
+  // GRID GENERATION (Memoized)
+  // ========================================
+
+  const gridData = useMemo(() => {
+    const gridWidth = CANVAS_WIDTH / scale;
+    const gridHeight = CANVAS_HEIGHT / scale;
+    const gridLines: Point[][] = [];
+    
+    // Vertical lines
+    for (let x = 0; x <= gridWidth + GRID_SIZE; x += GRID_SIZE) {
+      gridLines.push([{ x, y: 0 }, { x, y: gridHeight }]);
+    }
+    // Horizontal lines
+    for (let y = 0; y <= gridHeight + GRID_SIZE; y += GRID_SIZE) {
+      gridLines.push([{ x: 0, y }, { x: gridWidth, y }]);
+    }
+
+    const xScaleTexts = [...Array(Math.floor(gridWidth / GRID_SIZE) + 1)].map(
+      (_, i) => ({ x: i * GRID_SIZE, y: 0, text: `${i * GRID_SIZE}` })
+    );
+    const yScaleTexts = [...Array(Math.floor(gridHeight / GRID_SIZE) + 1)].map(
+      (_, i) => ({ x: 0, y: i * GRID_SIZE, text: `${i * GRID_SIZE}` })
+    );
+
+    return { gridLines, xScaleTexts, yScaleTexts, gridWidth, gridHeight };
+  }, [scale]);
+
+  return {
+    // Canvas/UI Constants
+    CANVAS_WIDTH,
+    CANVAS_HEIGHT,
+    scale,
+    activeTool,
+    showVertices,
+    GRID_SIZE,
+    gridData,
+
+    // State
+    polygons,
+    straightLines,
+    constrainedLines,
+    curves,
+    rectangles,
+    circles,
+    polygonPoints,
+    lines,
+    liveLineLengths,
+    lineStart,
+    constrainedLineStart,
+    rectangleStart,
+    circleCenter,
+    currentCurve,
+    isDrawingCurve,
+    cursor,
+    currentLength,
+
+    // Setters
+    setActiveTool,
+    setScale,
+    setShowVertices,
+
+    // Handlers
+    handleClick,
+    handleMouseMove,
+    handleMouseDown,
+    handleMouseUp,
+    handleDoubleClick,
+    handleClear,
+    handleZoomIn,
+    handleZoomOut,
+    handleVertexDrag,
+    handleAddVertex,
+  };
+};

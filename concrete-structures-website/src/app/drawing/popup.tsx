@@ -1,6 +1,6 @@
 "use client";
 import React, { useState } from "react";
-import Draw from "../drawing/draw";
+import PolygonDraw from "./PolygonDraw";
 
 export default function DrawBoxPopup() {
   const [open, setOpen] = useState(false);
@@ -8,22 +8,26 @@ export default function DrawBoxPopup() {
   const overlay: React.CSSProperties = {
     position: "fixed",
     inset: 0,
+    width: "100vw",
+    height: "100vh",
     background: "rgba(0,0,0,0.35)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     padding: 16,
     zIndex: 1000,
+    margin: 0,
   };
 
   const box: React.CSSProperties = {
     background: "#fff",
     borderRadius: 12,
     boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
-    width: 800,               
-    height: 500,              
+    width: 800,
+    height: 500,
     padding: 20,
     position: "relative",
+    overflow: "hidden",
   };
 
   const closeBtn: React.CSSProperties = {
@@ -58,7 +62,7 @@ export default function DrawBoxPopup() {
             <button aria-label="Close" style={closeBtn} onClick={() => setOpen(false)}>
               ×
             </button>
-            <Draw />
+            <PolygonDraw />
           </div>
         </div>
       )}

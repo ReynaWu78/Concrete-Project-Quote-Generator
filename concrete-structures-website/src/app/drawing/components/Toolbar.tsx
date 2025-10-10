@@ -1,0 +1,96 @@
+// src/components/Toolbar.tsx
+import React from "react";
+import { DrawingState } from "../hooks/useDrawingState";
+import { DrawingTool} from "../types";
+
+type ToolbarProps = Pick<
+  DrawingState,
+  "activeTool" | "setActiveTool" | "handleClear" | "CANVAS_WIDTH"
+>;
+
+const toolButtonStyle = (
+  activeTool: DrawingTool,
+  tool: DrawingTool
+): React.CSSProperties => ({
+  padding: "8px 16px",
+  border: activeTool === tool ? "2px solid #007bff" : "1px solid #ccc",
+  backgroundColor: activeTool === tool ? "#007bff" : "#fff",
+  color: activeTool === tool ? "#fff" : "#333",
+  borderRadius: 4,
+  cursor: "pointer",
+  fontWeight: activeTool === tool ? "bold" : "normal",
+});
+
+const clearButtonStyle: React.CSSProperties = {
+  padding: "8px 16px",
+  border: "1px solid #dc3545",
+  backgroundColor: "#dc3545",
+  color: "#fff",
+  borderRadius: 4,
+  cursor: "pointer",
+  marginLeft: "auto",
+};
+
+export const Toolbar: React.FC<ToolbarProps> = ({
+  activeTool,
+  setActiveTool,
+  handleClear,
+  CANVAS_WIDTH,
+}) => {
+  const toolbarStyle: React.CSSProperties = {
+    marginBottom: 10,
+    display: "flex",
+    gap: 10,
+    alignItems: "center",
+    padding: 10,
+    backgroundColor: "#f5f5f5",
+    borderRadius: 4,
+    overflowX: "auto",
+    maxWidth: CANVAS_WIDTH,
+    whiteSpace: "nowrap",
+  };
+
+  return (
+    <div style={toolbarStyle}>
+      <button
+        onClick={() => setActiveTool("polygon")}
+        style={toolButtonStyle(activeTool, "polygon")}
+      >
+        Polygon Tool
+      </button>
+      <button
+        onClick={() => setActiveTool("line")}
+        style={toolButtonStyle(activeTool, "line")}
+      >
+        Line Tool
+      </button>
+      <button
+        onClick={() => setActiveTool("constrainedLine")}
+        style={toolButtonStyle(activeTool, "constrainedLine")}
+      >
+        Constrained Line
+      </button>
+      <button
+        onClick={() => setActiveTool("curve")}
+        style={toolButtonStyle(activeTool, "curve")}
+      >
+        Curve Tool
+      </button>
+      <button
+        onClick={() => setActiveTool("rectangle")}
+        style={toolButtonStyle(activeTool, "rectangle")}
+      >
+        Rectangle
+      </button>
+      <button
+        onClick={() => setActiveTool("circle")}
+        style={toolButtonStyle(activeTool, "circle")}
+      >
+        Oval/Ellipse
+      </button>
+      <button onClick={handleClear} style={clearButtonStyle}>
+        Clear Canvas
+      </button>
+    </div>
+  );
+};
