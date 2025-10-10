@@ -211,6 +211,16 @@ export enum ShapeType {
 }
 
 // Calculate area
+
+/**
+ * Calculates the area of a given shape.
+ *
+ * @param shape - The type of geometric shape (e.g. square, rectangle etc).
+ * @param dims - An array of dimension values corresponding to the shape type.
+ * @returns - The computed area in square millimetres
+ * @throws - If the shape type is unsupported
+ */
+
 export function calculateArea(shape: ShapeType, dims: number[]): number {
   switch (shape) {
     case ShapeType.Square: {
@@ -247,6 +257,16 @@ export function calculateArea(shape: ShapeType, dims: number[]): number {
 }
 
 // Calculate perimeter
+
+/**
+ * Calculates the perimeter of a given shape using provided dimensions
+ *
+ * @param shape - The type of geometric shape (e.g. square, rectangle etc).
+ * @param dims - An array of dimension values corresponding to the shape type.
+ * @returns - The computed permieter in millimetres
+ * @throws - If the shape type is unsupported
+ */
+
 export function calculatePerimeter(shape: ShapeType, dims: number[]): number {
   switch (shape) {
     case ShapeType.Square: {
@@ -282,6 +302,16 @@ export function calculatePerimeter(shape: ShapeType, dims: number[]): number {
   }
 }
 
+/**
+ * Calculates the cost of formwork
+ * 
+ * Formwork is the temporary structure, or mould, used to hold we concrete in place until it cures and hardens into the desired shape and can support itself. This function calculates the cost of formwork for the project given the perimeter.
+ *
+ * @param totalPerimeter - The total perimeter length of the shape in millimetres.
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns - The greater of the calculated formwork cost or the minimum cost
+ */
+
 export function calculateFormworkCost(totalPerimeter: number, payload: any) {
 
   const formworkCost = payload.costs.formwork;
@@ -291,6 +321,17 @@ export function calculateFormworkCost(totalPerimeter: number, payload: any) {
   return Math.max(formworkMinCost, formworkCostCalc);
 
 }
+
+/**
+ * Calculates the cost of polyliner installation.
+ * 
+ * Poly liner is a plastic sheeting installed to create a protective barrier on concrete surfaces to prevent chemical erosion, abrasion and water infiltration.
+ * This function calculates the cost of a poly liner for the project given the area.
+ *
+ * @param totalArea - The total area in square millimetres.
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns The greater of the calculated or minimum cost, or 0 if disabled.
+ */
 
 export function calculatePolylinerCost(totalArea: number, payload: any) {
 
@@ -305,6 +346,16 @@ export function calculatePolylinerCost(totalArea: number, payload: any) {
 
 }
 
+/**
+ * Calculates the cost of reinforcing square mesh.
+ * 
+ * Square mesh is a grid of welded, ribbed steel wires forming equal-sized square openings, used as a general-purpose reinforcing steel (rebar) to add strength and durability to concrete
+ * This function calculates the cost of adding square mesh to the project given the area required.
+ *
+ * @param totalArea - The total slab area in square millimetres.
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns The greater of the calculated or minimum cost, or 0 if disabled.
+ */
 export function calculateSquareMeshCost(totalArea: number, payload: any) {
 
   if (payload.costs.slabSteel == -1) {
@@ -318,6 +369,16 @@ export function calculateSquareMeshCost(totalArea: number, payload: any) {
 
 }
 
+/**
+ * Calculates the cost of bar chairs for reinforcement support.
+ * 
+ * A bar chair for concrete is a spacer that supports and positions reinforcing steel mesh at the correct height within a concrete structure.
+ * This function calculates the cost of bar chairs given the total area.
+ * 
+ * @param totalArea - The total slab area in square millimetres.
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns The greater of the calculated or minimum cost, or 0 if disabled.
+ */
 export function calculateBarChairCost(totalArea: number, payload: any) {
 
   if (payload.costs.barChairs == -1) {
@@ -331,12 +392,25 @@ export function calculateBarChairCost(totalArea: number, payload: any) {
 
 }
 
+/**
+ * Returns the effective concrete pump cost for the slab.
+ *
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns The greater of the slab concrete pump cost or its minimum cost.
+ */
 export function calculateConcretePumpCost(payload: any) {
 
   return Math.max(payload.costs.slabConcretePump, payload.minimums.slabConcretePump);
 
 }
 
+/**
+ * Calculates the cost of concrete supply for the slab volume.
+ *
+ * @param totalVolume - The total slab volume in cubic millimetres.
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns The greater of the calculated or minimum concrete cost.
+ */
 export function calculateConcreteCost(totalVolume: number, payload: any) {
 
   const concreteCost = totalVolume * payload.costs.slabConcrete;
@@ -348,6 +422,13 @@ export function calculateConcreteCost(totalVolume: number, payload: any) {
 
 }
 
+/**
+ * Calculates the cost of surface finishing for the slab.
+ *
+ * @param totalArea - The total slab area in square millimetres.
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns The greater of the calculated or minimum finish cost.
+ */
 export function calculateConcreteFinishCost(totalArea: number, payload: any) {
 
   const finishCost = totalArea * payload.costs.slabConcreteFinish;
@@ -357,6 +438,16 @@ export function calculateConcreteFinishCost(totalArea: number, payload: any) {
 
 }
 
+/**
+ * Calculates the additional formwork cost for footings.
+ * 
+ * Footings formwork is the temporary mould, that is set up in an excavated trench to hold and shape the wet concrete for a footing before it hardens
+ * This function calculates the added cost of formwork to accomodate footings
+ * 
+ * @param totalPerimeter - The total perimeter in millimetres.
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns The greater of the calculated or minimum formwork cost.
+ */
 export function calculateFootingsFormworkCost(totalPerimeter: number, payload: any) {
 
   const slabPerimeterDouble = totalPerimeter * 2;
@@ -368,6 +459,13 @@ export function calculateFootingsFormworkCost(totalPerimeter: number, payload: a
 
 }
 
+/**
+ * Calculates the colour additive cost for concrete, if applicable.
+ *
+ * @param totalArea - The total area in square millimetres.
+ * @param payload - The configuration object containing cosmetic and cost data.
+ * @returns The greater of the calculated or minimum colour cost, or 0 if not used.
+ */
 export function calculateConcreteColourCost(totalArea: number, payload: any) {
 
   if (!payload.cosmeticOptions.colouredConcrete) {
@@ -381,12 +479,25 @@ export function calculateConcreteColourCost(totalArea: number, payload: any) {
 
 }
 
+/**
+ * Calculates the cost of pumping concrete into footings.
+ *
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns The greater of the footing pump cost or its minimum cost.
+ */
 export function calculateFootingsConcretePumpCost(payload: any) {
 
   return Math.max(payload.costs.footingsConcretePump, payload.minimums.footingsConcretePump);
 
 }
 
+/**
+ * Calculates the cost of steel reinforcement for footings.
+ *
+ * @param totalPerimeter - The total perimeter in millimetres.
+ * @param payload - The configuration object containing cost and minimum cost data.
+ * @returns The greater of the calculated or minimum steel cost, or 0 if not required.
+ */
 export function calculateFootingsSteelCost(totalPerimeter: number, payload: any) {
 
   if (!payload.footingsOptions.footingsRequired) {
@@ -400,6 +511,13 @@ export function calculateFootingsSteelCost(totalPerimeter: number, payload: any)
 
 }
 
+/**
+ * Calculates the bar chair cost specific to footings.
+ *
+ * @param totalPerimeter - The total perimeter in millimetres.
+ * @param payload - The configuration object containing footing and cost data.
+ * @returns The greater of the calculated or minimum cost, or 0 if not required.
+ */
 export function calculateFootingsSteelBarChairCost(totalPerimeter: number, payload: any) {
 
   if (!payload.footingsOptions.footingsRequired || payload.minimums.barChairs == -1
@@ -420,6 +538,13 @@ export function calculateFootingsSteelBarChairCost(totalPerimeter: number, paylo
 
 }
 
+/**
+ * Calculates the cost of concrete supply for footings.
+ *
+ * @param totalPerimeter - The total perimeter in millimetres.
+ * @param payload - The configuration object containing cost, depth, and width data.
+ * @returns The greater of the calculated or minimum concrete cost, or 0 if not required.
+ */
 export function calculateFootingsConcreteSupplycost(totalPerimeter: number, payload: any) {
 
   if (!payload.footingsOptions.footingsRequired) {
@@ -434,6 +559,12 @@ export function calculateFootingsConcreteSupplycost(totalPerimeter: number, payl
 
 }
 
+/**
+ * Orchestrates all individual cost calculations and returns the total project cost.
+ *
+ * @param payload - The full project configuration and user-entered form data.
+ * @returns The total calculated cost as a numeric value.
+ */
 export async function calculateCost(payload: any): Promise<number> {
   // TODO: maths
 
