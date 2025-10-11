@@ -43,6 +43,11 @@ describe('SlabOptionsSection', () => {
     render(<WithFormProvider><SlabOptionsSection /></WithFormProvider>);
     expect(screen.getByText('Slab Options')).toBeInTheDocument();
   });
+
+  it('Find the slab-pump required text', () => {
+    render(<WithFormProvider><SlabOptionsSection /></WithFormProvider>);
+    expect(screen.getByRole('checkbox', {name: /pump required/i})).not.toBeChecked();
+  });
 });
   
 
