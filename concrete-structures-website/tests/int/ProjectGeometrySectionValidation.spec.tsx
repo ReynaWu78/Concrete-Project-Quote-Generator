@@ -159,6 +159,109 @@ describe('ProjectGeometrySection', () => {
         button = screen.getByRole('button', { name: /add another shape/i});
         expect(button).toBeInTheDocument();
 
+    });
+
+
+    it('Validating Rectangle dimensions and icon', async () => {
+        const user = userEvent.setup();
+        const combo = screen.getByRole('combobox');
+
+        await user.selectOptions(combo, "Rectangle");
+        expect(combo).toHaveValue("Rectangle");
+
+        const diagram = await screen.findByTestId('rect-diagram');
+        expect(diagram).toBeInTheDocument();
+
+        const rect = (await diagram).querySelector('rect');
+        expect(rect).toHaveAttribute('x', "50");
+
+        const spin = screen.getByRole('spinbutton');
+        expect(spin).toHaveAttribute('placeholder', 'Length side 1');
+    })
+
+    it('Validating Circle dimensions and icon', async () => {
+        const user = userEvent.setup();
+        const combo = screen.getByRole('combobox');
+
+        await user.selectOptions(combo, "Circle");
+        expect(combo).toHaveValue("Circle");
+
+        const diagram = await screen.findByTestId('circle-diagram');
+        expect(diagram).toBeInTheDocument();
+
+        const circle = (await diagram).querySelector('circle');
+        expect(circle).toHaveAttribute('cx', "100");
+
+        const spins = screen.getByRole('spinbutton');
+        expect(spins).toHaveAttribute('placeholder', 'Radius of circle');
+    })
+
+    it('Validating Parallelogram dimensions and icon', async () => {
+        const user = userEvent.setup();
+        const combo = screen.getByRole('combobox');
+
+        await user.selectOptions(combo, "Parallelogram");
+        expect(combo).toHaveValue("Parallelogram");
+
+        const diagram = await screen.findByTestId('para-diagram');
+        expect(diagram).toBeInTheDocument();
+
+        const para = (await diagram).querySelector('line');
+        expect(para).toHaveAttribute('x1', "100");
+
+        const spins = screen.getByRole('spinbutton');
+        expect(spins).toHaveAttribute('placeholder', 'Length horizontal side');
+    })
+
+    it('Validating Trapezium dimensions and icon', async () => {
+        const user = userEvent.setup();
+        const combo = screen.getByRole('combobox');
+
+        await user.selectOptions(combo, "Trapezium");
+        expect(combo).toHaveValue("Trapezium");
+
+        const diagram = await screen.findByTestId('trap-diagram');
+        expect(diagram).toBeInTheDocument();
+
+        const trap = (await diagram).querySelector('line');
+        expect(trap).toHaveAttribute('y1', "150");
+
+        const spins = screen.getByRole('spinbutton');
+        expect(spins).toHaveAttribute('placeholder', 'Length long horizontal');
+    })
+
+    it('Validating Hexagon dimensions and icon', async () => {
+        const user = userEvent.setup();
+        const combo = screen.getByRole('combobox');
+
+        await user.selectOptions(combo, "Hexagon");
+        expect(combo).toHaveValue("Hexagon");
+
+        const diagram = await screen.findByTestId('hex-diagram');
+        expect(diagram).toBeInTheDocument();
+
+        const hex = (await diagram).querySelector('line');
+        expect(hex).toHaveAttribute('y1', "204");
+
+        const spins = screen.getByRole('spinbutton');
+        expect(spins).toHaveAttribute('placeholder', 'Length of any side');
+    })
+
+    it('Validating Octagon dimensions and icon', async () => {
+        const user = userEvent.setup();
+        const combo = screen.getByRole('combobox');
+
+        await user.selectOptions(combo, "Octagon");
+        expect(combo).toHaveValue("Octagon");
+
+        const diagram = await screen.findByTestId('oct-diagram');
+        expect(diagram).toBeInTheDocument();
+
+        const oct = (await diagram).querySelector('line');
+        expect(oct).toHaveAttribute('y1', "15");
+
+        const spins = screen.getByRole('spinbutton');
+        expect(spins).toHaveAttribute('placeholder', 'Length of any side');
     })
 
 })

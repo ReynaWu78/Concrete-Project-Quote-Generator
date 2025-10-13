@@ -103,7 +103,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
                     </svg>
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-72 p-2 bg-white border border-gray-300 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                      <svg viewBox="0 0 250 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                      <svg viewBox="0 0 250 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" data-testid="rect-diagram">
                         <defs>
                           <marker id="arrow-rect" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                             <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5568" />
@@ -127,7 +127,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
                     </svg>
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-72 p-2 bg-white border border-gray-300 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                      <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                      <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" data-testid="circle-diagram">
                         <defs>
                           <marker id="arrow-circ" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                             <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5568" />
@@ -150,7 +150,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
                     </svg>
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-64 p-2 bg-white border border-gray-300 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                      <svg viewBox="30 0 320 170" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                      <svg viewBox="30 0 320 170" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" data-testid="para-diagram">
                         <defs><marker id="arrow" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5568" /></marker></defs>
                         <style>{`.shape{fill:#e2e8f0;stroke:#4a5568;stroke-width:2}.dim-line{stroke:#718096;stroke-width:1.5;stroke-dasharray:4 2;marker-start:url(#arrow);marker-end:url(#arrow)}.label-text{font-size:12px;font-family:sans-serif;fill:#2d3748;text-anchor:middle}`}</style>
                         <polygon className="shape" points="70,140 270,140 300,40 100,40" />
@@ -170,7 +170,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
                     </svg>
                     <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-72 p-2 bg-white border border-gray-300 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                      <svg viewBox="15 0 400 180" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                      <svg viewBox="15 0 400 180" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" data-testid="trap-diagram">
                         <defs><marker id="arrow-trap" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5568" /></marker></defs>
                         <style>{`.shape{fill:#e2e8f0;stroke:#4a5568;stroke-width:2}.dim-line{stroke:#718096;stroke-width:1.5;stroke-dasharray:4 2;marker-start:url(#arrow-trap);marker-end:url(#arrow-trap)}.label-text{font-size:12px;font-family:sans-serif;fill:#2d3748;text-anchor:middle}`}</style>
                         <polygon className="shape" points="50,150 380,150 320,50 100,50" />
@@ -192,7 +192,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
                   </svg>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-72 p-2 bg-white border border-gray-300 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                    <svg viewBox="0 0 250 250" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <svg viewBox="0 0 250 250" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" data-testid="hex-diagram">
                       <defs>
                         <marker id="arrow-hex" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                           <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5568" />
@@ -215,7 +215,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
                   </svg>
                   <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-72 p-2 bg-white border border-gray-300 rounded-lg shadow-lg opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
-                    <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                    <svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" data-testid="oct-diagram">
                       <defs>
                         <marker id="arrow-oct" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                           <path d="M 0 0 L 10 5 L 0 10 z" fill="#4a5568" />
