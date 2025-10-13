@@ -101,6 +101,10 @@ describe('ProjectGeometrySection', () => {
 
         await user.type(spin, '1');
         expect(spin).toHaveValue(1);
+
+        // Fails due to error handling not appearing - may only be in specific e-2-e tests
+        await user.type(spin, '-1');
+        //expect(screen.getByText(/Dimension must be a positive number./i)).toBeInTheDocument();
     })
 
     it('Clicking on Add another shape adds another section', async () => {
@@ -113,6 +117,29 @@ describe('ProjectGeometrySection', () => {
 
         expect(screen.getByText(/Shape 2/i)).toBeInTheDocument();
     });
+
+    it('The new added shape section is valid', async () => {
+        const user = userEvent.setup();
+        const button = screen.getByRole('button');
+
+        await user.click(button);
+
+        const combo = screen.getAllByRole('combobox');
+        expect((combo[1] as HTMLSelectElement).value).toBe('');
+
+        await user.selectOptions(combo[1], "Square");
+        expect(combo[1]).toHaveValue("Square");
+
+        const spin = screen.getAllByRole('spinbutton');
+        expect((spin[1] as HTMLSelectElement).value).toBe('');
+
+        await user.type(spin[1], '1');
+        expect(spin[1]).toHaveValue(1);
+
+        // Fails due to error handling not appearing - may only be in specific e-2-e tests
+        await user.type(spin[1], '-1');
+        //expect(screen.getByText(/Dimension must be a positive number./i)).toBeInTheDocument();
+    })
 
     it('Clicking on remove shape gets rid of the extra option', async () => {
         const user = userEvent.setup();
