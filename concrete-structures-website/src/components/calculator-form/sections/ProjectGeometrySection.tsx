@@ -28,6 +28,8 @@ import { UseFieldArrayAppend, UseFieldArrayRemove } from 'react-hook-form'; // F
 import { useFormContext } from '@/components/calculator-form/contexts/FormContext'; // For accessing form methods (register, watch, etc.)
 import { DefaultValuesTemplate } from '@/app/forms/RHF-default-values'; // Form type (adjust path if needed)
 import { shapeDimensionConfig, shapeDimensionLabelsConfig } from '@/components/calculator-form/utils/constants'; // Constants for dimensions
+import React, { useState, useEffect } from 'react';
+import DrawBoxPopup from '@/app/drawing/popup';
 
 /**
  * Props interface for ProjectGeometrySection component
@@ -55,7 +57,25 @@ interface Props {
  */
 export default function ProjectGeometrySection({ fields, append, remove, shapeTypeWatch }: Props) {
   // Access form methods via context (no props needed for these)
-  const { register, watch, errors, getValues } = useFormContext<DefaultValuesTemplate>();
+  const { register, watch, errors, getValues, setValue } = useFormContext<DefaultValuesTemplate>();
+  const [drawingShapeIndex, setDrawingShapeIndex] = useState<number | null>(null);
+  const shapes = watch('shapes');
+
+  useEffect(() => {
+    if (!shapes) return;
+    shapes.forEach((shape, index) => {
+      const shapeType = shape.shape;
+      if (!shapeType) return;
+
+      const required = shapeType === 'Custom Shape' ? 2 : shapeDimensionConfig[shapeType] || 1;
+      const current = shape.dimensions?.length || 0;
+
+      if (required !== current) {
+        const newDimensions = Array.from({ length: required }, () => ({ dimensionValue: 0 }));
+        setValue(`shapes.${index}.dimensions`, newDimensions);
+      }
+    });
+  }, [shapeTypeWatch, shapes, setValue]);
 
   return (
     <div id="project-geometry" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
@@ -245,6 +265,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
                 <option value="Trapezium">Trapezium</option>
                 <option value="Hexagon">Hexagon</option>
                 <option value="Octagon">Octagon</option>
+                <option value="Custom Shape">Custom Shape</option>
               </select>
 
               {errors.shapes?.[index]?.shape && (
@@ -256,46 +277,58 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
             </label>
 
             {/* Dynamic Dimensions Inputs */}
-            <div className="mb-3">
-              <span className="block text-sm font-medium text-gray-700 mb-2">Dimensions (mm)</span>
-              <div className="space-y-2" data-testid={`shape-${index}-dimensions`} /* added testid to test validation */> 
-                {getValues(`shapes.${index}.dimensions`)?.map((dim, dimIndex) => {
-                  const currentShapeType = getValues(`shapes.${index}.shape`);
-                  const dimensionLabel = shapeDimensionLabelsConfig[currentShapeType]?.[dimIndex] || `Dimension ${dimIndex + 1}`;
-                  const inputId = `shapes.${index}.dimensions.${dimIndex}`;
-                  return (
-                    <div key={dimIndex}>
-                      <input
-                        id={inputId}
-                        type="number"
-                        step="any"
-                        placeholder={dimensionLabel}
-
-                        // Validation rules to the register function.
-                        {...register(`shapes.${index}.dimensions.${dimIndex}.dimensionValue`, {
-                          required: "This field cannot be empty.",
-                          min: {
-                            value: 0.0001,
-                            message: "Dimension must be a positive number.",
-                          },
-                        })}
-                        className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
-                          errors.shapes?.[index]?.dimensions?.[dimIndex]?.dimensionValue
-                            ? "border-red-500"
-                            : "border-gray-300"
-                        }`}
-                      />
-                      {/* This block will only render if there is a validation error for this specific input. */}
-                      {errors.shapes?.[index]?.dimensions?.[dimIndex]?.dimensionValue && (
-                        <p className="text-red-500 text-xs mt-1">
-                          {errors.shapes[index]?.dimensions?.[dimIndex]?.dimensionValue?.message}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
+            {currentShapeType === 'Custom Shape' ? (
+              <div className="mb-3">
+                <button type="button" onClick={() => setDrawingShapeIndex(index)} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition mb-2">
+                  Draw Custom Shape
+                </button>
+                <div className="text-sm text-gray-600">
+                  <p>Area: {watch(`shapes.${index}.dimensions.0.dimensionValue`) || 'Not calculated'}</p>
+                  <p>Perimeter: {watch(`shapes.${index}.dimensions.1.dimensionValue`) || 'Not calculated'}</p>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="mb-3">
+                <span className="block text-sm font-medium text-gray-700 mb-2">Dimensions (mm)</span>
+                <div className="space-y-2" data-testid={`shape-${index}-dimensions`} /* added testid to test validation */> 
+                  {getValues(`shapes.${index}.dimensions`)?.map((dim, dimIndex) => {
+                    const currentShapeType = getValues(`shapes.${index}.shape`);
+                    const dimensionLabel = shapeDimensionLabelsConfig[currentShapeType]?.[dimIndex] || `Dimension ${dimIndex + 1}`;
+                    const inputId = `shapes.${index}.dimensions.${dimIndex}`;
+                    return (
+                      <div key={dimIndex}>
+                        <input
+                          id={inputId}
+                          type="number"
+                          step="any"
+                          placeholder={dimensionLabel}
+
+                          // Validation rules to the register function.
+                          {...register(`shapes.${index}.dimensions.${dimIndex}.dimensionValue`, {
+                            required: currentShapeType === 'Custom Shape' ? false : "This field cannot be empty.",
+                            min: {
+                              value: 0.0001,
+                              message: "Dimension must be a positive number.",
+                            },
+                          })}
+                          className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
+                            errors.shapes?.[index]?.dimensions?.[dimIndex]?.dimensionValue
+                              ? "border-red-500"
+                              : "border-gray-300"
+                          }`}
+                        />
+                        {/* This block will only render if there is a validation error for this specific input. */}
+                        {errors.shapes?.[index]?.dimensions?.[dimIndex]?.dimensionValue && (
+                          <p className="text-red-500 text-xs mt-1">
+                            {errors.shapes[index]?.dimensions?.[dimIndex]?.dimensionValue?.message}
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             
             {/* Remove Shape Button */}
             {fields.length > 1 && (
@@ -313,6 +346,20 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
         <button type="button" onClick={() => append({ shape: null, dimensions: [{ dimensionValue: null }], })} className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition">
           + Add Another Shape
         </button>
+      )}
+
+      {drawingShapeIndex !== null && (
+        <DrawBoxPopup
+            isOpen={true}
+            onClose={() => setDrawingShapeIndex(null)}
+            onShapeCreated={({ area, perimeter }) => {
+                setValue(`shapes.${drawingShapeIndex}.dimensions`, [
+                    { dimensionValue: area },
+                    { dimensionValue: perimeter }
+                ]);
+                setDrawingShapeIndex(null);
+            }}
+        />
       )}
     </div>
   );
