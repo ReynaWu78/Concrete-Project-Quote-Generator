@@ -4,7 +4,7 @@ import { useForm, useFieldArray, FieldErrors } from "react-hook-form";
 import { FormProvider } from "../../components/calculator-form/contexts/FormContext";
 import { defaultValuesMap, DefaultValuesTemplate } from "@/app/forms/RHF-default-values";
 
-import DrawBoxPopup from "../drawing/popup";
+import NavigationBar from "@/components/layout/NavigationBar";
 import ProjectTypeSection from "@/components/calculator-form/sections/ProjectTypeSelection";
 import ProjectGeometrySection from "@/components/calculator-form/sections/ProjectGeometrySection";
 import CosmeticOptionsSection from "@/components/calculator-form/sections/CosmeticOptionsSection";
@@ -23,6 +23,17 @@ import { useFormCalculations } from "./hooks/useFormCalculations";
 import { useFormValidation } from "./hooks/useFormValidation";
 import { useFormApi } from "./hooks/useFormApi";
 
+/**
+ * The main component for the concrete calculator form.
+ * It's a multi-page form that allows users to configure a concrete project and calculate the cost.
+ * This component uses several custom hooks to manage its state and logic:
+ * - `useFormState`: Manages the local state of the form (e.g., current page, loading status).
+ * - `useFormCalculations`: Handles all derived cost calculations.
+ * - `useFormValidation`: Manages the validation logic for the multi-page form.
+ * - `useFormApi`: Handles the form submission process to the backend API.
+ *
+ * @returns The rendered calculator form component.
+ */
 export default function CalculatorForm() {
   const formMethods = useForm<DefaultValuesTemplate>({
     mode: "onChange",
@@ -103,52 +114,21 @@ export default function CalculatorForm() {
     <FormProvider formMethods={formMethods}>
       <div className="flex">
         {/* Top navbar */}
-        <nav className="fixed top-0 left-0 w-full h-14 bg-black text-white flex items-center justify-between px-6 shadow-md z-50">
-          <div className="flex flex-col leading-tight">
-            <h1 className="text-lg font-bold">Concrete Structures</h1>
-            <span className="text-xs text-gray-300"></span>
-          </div>
-          <div className="flex space-x-4">
-            {sections.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={async () => {
-                  if (s.page > currentPage) {
-                    let ok = true;
-                    if (currentPage === 0) ok = await validateGeometryPage();
-                    else if (currentPage === 1) ok = await validateCosmeticsPage();
-                    if (!ok) return;
-                  }
-                  setCurrentPage(s.page);
-                }}
-                className={`text-sm transition-colors ${
-                  currentPage === s.page ? "text-blue-400" : "hover:text-gray-300"
-                }`}
-              >
-                {s.label}
-              </button>
-            ))}
-            <DrawBoxPopup>
-              {({ open }) => (
-                <button
-                  type="button"
-                  onClick={open}
-                  className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm"
-                >
-                  Open drawing tool
-                </button>
-              )}
-            </DrawBoxPopup>
-          </div>
-        </nav>
+        <NavigationBar
+          sections={sections}
+          currentPage={currentPage}
+          validateGeometryPage={validateGeometryPage}
+          validateCosmeticsPage={validateCosmeticsPage}
+          setCurrentPage={setCurrentPage}
+        />
 
         {/* Main content */}
-        <div className="w-full min-h-screen bg-white flex items-center justify-center pt-14 transition-colors duration-700">
+        <div className="w-full min-h-screen bg-gray-200 flex items-center justify-center pt-14 transition-colors duration-700">
           <form
             onSubmit={handleSubmit(onSubmit, onError)}
             className="w-full max-w-3xl mx-auto p-8 bg-white rounded-xl shadow-lg"
           >
+            <h2 className="w-full text-2xl font-bold text-center mb-6">Concrete Structures Form</h2>
             {/* Progress bar wrapper */}
             <div className="flex items-center mb-6">
               <div className="w-full bg-gray-200 h-3 rounded-full">
@@ -235,7 +215,7 @@ export default function CalculatorForm() {
                       type="text"
                       readOnly
                       value={backendTotal !== null ? String(backendTotal) : ""}
-                      className="w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-700 focus:ring-2 focus:ring-blue-500"
+                      className="w-full p-2 border border-gray-100 rounded-md bg-gray-100 text-gray-700 focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
