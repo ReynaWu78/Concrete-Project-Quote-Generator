@@ -1,8 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
-import { useForm, useFieldArray, FieldErrors } from "react-hook-form";
-import { defaultValuesMap, DefaultValuesTemplate } from "@/app/forms/RHF-default-values";
+import { FormProvider } from "@/components/calculator-form/contexts/FormContext";
+import { useCalculatorForm } from "./useCalculatorForm";
+import { downloadReport } from "@/components/calculator-form/utils/pdfUtils";
 
+import { CollapsibleSection } from "@/components/ui/CollapsibleSection";
 import DrawBoxPopup from "../drawing/popup";
 
 import ProjectTypeSection from "@/components/calculator-form/sections/ProjectTypeSelection";
@@ -13,130 +14,53 @@ import SlabOptionsSection from "@/components/calculator-form/sections/SlabOption
 import FootingsOptionsSection from "@/components/calculator-form/sections/FootingsOptionsSection";
 import CostsSection from "@/components/calculator-form/sections/CostsSection";
 
-import { downloadReport } from "@/components/calculator-form/utils/pdfUtils";
-import { exportConfig, importConfig } from "@/components/calculator-form/utils/jsonUtils";
+const SECTIONS = [
+  { id: "project-selection", label: "Project Selection", page: 0 },
+  { id: "project-options", label: "Project Options", page: 1 },
+  { id: "costs", label: "Costs", page: 2 },
+];
 
-import { FormProvider } from "@/components/calculator-form/contexts/FormContext";
-import { costData, shapeDimensionConfig } from "@/components/calculator-form/utils/constants";
-
-// Collapsible helper 
-function CollapsibleSection({
-  title,
-  errorPaths = [],
-  defaultOpen = false,
-  errors,
-  children,
-}: {
-  title: string;
-  errorPaths?: string[];
-  defaultOpen?: boolean;
-  errors: FieldErrors;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState<boolean>(defaultOpen);
-
-  // find if any error exists under provided paths
-  const hasError = errorPaths.some((p) => {
-    const segs = p.replace(/\[(\d+)\]/g, ".$1").split(".");
-    let node: any = errors;
-    for (const s of segs) {
-      if (!node) return false;
-      node = node[s];
-    }
-    return !!node;
-  });
-
-  useEffect(() => {
-    if (hasError) setOpen(true);
-  }, [hasError]);
-
+function ServerErrorDisplay({ error }: { error: string | null }) {
+  if (!error) return null;
   return (
-    <details
-      open={open}
-      onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
-      className="mb-4 rounded-lg border border-gray-200 overflow-hidden"
-    >
-      <summary
-        className={`cursor-pointer select-none px-4 py-3 text-sm font-medium flex items-center justify-between
-        ${hasError ? "bg-red-50 text-red-700" : "bg-gray-50 text-gray-800"}
-        hover:bg-gray-100`}
-      >
-        <span>{title}</span>
-        <span className="ml-4 text-xs">{open ? "Hide" : "Show"}</span>
-      </summary>
-      <div className="p-4">{children}</div>
-    </details>
+    <div className="mb-4 p-3 border border-red-400 bg-red-50 text-red-700 rounded">
+      <p className="font-semibold">Server Error</p>
+      <p className="text-sm">{error}</p>
+    </div>
   );
 }
 
-// Manage error messages
-function collectErrorMessages(errors: FieldErrors): string[] {
-  const messages: string[] = [];
-  const defaultMsg = (type?: string) => {
-    switch (type) {
-      case "required":
-        return "this field is required";
-      case "min":
-        return "value is too small";
-      case "max":
-        return "value is too large";
-      case "minLength":
-        return "too short";
-      case "maxLength":
-        return "too long";
-      case "pattern":
-        return "invalid format";
-      case "validate":
-        return "invalid value";
-      default:
-        return "invalid value";
-    }
-  };
-
-  for (const key in errors) {
-    const err: any = (errors as any)[key];
-    if (!err) continue;
-
-    if (typeof err === "object" && ("type" in err || "message" in err) && !Array.isArray(err)) {
-      const msg = err.message || defaultMsg(err.type);
-      messages.push(msg); 
-      continue;
-    }
-    if (Array.isArray(err)) {
-      err.forEach((child) => {
-        if (!child) return;
-        if (typeof child === "object" && ("type" in child || "message" in child)) {
-          const msg = child.message || defaultMsg(child.type);
-          messages.push(msg);
-        } else {
-          messages.push(...collectErrorMessages(child as FieldErrors));
-        }
-      });
-      continue;
-    }
-    if (typeof err === "object") {
-      messages.push(...collectErrorMessages(err as FieldErrors));
-    }
-  }
-  return messages;
+function ValidationErrorDisplay({ errors }: { errors: string[] }) {
+  if (errors.length === 0) return null;
+  return (
+    <div className="mb-4 p-3 border border-red-400 bg-red-50 text-red-700 rounded">
+      <p className="font-semibold mb-1">Please fix the following:</p>
+      <ul className="list-disc pl-5 space-y-1 text-sm">
+        {errors.map((msg, i) => (
+          <li key={i}>{msg}</li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
-
 export default function CalculatorForm() {
-
-  const formMethods = useForm<DefaultValuesTemplate>({
-    mode: "onChange",
-    reValidateMode: "onChange",
-    shouldUnregister: false, 
-  });
-
   const {
-    register,
-    watch,
-    reset,
-    setValue,
-    control,
-    getValues,
+    formMethods,
+    shapeFields,
+    appendShape,
+    removeShape,
+    shapeTypeWatch,
+    currentPage,
+    progress,
+    backendTotal,
+    loading,
+    submittedData,
+    serverError,
+    errorList,
+    handleNextPage,
+    handlePrevPage,
+    handleNavigateToPage,
     handleSubmit,
     setError,
     clearErrors, 
@@ -419,27 +343,17 @@ export default function CalculatorForm() {
 
   return (
     <div className="flex">
-      {/* Top navbar */}
+      {/* Top Navbar */}
       <nav className="fixed top-0 left-0 w-full h-14 bg-black text-white flex items-center justify-between px-6 shadow-md z-50">
         <div className="flex flex-col leading-tight">
           <h1 className="text-lg font-bold">Concrete Structures</h1>
-          <span className="text-xs text-gray-300"></span>
         </div>
-        <div className="flex space-x-4">
-          {sections.map((s) => (
+        <div className="flex items-center space-x-4">
+          {SECTIONS.map((s) => (
             <button
               key={s.id}
               type="button"
-              onClick={async () => {
-                // Disallow skipping forward unless current page validations pass
-                if (s.page > currentPage) {
-                  let ok = true;
-                  if (currentPage === 0) ok = await validateGeometryPage();
-                  else if (currentPage === 1) ok = await validateCosmeticsPage();
-                  if (!ok) return; // block forward navigation if invalid
-                }
-                setCurrentPage(s.page);
-              }}
+              onClick={() => handleNavigateToPage(s.page)}
               className={`text-sm transition-colors ${
                 currentPage === s.page ? "text-blue-400" : "hover:text-gray-300"
               }`}
@@ -454,45 +368,29 @@ export default function CalculatorForm() {
                 onClick={open}
                 className="px-3 py-1.5 bg-blue-600 text-white rounded-md hover:bg-blue-700 shadow-sm"
               >
-                Open drawing tool
+                Open Drawing Tool
               </button>
             )}
           </DrawBoxPopup>
         </div>
       </nav>
 
-      {/* Main content */}
-     <div className="w-full min-h-screen bg-white flex items-center justify-center pt-14 transition-colors duration-700">
-  <form
-    onSubmit={handleSubmit(onSubmit, onError)}
-    className="w-full max-w-3xl mx-auto p-8 bg-white rounded-xl shadow-lg"
-  >
-    {/* Progress bar wrapper */}
-    <div className="w-full bg-gray-200 h-3 rounded-full mb-6">
-      <div
-        className="h-3 bg-green-600 rounded-full transition-all duration-300"
-        style={{ width: `${((currentPage + 1) / 3) * 100}%` }}
-      ></div>
-    </div>
-          {/* Server error */}
-          {serverError && (
-            <div className="mb-4 p-3 border border-red-400 bg-red-50 text-red-700 rounded">
-              <p className="font-semibold">Server error</p>
-              <p className="text-sm">{serverError}</p>
+      {/* Main Content */}
+      <div className="w-full min-h-screen bg-white flex items-center justify-center pt-14 transition-colors duration-700">
+        <form onSubmit={handleSubmit} className="w-full max-w-3xl mx-auto p-8 bg-white rounded-xl shadow-lg">
+          {/* Progress Bar */}
+          <div className="flex items-center gap-x-3 mb-6">
+            <div className="w-full bg-gray-200 h-3 rounded-full">
+              <div
+                className="h-3 bg-green-600 rounded-full transition-all duration-300"
+                style={{ width: `${progress}%` }}
+              />
             </div>
-          )}
+            <span className="text-sm font-medium text-gray-700">{Math.round(progress)}%</span>
+          </div>
 
-          {/* Error panel */}
-          {errorList.length > 0 && (
-            <div className="mb-4 p-3 border border-red-400 bg-red-50 text-red-700 rounded">
-              <p className="font-semibold mb-1">Please fix the following:</p>
-              <ul className="list-disc pl-5 space-y-1 text-sm">
-                {errorList.map((msg, i) => (
-                  <li key={i}>{msg}</li>
-                ))}
-              </ul>
-            </div>
-          )}
+          <ServerErrorDisplay error={serverError} />
+          <ValidationErrorDisplay errors={errorList} />
 
           <FormProvider formMethods={formMethods}>
             {currentPage === 0 && (
@@ -500,7 +398,6 @@ export default function CalculatorForm() {
                 <CollapsibleSection title="Project Type" errorPaths={["projectType"]} errors={errors}>
                   <ProjectTypeSection />
                 </CollapsibleSection>
-
                 <CollapsibleSection title="Project Geometry" errorPaths={["shapes"]} errors={errors}>
                   <ProjectGeometrySection
                     fields={shapeFields}
@@ -521,15 +418,16 @@ export default function CalculatorForm() {
                 >
                   <CosmeticOptionsSection />
                 </CollapsibleSection>
-
-                <CollapsibleSection title="Poly Liner Options" errorPaths={["polyLinerOptions.polyLiner", "polyLinerOptions.polyLinerSpec"]} errors={errors}>
+                <CollapsibleSection
+                  title="Poly Liner Options"
+                  errorPaths={["polyLinerOptions.polyLiner", "polyLinerOptions.polyLinerSpec"]}
+                  errors={errors}
+                >
                   <PolyLinerOptionsSection />
                 </CollapsibleSection>
-
                 <CollapsibleSection title="Slab Options" errorPaths={["slabOptions"]} errors={errors}>
                   <SlabOptionsSection />
                 </CollapsibleSection>
-
                 <CollapsibleSection title="Footings Options" errorPaths={["footingsOptions"]} errors={errors}>
                   <FootingsOptionsSection />
                 </CollapsibleSection>
@@ -537,101 +435,90 @@ export default function CalculatorForm() {
             )}
 
             {currentPage === 2 && (
-              <>
-                <CollapsibleSection title="Costs" errorPaths={["totalCost", "costs", "minimums"]} defaultOpen={true} errors={errors}>
-                  <CostsSection />
-                  <div className="mt-6">
-                    <label htmlFor="backend-total" className="block text-sm font-medium text-gray-700 mb-1">
-                      Total Cost
-                    </label>
-                    <input
-                      id="backend-total"
-                      type="text"
-                      readOnly
-                      value={backendTotal !== null ? String(backendTotal) : ""}
-                      className="w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-700 focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
-
-                  <div className="flex items-center space-x-4 mt-4">
-                    <button
-                      type="button"
-                      onClick={handleExport}
-                      className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700"
-                    >
-                      Export as JSON
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => document.getElementById("json-upload")?.click()}
-                      className="px-4 py-2 bg-gray-600 text-white font-medium rounded-lg shadow hover:bg-gray-700"
-                    >
-                      Import from JSON
-                    </button>
-
-                    <input type="file" id="json-upload" accept=".json" onChange={handleImport} className="hidden" />
-                  </div>
-                </CollapsibleSection>
-              </>
+              <CollapsibleSection
+                title="Costs & Actions"
+                errorPaths={["totalCost", "costs", "minimums"]}
+                defaultOpen={true}
+                errors={errors}
+              >
+                <CostsSection />
+                <div className="mt-6">
+                  <label htmlFor="backend-total" className="block text-sm font-medium text-gray-700 mb-1">
+                    Total Cost
+                  </label>
+                  <input
+                    id="backend-total"
+                    type="text"
+                    readOnly
+                    value={backendTotal !== null ? String(backendTotal) : ""}
+                    className="w-full p-2 border border-gray-300 rounded-md bg-gray-100"
+                  />
+                </div>
+                <div className="flex items-center space-x-4 mt-4">
+                  <button
+                    type="button"
+                    onClick={handleExport}
+                    className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700"
+                  >
+                    Export JSON
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById("json-upload")?.click()}
+                    className="px-4 py-2 bg-gray-600 text-white font-medium rounded-lg shadow hover:bg-gray-700"
+                  >
+                    Import JSON
+                  </button>
+                  <input type="file" id="json-upload" accept=".json" onChange={handleImport} className="hidden" />
+                </div>
+              </CollapsibleSection>
             )}
           </FormProvider>
 
-          {/* Bottom nav */}
+          {/* Bottom Navigation */}
           <div className="flex justify-between mt-6">
-            {currentPage > 0 && (
-              <button
-                type="button"
-                onClick={() => setCurrentPage((p) => p - 1)}
-                className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
-              >
-                Back
-              </button>
-            )}
-
-            {currentPage < 2 ? (
-              <button
-                type="button"
-                onClick={async () => {
-                  if (currentPage === 0) {
-                    const ok = await validateGeometryPage();
-                    if (ok) {
-                      clearPageErrors(1); // proactively clear next page errors
-                      setCurrentPage(1);
-                    }
-                  } else if (currentPage === 1) {
-                    const ok = await validateCosmeticsPage();
-                    if (ok) {
-                      clearPageErrors(2); // proactively clear next page errors
-                      setCurrentPage(2);
-                    }
-                  }
-                }}
-                className="ml-auto px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
-              >
-                Next
-              </button>
-            ) : (
-              <div className="flex items-center gap-3 ml-auto">
+            <div>
+              {currentPage > 0 && (
                 <button
-                  type="submit"
-                  disabled={loading}
-                  className="px-4 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 disabled:bg-gray-400"
+                  type="button"
+                  onClick={handlePrevPage}
+                  className="px-4 py-2 bg-gray-600 text-white rounded-lg hover:bg-gray-700"
                 >
-                  {loading ? "Calculating…" : "Submit"}
+                  Back
                 </button>
+              )}
+            </div>
 
-                {submittedData && (
+            <div className="flex items-center gap-3">
+              {currentPage < 2 ? (
+                <button
+                  type="button"
+                  onClick={handleNextPage}
+                  className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                >
+                  {currentPage === 0 ? "Next" : "Review Quote"}
+                </button>
+              ) : (
+                <>
                   <button
-                    type="button"
-                    onClick={() => downloadReport(submittedData)}
-                    className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                    type="submit"
+                    disabled={loading}
+                    className="px-4 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 disabled:bg-gray-400"
                   >
-                    Download Report
+                    {loading ? "Calculating…" : "Calculate Final Quote"}
                   </button>
-                )}
-              </div>
-            )}
+                  {submittedData && (
+                    <button
+                      type="button"
+                      onClick={() => downloadReport(submittedData)}
+                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                    >
+                      Download Report
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </form>
       </div>
