@@ -400,11 +400,7 @@ export default function CalculatorForm() {
   // Main UI
   const sections = [
     { id: "project-type", label: "Project Type", page: 0 },
-    { id: "project-geometry", label: "Project Geometry", page: 0 },
-    { id: "cosmetic-options", label: "Cosmetic Options", page: 1 },
-    { id: "polyliner-options", label: "Poly Liner Options", page: 1 },
-    { id: "slab-options", label: "Slab Options", page: 1 },
-    { id: "footings-options", label: "Footings Options", page: 1 },
+    { id: "project-options", label: "Project Options", page: 1 },
     { id: "costs", label: "Costs", page: 2 },
   ];
 
@@ -459,11 +455,16 @@ export default function CalculatorForm() {
     className="w-full max-w-3xl mx-auto p-8 bg-white rounded-xl shadow-lg"
   >
     {/* Progress bar wrapper */}
-    <div className="w-full bg-gray-200 h-3 rounded-full mb-6">
-      <div
-        className="h-3 bg-green-600 rounded-full transition-all duration-300"
-        style={{ width: `${((currentPage + 1) / 3) * 100}%` }}
-      ></div>
+    <div className="flex items-center mb-6">
+      <div className="w-full bg-gray-200 h-3 rounded-full">
+        <div
+          className="h-3 bg-green-600 rounded-full transition-all duration-300"
+          style={{ width: `${((currentPage + 1) / 3) * 100}%` }}
+        ></div>
+      </div>
+      <span className="ml-4 text-sm font-medium text-gray-700">
+        {`${Math.round(((currentPage + 1) / 3) * 100)}%`}
+      </span>
     </div>
           {/* Server error */}
           {serverError && (
