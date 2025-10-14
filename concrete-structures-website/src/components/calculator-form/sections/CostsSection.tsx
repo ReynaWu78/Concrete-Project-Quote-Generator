@@ -56,6 +56,7 @@ export default function CostsSection() {
           <input
             type="number"
             step="any"
+            aria-label="costs.formwork"
             {...register("costs.formwork", {
               required: "This field cannot be empty.",
               min: { value: 0, message: "Cost must be a postive number." },
@@ -74,6 +75,7 @@ export default function CostsSection() {
           <input
             type="number"
             step="any"
+            aria-label="minimums.formwork"
             {...register("minimums.formwork", {
               required: "This field cannot be empty.",
               min: { value: 0, message: "Cost must be a postive number." },
@@ -98,6 +100,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="costs.polyliner"
                 {...register("costs.polyLiner", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -116,6 +119,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="minimums.polyLiner"
                 {...register("minimums.polyLiner", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -142,6 +146,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="costs.slabSteel"
                 {...register("costs.slabSteel", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -160,6 +165,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="minimums.slabSteel"
                 {...register("minimums.slabSteel", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -186,6 +192,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="costs.footingsSteel"
                 {...register("costs.footingsSteel", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -204,6 +211,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="minimums.footingsSteel"
                 {...register("minimums.footingsSteel", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -230,6 +238,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="costs.barChairs"
                 {...register("costs.barChairs", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -248,6 +257,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="minimums.barChairs"
                 {...register("minimums.barChairs", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -272,6 +282,7 @@ export default function CostsSection() {
           <input
             type="number"
             step="any"
+            aria-label="costs.slabConcrete"
             {...register("costs.slabConcrete", {
               required: "This field cannot be empty.",
               min: { value: 0, message: "Cost must be a postive number." },
@@ -290,6 +301,7 @@ export default function CostsSection() {
           <input
             type="number"
             step="any"
+            aria-label="minimums.slabConcrete"
             {...register("minimums.slabConcrete", {
               required: "This field cannot be empty.",
               min: { value: 0, message: "Cost must be a postive number." },
@@ -312,6 +324,7 @@ export default function CostsSection() {
           <input
             type="number"
             step="any"
+            aria-label="costs.slabConcretePump"
             {...register("costs.slabConcretePump", {
               required: "This field cannot be empty.",
               min: { value: 0, message: "Cost must be a postive number." },
@@ -330,6 +343,7 @@ export default function CostsSection() {
           <input
             type="number"
             step="any"
+            aria-label="minimums.slabConcretePump"
             {...register("minimums.slabConcretePump", {
               required: "This field cannot be empty.",
               min: { value: 0, message: "Cost must be a postive number." },
@@ -354,6 +368,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="costs.footingsConcrete"
                 {...register("costs.footingsConcrete", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -372,6 +387,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="minimums.footingsConcrete"
                 {...register("minimums.footingsConcrete", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -396,6 +412,7 @@ export default function CostsSection() {
           <input
             type="number"
             step="any"
+            aria-label="costs.footingsConcretePump"
             {...register("costs.footingsConcretePump", {
               required: "This field cannot be empty.",
               min: { value: 0, message: "Cost must be a postive number." },
@@ -414,6 +431,7 @@ export default function CostsSection() {
           <input
             type="number"
             step="any"
+            aria-label="minimums.footingsConcretePump"
             {...register("minimums.footingsConcretePump", {
               required: "This field cannot be empty.",
               min: { value: 0, message: "Cost must be a postive number." },
@@ -438,6 +456,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="costs.slabConcreteColoured"
                 {...register("costs.slabConcreteColoured", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -456,6 +475,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="minimums.slabConcreteColoured"
                 {...register("minimums.slabConcreteColoured", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -482,6 +502,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="costs.slabConcreteFinish"
                 {...register("costs.slabConcreteFinish", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
@@ -500,6 +521,7 @@ export default function CostsSection() {
               <input
                 type="number"
                 step="any"
+                aria-label="minimums.slabConcreteFinish"
                 {...register("minimums.slabConcreteFinish", {
                   required: "This field cannot be empty.",
                   min: { value: 0, message: "Cost must be a postive number." },
