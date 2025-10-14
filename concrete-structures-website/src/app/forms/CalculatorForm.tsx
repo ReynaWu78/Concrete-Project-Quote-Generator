@@ -125,7 +125,7 @@ function collectErrorMessages(errors: FieldErrors): string[] {
 export default function CalculatorForm() {
 
   const formMethods = useForm<DefaultValuesTemplate>({
-    mode: "onSubmit",
+    mode: "onChange",
     reValidateMode: "onChange",
     shouldUnregister: false, 
   });
@@ -301,43 +301,14 @@ export default function CalculatorForm() {
     clearErrors(PAGE_ERROR_PATHS[page] as any);
   }
 
-  // page-level validators  
   async function validateGeometryPage() {
-    // Clear previous geometry errors with RHF API
-    clearPageErrors(0);
+  clearPageErrors(0);
 
-    let ok = true;
-    const data = getValues();
-    const shapes = Array.isArray(data.shapes) ? data.shapes : [];
+  const ok = await formMethods.trigger("shapes"); // <-- runs min, required, etc.
+  if (!ok) setCurrentPage(0);
+  return ok;
+}
 
-    if (shapes.length === 0) {
-      setError("shapes.0.shape" as const, { type: "required", message: "shape is required" });
-      ok = false;
-    }
-
-    for (let i = 0; i < shapes.length; i++) {
-      const s = shapes[i] ?? {};
-      if (!s.shape) {
-        setError(`shapes.${i}.shape` as const, { type: "required", message: "shape is required" });
-        ok = false;
-      }
-      const req = s.shape ? (shapeDimensionConfig as any)[s.shape] ?? 1 : 1;
-      const dims = Array.isArray(s.dimensions) ? s.dimensions : [];
-      for (let j = 0; j < req; j++) {
-        const dv = dims[j]?.dimensionValue;
-        if (dv === null || dv === undefined || dv === "") {
-          setError(`shapes.${i}.dimensions.${j}.dimensionValue` as const, {
-            type: "required",
-            message: "dimension is required",
-          });
-          ok = false;
-        }
-      }
-    }
-
-    if (!ok) setCurrentPage(0);
-    return ok;
-  }
 
   async function validateCosmeticsPage() {
     // Clear previous cosmetics/errors before re-validating
