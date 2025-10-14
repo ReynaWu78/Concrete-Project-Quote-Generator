@@ -123,7 +123,7 @@ export default function CalculatorForm() {
         />
 
         {/* Main content */}
-        <div className="w-full min-h-screen bg-gray-300 flex items-center justify-center pt-14 transition-colors duration-700">
+        <div className="w-full min-h-screen bg-gray-200 flex items-center justify-center pt-14 transition-colors duration-700">
           <form
             onSubmit={handleSubmit(onSubmit, onError)}
             className="w-full max-w-3xl mx-auto p-8 bg-white rounded-xl shadow-lg"
@@ -215,7 +215,7 @@ export default function CalculatorForm() {
                       type="text"
                       readOnly
                       value={backendTotal !== null ? String(backendTotal) : ""}
-                      className="w-full p-2 border border-gray-300 rounded-md bg-gray-100 text-gray-700 focus:ring-2 focus:ring-blue-500"
+                      className="w-full p-2 border border-gray-100 rounded-md bg-gray-100 text-gray-700 focus:ring-2 focus:ring-blue-500"
                     />
                   </div>
 
