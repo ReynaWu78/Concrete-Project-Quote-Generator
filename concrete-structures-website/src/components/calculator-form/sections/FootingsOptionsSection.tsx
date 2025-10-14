@@ -92,10 +92,11 @@ export default function FootingsOptionsSection() {
               step="any"
               // Validation - must be non-negative
               {...register("footingsOptions.footingsWidth", {
-                required: "This field cannot be empty.",
-                min: {
-                  value: 0,
-                  message: "Width cannot be a negaitve number.",
+                valueAsNumber: true,
+                required: footingsWatch ? "Width is required if footings are selected." : false,
+                validate: (value) => {
+                  if (!footingsWatch) return true;
+                  return value > 0 || "Width must be greater than 0.";
                 },
               })}
               className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
@@ -124,10 +125,10 @@ export default function FootingsOptionsSection() {
               // Validation with number conversion
               {...register("footingsOptions.footingsDepth", {
                 valueAsNumber: true,
-                required: "This field cannot be empty.",
-                min: {
-                  value: 0,
-                  message: "Depth must not be a negative number.",
+                required: footingsWatch ? "Depth is required if footings are selected." : false,
+                validate: (value) => {
+                  if (!footingsWatch) return true;
+                  return value > 0 || "Depth must be greater than 0.";
                 },
               })}
               className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${

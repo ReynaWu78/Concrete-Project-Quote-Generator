@@ -73,7 +73,7 @@ export default function PolyLinerOptionsSection() {
             <span className="block text-sm font-medium text-gray-700 mb-1" data-testid="poly-spec">Poly Liner Spec</span>
             <div>
               <select
-                {...register("polyLinerOptions.polyLinerSpec", { required: "Please select a specification." })}
+                {...register("polyLinerOptions.polyLinerSpec", { required: polyLinerWatch ? "Please select a specification." : false })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500
                   ${errors.polyLinerOptions?.polyLinerSpec ? "border-red-500" : "border-gray-300"}
                   ${
