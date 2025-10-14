@@ -290,9 +290,46 @@ export default function CalculatorForm() {
   async function validateCosmeticsPage() {
     // Clear previous cosmetics/errors before re-validating
     clearPageErrors(1);
-    const ok = await formMethods.trigger("cosmeticOptions.surfaceFinish");
-    if (!ok) setCurrentPage(1);
-    return ok;
+    
+    // Trigger validation for cosmetic options surface finish
+    let allOk = await formMethods.trigger("cosmeticOptions.surfaceFinish");
+
+    const values = getValues();
+    const { polyLinerOptions, footingsOptions } = values;
+
+    if (polyLinerOptions.polyLiner && !polyLinerOptions.polyLinerSpec) {
+      setError("polyLinerOptions.polyLinerSpec", {
+        type: "required",
+        message: "Poly-liner specification is required when poly-liner is selected.",
+      });
+      allOk = false;
+    }
+
+    if (footingsOptions.footingsRequired) {
+      const width = footingsOptions.footingsWidth;
+      if (width === null || width === undefined || width === "" || Number(width) <= 0) {
+        setError("footingsOptions.footingsWidth", {
+          type: "min",
+          message: "Footings width must be greater than 0.",
+        });
+        allOk = false;
+      }
+
+      const depth = footingsOptions.footingsDepth;
+      if (depth === null || depth === undefined || depth === "" || Number(depth) <= 0) {
+        setError("footingsOptions.footingsDepth", {
+          type: "min",
+          message: "Footings depth must be greater than 0.",
+        });
+        allOk = false;
+      }
+    }
+
+    if (!allOk) {
+      setCurrentPage(1);
+    }
+    
+    return allOk;
   }
 
   // submitters  
