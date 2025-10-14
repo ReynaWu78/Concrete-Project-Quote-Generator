@@ -1,6 +1,7 @@
-"use client";
+'use client';
 
 import React from 'react';
+import Image from 'next/image';
 
 interface NavigationBarProps {
   sections: { id: string; label: string; page: number }[];
@@ -25,10 +26,12 @@ export default function NavigationBar({
   setCurrentPage,
 }: NavigationBarProps) {
   return (
-    <nav className="fixed top-0 left-0 w-full h-14 bg-black text-white flex items-center justify-between px-6 shadow-md z-50">
-      <div className="flex flex-col leading-tight">
-        <h1 className="text-lg font-bold">Concrete Structures</h1>
-        <span className="text-xs text-gray-300"></span>
+    <nav className="fixed top-0 left-0 w-full h-14 bg-white text-black flex items-center justify-between px-6 shadow-md z-50">
+      <div className="flex items-center">
+        <Image src="/media/RenoPilot-Logo.webp" alt="RenoPilot Logo" width={100} height={24} />
+        <div className="flex flex-col leading-tight ml-2">
+          <span className="text-xs text-gray-300"></span>
+        </div>
       </div>
       <div className="flex space-x-4">
         {sections.map((s) => (
@@ -44,8 +47,10 @@ export default function NavigationBar({
               }
               setCurrentPage(s.page);
             }}
-            className={`text-sm transition-colors ${
-              currentPage === s.page ? "text-blue-400" : "hover:text-gray-300"
+            className={`text-sm transition-colors px-3 py-1.5 rounded-full ${
+              currentPage === s.page
+                ? "bg-blue-600 text-white"
+                : "hover:bg-gray-100"
             }`}
           >
             {s.label}

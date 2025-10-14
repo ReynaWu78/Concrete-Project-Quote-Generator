@@ -123,11 +123,12 @@ export default function CalculatorForm() {
         />
 
         {/* Main content */}
-        <div className="w-full min-h-screen bg-white flex items-center justify-center pt-14 transition-colors duration-700">
+        <div className="w-full min-h-screen bg-gray-300 flex items-center justify-center pt-14 transition-colors duration-700">
           <form
             onSubmit={handleSubmit(onSubmit, onError)}
             className="w-full max-w-3xl mx-auto p-8 bg-white rounded-xl shadow-lg"
           >
+            <h2 className="w-full text-2xl font-bold text-center mb-6">Concrete Structures Form</h2>
             {/* Progress bar wrapper */}
             <div className="flex items-center mb-6">
               <div className="w-full bg-gray-200 h-3 rounded-full">
