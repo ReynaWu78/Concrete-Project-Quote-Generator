@@ -4,3 +4,5 @@ App 2.css
 package-lock.json
 package.json
 concrete-structures-website\.vscode
+concrete-structures-website\node_modules
+node_modules

@@ -35,11 +35,11 @@ export default function SlabOptionsSection() {
         Required for large areas or locations where concrete trucks cannot reach
       */}
       <label className="flex items-center gap-2 mb-4 cursor-pointer">
-        <input type="checkbox" {...register("slabOptions.slabPump")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500" />
+        <input type="checkbox" {...register("slabOptions.slabPump")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500" name="pump required"/>
         <span className="text-gray-700 flex items-center">
           Slab - Pump Required
           <span className="ml-2 relative group">
-            <svg xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg data-testid="tip-icon" xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>
             </svg>
             <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 w-56 p-2 bg-gray-800 text-white text-xs rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-10">
@@ -66,6 +66,7 @@ export default function SlabOptionsSection() {
               value: 0.0001,
               message: "Thickness must be a positive number.",
             },
+            valueAsNumber: true,
           })}
           className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
             errors.slabOptions?.slabThickness
