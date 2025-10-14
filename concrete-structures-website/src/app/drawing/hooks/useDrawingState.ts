@@ -29,7 +29,7 @@ export type DrawingState = ReturnType<typeof useDrawingState>;
 // STATE MANAGEMENT
 // ========================================
 
-export const useDrawingState = () => {
+export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimeter: number }) => void) => {
   // --- Shape State ---
   const [polygons, setPolygons] = useState<PolygonData[]>([]);
   const [straightLines, setStraightLines] = useState<LineData[]>([]);
@@ -55,6 +55,15 @@ export const useDrawingState = () => {
   const [currentLength, setCurrentLength] = useState<number | null>(null); // Live measurement
   const [scale, setScale] = useState(1);
   const [showVertices, setShowVertices] = useState(true);
+  const [unit, setUnit] = useState('mm');
+
+  const conversionFactor = useMemo(() => {
+    switch (unit) {
+      case 'cm': return 10;
+      case 'm': return 1000;
+      default: return 1;
+    }
+  }, [unit]);
 
   // ========================================
   // MOUSE EVENT HANDLERS
@@ -107,9 +116,10 @@ export const useDrawingState = () => {
         const height = Math.abs(pointer.y - rectangleStart.y);
         const x = Math.min(pointer.x, rectangleStart.x);
         const y = Math.min(pointer.y, rectangleStart.y);
-        const perimeter = 2 * (width + height);
-        const area = width * height;
-        setRectangles((prev) => [...prev, { x, y, width, height, perimeter, area }]);
+        const perimeterInPixels = 2 * (width + height);
+        const areaInPixels = width * height;
+        setRectangles((prev) => [...prev, { x, y, width, height, perimeter: perimeterInPixels, area: areaInPixels }]);
+        onShapeCreated?.({ area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor });
         setRectangleStart(null);
         setCursor(null);
         setCurrentLength(null);
@@ -120,9 +130,10 @@ export const useDrawingState = () => {
       } else {
         const radiusX = Math.abs(pointer.x - circleCenter.x);
         const radiusY = Math.abs(pointer.y - circleCenter.y);
-        const perimeter = calculateEllipsePerimeter(radiusX, radiusY);
-        const area = Math.PI * radiusX * radiusY;
-        setCircles((prev) => [...prev, { x: circleCenter.x, y: circleCenter.y, radiusX, radiusY, perimeter, area }]);
+        const perimeterInPixels = calculateEllipsePerimeter(radiusX, radiusY);
+        const areaInPixels = Math.PI * radiusX * radiusY;
+        setCircles((prev) => [...prev, { x: circleCenter.x, y: circleCenter.y, radiusX, radiusY, perimeter: perimeterInPixels, area: areaInPixels }]);
+        onShapeCreated?.({ area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor });
         setCircleCenter(null);
         setCursor(null);
         setCurrentLength(null);
@@ -192,12 +203,15 @@ export const useDrawingState = () => {
     const finalLength = calculateLineLength(firstPoint, lastPoint);
 
     const finalLineLengths = [...liveLineLengths, finalLength];
-    const area = calculatePolygonArea(polygonPoints);
+    const areaInPixels = calculatePolygonArea(polygonPoints);
+    const perimeterInPixels = finalLineLengths.reduce((a, b) => a + b, 0);
 
     setPolygons((prev) => [
       ...prev,
-      { points: polygonPoints, lineLengths: finalLineLengths, area },
+      { points: polygonPoints, lineLengths: finalLineLengths, area: areaInPixels },
     ]);
+
+    onShapeCreated?.({ area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor });
 
     // Reset the current drawing
     setPolygonPoints([]);
@@ -334,11 +348,13 @@ export const useDrawingState = () => {
     isDrawingCurve,
     cursor,
     currentLength,
+    unit,
 
     // Setters
     setActiveTool,
     setScale,
     setShowVertices,
+    setUnit,
 
     // Handlers
     handleClick,

@@ -24,6 +24,7 @@ export const projectShape: Field[] = [
       'Hexagon',
       'Octagon',
       'Circle',
+      'Custom Shape',
     ],
     required: true,
   },
@@ -208,6 +209,7 @@ export enum ShapeType {
   Hexagon = "Hexagon",
   Octagon = "Octagon",
   Circle = "Circle",
+  CustomShape = "Custom Shape",
 }
 
 // Calculate area
@@ -223,6 +225,10 @@ export enum ShapeType {
 
 export function calculateArea(shape: ShapeType, dims: number[]): number {
   switch (shape) {
+    case ShapeType.CustomShape: {
+      const [area] = dims;
+      return area || 0;
+    }
     case ShapeType.Square: {
       const [side] = dims;
       return side * side;
@@ -269,6 +275,10 @@ export function calculateArea(shape: ShapeType, dims: number[]): number {
 
 export function calculatePerimeter(shape: ShapeType, dims: number[]): number {
   switch (shape) {
+    case ShapeType.CustomShape: {
+      const [area, perimeter] = dims;
+      return perimeter || 0;
+    }
     case ShapeType.Square: {
       const [side] = dims;
       return 4 * side;

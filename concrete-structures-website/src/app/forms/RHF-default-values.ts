@@ -3,8 +3,18 @@
 
 import { truncate } from "node:fs";
 
+export type ShapeType =
+  | "Square"
+  | "Rectangle"
+  | "Parallelogram"
+  | "Trapezium"
+  | "Hexagon"
+  | "Octagon"
+  | "Circle"
+  | "Custom Shape";
+
 export interface Dimension { dimensionValue: number | null }
-export interface Shape { shape: string | null; dimensions: Dimension[] }
+export interface Shape { shape: ShapeType | null; dimensions: Dimension[] }
 
 export interface CosmeticOptions {
   colouredConcrete: boolean

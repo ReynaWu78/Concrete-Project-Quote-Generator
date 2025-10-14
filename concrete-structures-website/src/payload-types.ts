@@ -174,7 +174,15 @@ export interface DefaultValue {
     | 'Other';
   shapes?:
     | {
-        shape: 'Square' | 'Rectangle' | 'Parallelogram' | 'Trapezium' | 'Hexagon' | 'Octagon' | 'Circle';
+        shape:
+          | 'Square'
+          | 'Rectangle'
+          | 'Parallelogram'
+          | 'Trapezium'
+          | 'Hexagon'
+          | 'Octagon'
+          | 'Circle'
+          | 'Custom Shape';
         dimensions: {
           dimensionValue: number;
           id?: string | null;

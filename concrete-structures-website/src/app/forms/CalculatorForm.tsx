@@ -274,21 +274,7 @@ export default function CalculatorForm() {
     setValue("minimums.slabConcreteFinish", finishMinCosts[surfaceFinishWatch] ?? -1);
   }, [surfaceFinishWatch, setValue]);
 
-  // Resize dims on shape change
-  useEffect(() => {
-    if (!shapesWatch) return;
-    shapesWatch.forEach((shape, index) => {
-      const shapeType = (shapeTypeWatch && (shapeTypeWatch as any)[index]) ?? shape.shape;
-      const required = shapeDimensionConfig[shapeType] || 1;
-      const current = shape.dimensions?.length || 0;
-      if (required !== current) {
-        setValue(
-          `shapes.${index}.dimensions`,
-          Array.from({ length: required }, () => ({ dimensionValue: null }))
-        );
-      }
-    });
-  }, [shapesWatch, shapeTypeWatch, setValue]);
+
 
   // page-scoped error clearing helpers 
   const PAGE_ERROR_PATHS: Record<number, string[]> = {
