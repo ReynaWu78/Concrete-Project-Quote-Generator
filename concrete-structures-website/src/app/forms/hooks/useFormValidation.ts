@@ -11,16 +11,31 @@ const PAGE_ERROR_PATHS: Record<number, string[]> = {
   2: ["costs", "minimums", "totalCost"],
 };
 
+/**
+ * Custom hook for handling multi-page form validation.
+ *
+ * @param setCurrentPage - Function to set the current page.
+ * @param formMethods - React Hook Form methods.
+ * @returns An object with validation functions and page error paths.
+ */
 export function useFormValidation(
   setCurrentPage: (page: number | ((prev: number) => number)) => void, 
   formMethods: UseFormReturn<DefaultValuesTemplate>
 ) {
   const { trigger, clearErrors, getValues, setError } = formMethods;
 
+  /**
+   * Clears errors for a specific page.
+   * @param page - The page number to clear errors for.
+   */
   function clearPageErrors(page: number) {
     clearErrors(PAGE_ERROR_PATHS[page] as any);
   }
 
+  /**
+   * Validates the geometry page (page 0).
+   * @returns A promise that resolves to a boolean indicating if the page is valid.
+   */
   async function validateGeometryPage() {
     clearPageErrors(0);
     const ok = await trigger("shapes");
@@ -28,6 +43,10 @@ export function useFormValidation(
     return ok;
   }
 
+  /**
+   * Validates the cosmetics page (page 1).
+   * @returns A promise that resolves to a boolean indicating if the page is valid.
+   */
   async function validateCosmeticsPage() {
     clearPageErrors(1);
     let allOk = await trigger("cosmeticOptions.surfaceFinish");

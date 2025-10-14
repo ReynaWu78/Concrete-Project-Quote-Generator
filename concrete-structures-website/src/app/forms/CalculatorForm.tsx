@@ -23,6 +23,17 @@ import { useFormCalculations } from "./hooks/useFormCalculations";
 import { useFormValidation } from "./hooks/useFormValidation";
 import { useFormApi } from "./hooks/useFormApi";
 
+/**
+ * The main component for the concrete calculator form.
+ * It's a multi-page form that allows users to configure a concrete project and calculate the cost.
+ * This component uses several custom hooks to manage its state and logic:
+ * - `useFormState`: Manages the local state of the form (e.g., current page, loading status).
+ * - `useFormCalculations`: Handles all derived cost calculations.
+ * - `useFormValidation`: Manages the validation logic for the multi-page form.
+ * - `useFormApi`: Handles the form submission process to the backend API.
+ *
+ * @returns The rendered calculator form component.
+ */
 export default function CalculatorForm() {
   const formMethods = useForm<DefaultValuesTemplate>({
     mode: "onChange",

@@ -1,5 +1,17 @@
  
 "use client";
+/**
+ * A comprehensive custom hook that encapsulates the entire logic for the multi-page calculator form.
+ * It handles:
+ * - Form state management using `react-hook-form`.
+ * - Dynamic fields for shapes using `useFieldArray`.
+ * - Multi-page navigation and validation.
+ * - Real-time cost calculations based on user input.
+ * - Form submission to the backend API.
+ * - JSON import/export functionality.
+ *
+ * @returns An object containing all the necessary methods, state variables, and handlers to power the `CalculatorForm` component.
+ */
 import { useEffect, useState, useCallback } from "react";
 import { useForm, useFieldArray, FieldErrors } from "react-hook-form";
 import { defaultValuesMap, DefaultValuesTemplate } from "@/app/forms/RHF-default-values";

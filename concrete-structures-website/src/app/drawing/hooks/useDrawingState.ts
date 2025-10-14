@@ -1,4 +1,6 @@
-// drawing/hooks/useDrawingState.ts
+/**
+ * @file This file contains the useDrawingState custom hook, which manages all the state and logic for the drawing canvas.
+ */
 import { useState, useMemo } from "react";
 import { KonvaEventObject } from "konva/lib/Node";
 import {
@@ -29,6 +31,13 @@ export type DrawingState = ReturnType<typeof useDrawingState>;
 // STATE MANAGEMENT
 // ========================================
 
+/**
+ * A custom hook that manages the entire state and logic for the drawing canvas.
+ * It handles user interactions, shape creation, and UI state.
+ *
+ * @param onShapeCreated - A callback function that is called when a shape is created.
+ * @returns An object containing the drawing state and handlers.
+ */
 export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimeter: number }) => void) => {
   // --- Shape State ---
   const [polygons, setPolygons] = useState<PolygonData[]>([]);

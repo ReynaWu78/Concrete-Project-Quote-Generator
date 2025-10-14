@@ -7,6 +7,13 @@ import { UseFormReturn } from 'react-hook-form';
 import { costData } from '@/components/calculator-form/utils/constants';
 import { DefaultValuesTemplate } from '@/app/forms/RHF-default-values';
 
+/**
+ * A custom hook that dynamically calculates and updates costs in the form.
+ * It watches for changes in various form fields (like project type, poly-liner options, etc.)
+ * and uses `useEffect` to update the cost and minimum values in the form state.
+ *
+ * @param {UseFormReturn<DefaultValuesTemplate>} formMethods - The return object from `useForm`.
+ */
 export function useFormCalculations(formMethods: UseFormReturn<DefaultValuesTemplate>) {
   const { watch, setValue, getValues } = formMethods;
 

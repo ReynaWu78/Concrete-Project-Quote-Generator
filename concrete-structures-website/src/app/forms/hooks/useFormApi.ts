@@ -15,6 +15,14 @@ interface UseFormApiProps {
   formMethods: UseFormReturn<DefaultValuesTemplate>;
 }
 
+/**
+ * Custom hook for handling form API submissions.
+ * It encapsulates the logic for data validation, sending data to the backend,
+ * and managing UI state like loading and errors.
+ *
+ * @param {UseFormApiProps} props - Props containing state setters and form methods.
+ * @returns {{onSubmit: (data: any) => Promise<void>}} - An object with the submit handler.
+ */
 export function useFormApi({
   setLoading,
   setServerError,
@@ -25,6 +33,13 @@ export function useFormApi({
 }: UseFormApiProps) {
   const { trigger, setError, setValue } = formMethods;
 
+  /**
+   * Form submission handler.
+   * Validates shapes and cosmetic options, sends sanitized data to the API,
+   * and handles success or error responses by updating the form's state.
+   *
+   * @param {any} data - The raw data from the form submission.
+   */
   const onSubmit = async (data: any) => {
     setLoading(true);
     setServerError(null);

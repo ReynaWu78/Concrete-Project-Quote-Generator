@@ -4,6 +4,13 @@
  */
 import { useState } from 'react';
 
+/**
+ * Custom hook to manage the local state of the CalculatorForm.
+ * This hook centralizes the state management for the form's UI,
+ * such as pagination, loading states, and server responses.
+ *
+ * @returns An object containing state variables and their setters.
+ */
 export function useFormState() {
   const [currentPage, setCurrentPage] = useState(0);
   const [backendTotal, setBackendTotal] = useState<number | null>(null);

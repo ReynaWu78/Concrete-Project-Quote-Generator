@@ -1,4 +1,6 @@
-// src/components/Toolbar.tsx
+/**
+ * @file This file contains the Toolbar component, which provides the user with drawing tools and a clear button.
+ */
 import React from "react";
 import { DrawingState } from "../hooks/useDrawingState";
 import { DrawingTool} from "../types";
@@ -31,6 +33,12 @@ const clearButtonStyle: React.CSSProperties = {
   marginLeft: "auto",
 };
 
+/**
+ * The Toolbar component provides the user with a selection of drawing tools and a button to clear the canvas.
+ *
+ * @param {ToolbarProps} props - The props containing the active tool and handlers.
+ * @returns {JSX.Element} The rendered toolbar.
+ */
 export const Toolbar: React.FC<ToolbarProps> = ({
   activeTool,
   setActiveTool,

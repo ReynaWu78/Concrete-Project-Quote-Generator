@@ -1,3 +1,6 @@
+/**
+ * @file This file contains the DrawBoxPopup component, which is a popup that contains the drawing canvas.
+ */
 "use client";
 import React from "react";
 import PolygonDraw from "./PolygonDraw";
@@ -8,6 +11,12 @@ interface DrawBoxPopupProps {
   onShapeCreated: (shape: { area: number; perimeter: number }) => void;
 }
 
+/**
+ * A popup component that contains the drawing canvas.
+ *
+ * @param {DrawBoxPopupProps} props - The props for the component.
+ * @returns {JSX.Element | null} The rendered popup or null if it's not open.
+ */
 export default function DrawBoxPopup({ isOpen, onClose, onShapeCreated }: DrawBoxPopupProps) {
 
   if (!isOpen) return null;

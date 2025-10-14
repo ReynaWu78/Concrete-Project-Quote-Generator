@@ -1,4 +1,6 @@
-// src/components/DrawingLayer.tsx
+/**
+ * @file This file contains the DrawingLayer component, which is responsible for rendering all the shapes, lines, and previews on the canvas.
+ */
 import React from "react";
 import { Layer, Line, Text, Rect, Ellipse, Circle } from "react-konva";
 import { DrawingState } from "../hooks/useDrawingState";
@@ -28,6 +30,13 @@ type DrawingLayerProps = Pick<
   | "handleAddVertex"
 >;
 
+/**
+ * The DrawingLayer component renders all visual elements on the canvas.
+ * This includes the grid, completed shapes, and in-progress drawing previews.
+ *
+ * @param {DrawingLayerProps} props - The props containing the drawing state.
+ * @returns {JSX.Element} The rendered layer.
+ */
 export const DrawingLayer: React.FC<DrawingLayerProps> = ({
   polygons,
   straightLines,
