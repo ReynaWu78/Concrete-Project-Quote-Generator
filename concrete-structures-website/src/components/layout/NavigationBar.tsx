@@ -28,7 +28,7 @@ export default function NavigationBar({
   return (
     <nav className="fixed top-0 left-0 w-full h-14 bg-white text-black flex items-center justify-between px-6 shadow-md z-50">
       <div className="flex items-center">
-        <Image src="/media/RenoPilot-Logo.webp" alt="RenoPilot Logo" width={100} height={24} />
+        <Image src="/images/RenoPilot-Logo.webp" alt="RenoPilot Logo" width={100} height={24} />
         <div className="flex flex-col leading-tight ml-2">
           <span className="text-xs text-gray-300"></span>
         </div>
