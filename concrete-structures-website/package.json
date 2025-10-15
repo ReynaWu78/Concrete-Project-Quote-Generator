@@ -21,7 +21,8 @@
     "test:watch": "vitest -- watch",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --no-experimental-strip-types\" pnpm exec playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
-    "test:riteway": "cross-env NODE_OPTIONS=--no-deprecation vitest run"
+    "test:riteway": "cross-env NODE_OPTIONS=--no-deprecation vitest run",
+    "test:inte": "npx playwright test tests/int/*.int.spec.tsx"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.53.0",
