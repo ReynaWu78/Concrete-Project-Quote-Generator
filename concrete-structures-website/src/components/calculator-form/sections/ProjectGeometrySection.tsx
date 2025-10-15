@@ -93,7 +93,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
             <h4 className="font-medium text-gray-800 mb-3">Shape {index + 1}</h4>
             <label className="block mb-3">
               <span className="flex items-center text-sm font-medium text-gray-700 mb-1">
-                Shape Type
+                Shape Type*
                 {/* ---  ICON FOR SQUARE --- */}
                 {currentShapeType === 'Square' && (
                   <span className="ml-2 relative group">
@@ -289,7 +289,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
               </div>
             ) : (
               <div className="mb-3">
-                <span className="block text-sm font-medium text-gray-700 mb-2">Dimensions (mm)</span>
+                <span className="block text-sm font-medium text-gray-700 mb-2">Dimensions (mm)*</span>
                 <div className="space-y-2" data-testid={`shape-${index}-dimensions`} /* added testid to test validation */> 
                   {getValues(`shapes.${index}.dimensions`)?.map((dim, dimIndex) => {
                     const currentShapeType = getValues(`shapes.${index}.shape`);

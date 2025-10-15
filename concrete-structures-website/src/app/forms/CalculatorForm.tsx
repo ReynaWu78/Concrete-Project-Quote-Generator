@@ -123,12 +123,13 @@ export default function CalculatorForm() {
         />
 
         {/* Main content */}
-        <div className="w-full min-h-screen bg-gray-200 flex items-center justify-center pt-14 transition-colors duration-700">
+        <div className="w-full min-h-screen bg-gray-200 flex items-start justify-center pt-32 transition-colors duration-700">
           <form
             onSubmit={handleSubmit(onSubmit, onError)}
             className="w-full max-w-3xl mx-auto p-8 bg-white rounded-xl shadow-lg"
           >
-            <h2 className="w-full text-2xl font-bold text-center mb-6">Concrete Structures Form</h2>
+            <h2 className="w-full text-2xl font-bold text-center mb-1">Concrete Structures Form</h2>
+            <p className="w-full text-center text-sm text-gray-500 mb-4">* indicates a required field</p>
             {/* Progress bar wrapper */}
             <div className="flex items-center mb-6">
               <div className="w-full bg-gray-200 h-3 rounded-full">
@@ -163,11 +164,11 @@ export default function CalculatorForm() {
 
             {currentPage === 0 && (
               <>
-                <CollapsibleSection title="Project Type" errorPaths={["projectType"]} errors={errors}>
+                <CollapsibleSection title="Project Type*" errorPaths={["projectType"]} errors={errors}>
                   <ProjectTypeSection />
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Project Geometry" errorPaths={["shapes"]} errors={errors}>
+                <CollapsibleSection title="Project Geometry*" errorPaths={["shapes"]} errors={errors}>
                   <ProjectGeometrySection
                     fields={shapeFields}
                     append={appendShape}
@@ -181,7 +182,7 @@ export default function CalculatorForm() {
             {currentPage === 1 && (
               <>
                 <CollapsibleSection
-                  title="Cosmetic Options"
+                  title="Cosmetic Options*"
                   errorPaths={["cosmeticOptions.surfaceFinish", "cosmeticOptions.colouredConcrete"]}
                   errors={errors}
                 >
