@@ -23,6 +23,10 @@ import { useFormCalculations } from "./hooks/useFormCalculations";
 import { useFormValidation } from "./hooks/useFormValidation";
 import { useFormApi } from "./hooks/useFormApi";
 
+import { useState } from "react";
+
+import { Download } from 'lucide-react';
+
 /**
  * The main component for the concrete calculator form.
  * It's a multi-page form that allows users to configure a concrete project and calculate the cost.
@@ -73,6 +77,7 @@ export default function CalculatorForm() {
   } = useFormState();
 
   useFormCalculations(formMethods);
+  const [isReportPopUpOpen, setIsReportPopUpOpen] = useState(false);
   const { validateGeometryPage, validateCosmeticsPage, clearPageErrors } = useFormValidation(setCurrentPage, formMethods);
   const { onSubmit } = useFormApi({ setLoading, setServerError, setSubmittedData, setBackendTotal, setCurrentPage, formMethods });
 
@@ -288,13 +293,59 @@ export default function CalculatorForm() {
                   </button>
 
                   {submittedData && (
-                    <button
-                      type="button"
-                      onClick={() => downloadReport(submittedData)}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-                    >
-                      Download Report
-                    </button>
+                    <>
+                      {/* Main Download Button */}
+                      <button
+                        type="button"
+                        onClick={() => setIsReportPopUpOpen(true)}
+                        className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700 flex items-center gap-2"
+                      >
+                        <Download className="h-4 w-4" />
+                        Download Report
+                      </button>
+
+                      {/* Pop Up */}
+                      {isReportPopUpOpen && (
+                        <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+                          <div className="bg-white p-6 rounded-xl shadow-lg max-w-sm w-full text-center">
+                            <h3 className="text-lg font-semibold mb-4">Choose Report Type</h3>
+                            <div className="flex flex-col items-center space-y-3">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  downloadReport(submittedData, "contractor");
+                                  setIsReportPopUpOpen(false);
+                                }}
+                                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 w-52 justify-center"
+                              >
+                                <Download className="h-4 w-4" />
+                                Contractor Report
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  downloadReport(submittedData, "customer");
+                                  setIsReportPopUpOpen(false);
+                                }}
+                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 w-52 justify-center"
+                              >
+                                <Download className="h-4 w-4" />
+                                Homeowner Report
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={() => setIsReportPopUpOpen(false)}
+                                className="mt-2 text-gray-500 hover:text-gray-700 text-sm"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </>
                   )}
                 </div>
               )}
