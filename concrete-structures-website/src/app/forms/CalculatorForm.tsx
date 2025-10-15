@@ -25,6 +25,8 @@ import { useFormApi } from "./hooks/useFormApi";
 
 import { useState } from "react";
 
+import { Download } from 'lucide-react';
+
 /**
  * The main component for the concrete calculator form.
  * It's a multi-page form that allows users to configure a concrete project and calculate the cost.
@@ -295,8 +297,9 @@ export default function CalculatorForm() {
                       <button
                         type="button"
                         onClick={() => setIsReportPopUpOpen(true)}
-                        className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700"
+                        className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700 flex items-center gap-2"
                       >
+                        <Download className="h-4 w-4" />
                         Download Report
                       </button>
 
@@ -305,15 +308,16 @@ export default function CalculatorForm() {
                         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
                           <div className="bg-white p-6 rounded-xl shadow-lg max-w-sm w-full text-center">
                             <h3 className="text-lg font-semibold mb-4">Choose Report Type</h3>
-                            <div className="flex flex-col space-y-3">
+                            <div className="flex flex-col items-center space-y-3">
                               <button
                                 type="button"
                                 onClick={() => {
                                   downloadReport(submittedData, "contractor");
                                   setIsReportPopUpOpen(false);
                                 }}
-                                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
+                                className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 w-52 justify-center"
                               >
+                                <Download className="h-4 w-4" />
                                 Contractor Report
                               </button>
 
@@ -323,8 +327,9 @@ export default function CalculatorForm() {
                                   downloadReport(submittedData, "customer");
                                   setIsReportPopUpOpen(false);
                                 }}
-                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 w-52 justify-center"
                               >
+                                <Download className="h-4 w-4" />
                                 Homeowner Report
                               </button>
 
