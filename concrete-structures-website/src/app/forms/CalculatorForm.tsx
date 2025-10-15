@@ -287,13 +287,22 @@ export default function CalculatorForm() {
                   </button>
 
                   {submittedData && (
-                    <button
-                      type="button"
-                      onClick={() => downloadReport(submittedData)}
-                      className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700"
-                    >
-                      Download Report
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => downloadReport(submittedData, "customer")}
+                        className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700"
+                      >
+                        Customer Report
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => downloadReport(submittedData, "contractor")}
+                        className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700"
+                      >
+                        Contractor Report
+                      </button>
+                    </>
                   )}
                 </div>
               )}
