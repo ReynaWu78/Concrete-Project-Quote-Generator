@@ -31,10 +31,11 @@ import { DrawingLayer } from "./components/DrawingLayer";
 
 interface PolygonDrawProps {
   onShapeCreated?: (shape: { area: number; perimeter: number }) => void;
+  onClose?: () => void;
 }
 
-export default function PolygonDraw({ onShapeCreated }: PolygonDrawProps) {
-  const state = useDrawingState(onShapeCreated);
+export default function PolygonDraw({ onShapeCreated, onClose }: PolygonDrawProps) {
+  const state = useDrawingState(onShapeCreated, onClose);
 
   const zoomButtonStyle: React.CSSProperties = {
     position: "absolute",
@@ -62,6 +63,19 @@ export default function PolygonDraw({ onShapeCreated }: PolygonDrawProps) {
     padding: '4px',
     borderRadius: '4px',
     border: '1px solid #ccc',
+  };
+
+  const doneButtonStyle: React.CSSProperties = {
+    position: "absolute",
+    bottom: 10,
+    right: 10,
+    zIndex: 10,
+    padding: '8px 16px',
+    borderRadius: '4px',
+    border: '1px solid #ccc',
+    backgroundColor: '#4CAF50',
+    color: 'white',
+    cursor: 'pointer',
   };
 
   return (
@@ -128,8 +142,12 @@ export default function PolygonDraw({ onShapeCreated }: PolygonDrawProps) {
             gridData={state.gridData}
             handleVertexDrag={state.handleVertexDrag}
             handleAddVertex={state.handleAddVertex}
+            unit={state.unit}
           />
         </Stage>
+        <button type="button" onClick={state.handleDone} style={doneButtonStyle}>
+          Done
+        </button>
       </div>
     </div>
   );

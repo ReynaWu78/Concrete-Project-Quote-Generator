@@ -61,42 +61,48 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   return (
     <div style={toolbarStyle}>
       <button
+        type="button"
         onClick={() => setActiveTool("polygon")}
         style={toolButtonStyle(activeTool, "polygon")}
       >
         Polygon Tool
       </button>
       <button
+        type="button"
         onClick={() => setActiveTool("line")}
         style={toolButtonStyle(activeTool, "line")}
       >
         Line Tool
       </button>
       <button
+        type="button"
         onClick={() => setActiveTool("constrainedLine")}
         style={toolButtonStyle(activeTool, "constrainedLine")}
       >
         Constrained Line
       </button>
       <button
+        type="button"
         onClick={() => setActiveTool("curve")}
         style={toolButtonStyle(activeTool, "curve")}
       >
         Curve Tool
       </button>
       <button
+        type="button"
         onClick={() => setActiveTool("rectangle")}
         style={toolButtonStyle(activeTool, "rectangle")}
       >
         Rectangle
       </button>
       <button
+        type="button"
         onClick={() => setActiveTool("circle")}
         style={toolButtonStyle(activeTool, "circle")}
       >
         Oval/Ellipse
       </button>
-      <button onClick={handleClear} style={clearButtonStyle}>
+      <button type="button" onClick={handleClear} style={clearButtonStyle}>
         Clear Canvas
       </button>
     </div>

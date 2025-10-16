@@ -1,7 +1,7 @@
 /**
  * @file This file contains the useDrawingState custom hook, which manages all the state and logic for the drawing canvas.
  */
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { KonvaEventObject } from "konva/lib/Node";
 import {
   Point,
@@ -11,6 +11,7 @@ import {
   CurveData,
   RectangleData,
   CircleData,
+  DrawnShape,
 } from "../types";
 import {
   calculatePolygonArea,
@@ -38,8 +39,12 @@ export type DrawingState = ReturnType<typeof useDrawingState>;
  * @param onShapeCreated - A callback function that is called when a shape is created.
  * @returns An object containing the drawing state and handlers.
  */
-export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimeter: number }) => void) => {
+export const useDrawingState = (
+  onShapeCreated?: (data: { totalArea: number; totalPerimeter: number; shapes: DrawnShape[] }) => void,
+  onClose?: () => void,
+) => {
   // --- Shape State ---
+  const [drawnShapes, setDrawnShapes] = useState<DrawnShape[]>([]);
   const [polygons, setPolygons] = useState<PolygonData[]>([]);
   const [straightLines, setStraightLines] = useState<LineData[]>([]);
   const [constrainedLines, setConstrainedLines] = useState<LineData[]>([]);
@@ -74,6 +79,41 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
     }
   }, [unit]);
 
+  useEffect(() => {
+    setDrawnShapes(prevDrawnShapes => {
+      return prevDrawnShapes.map(shape => {
+        const polygon = polygons.find(p => p.id === shape.id);
+        if (polygon) {
+          return {
+            ...shape,
+            area: polygon.area * conversionFactor * conversionFactor,
+            perimeter: polygon.lineLengths.reduce((a, b) => a + b, 0) * conversionFactor,
+          };
+        }
+
+        const rectangle = rectangles.find(r => r.id === shape.id);
+        if (rectangle) {
+          return {
+            ...shape,
+            area: rectangle.area * conversionFactor * conversionFactor,
+            perimeter: rectangle.perimeter * conversionFactor,
+          };
+        }
+
+        const circle = circles.find(c => c.id === shape.id);
+        if (circle) {
+          return {
+            ...shape,
+            area: circle.area * conversionFactor * conversionFactor,
+            perimeter: circle.perimeter * conversionFactor,
+          };
+        }
+
+        return shape;
+      });
+    });
+  }, [unit, conversionFactor, polygons, rectangles, circles]);
+
   // ========================================
   // MOUSE EVENT HANDLERS
   // ========================================
@@ -88,6 +128,8 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
     const pointer = getPointerPosition(e);
     if (!pointer) return;
 
+    const id = Math.random().toString(36).substr(2, 9);
+
     if (activeTool === "polygon") {
       if (polygonPoints.length > 0) {
         const lastPoint = polygonPoints[polygonPoints.length - 1];
@@ -101,7 +143,7 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
         setLineStart(pointer);
       } else {
         const length = calculateLineLength(lineStart, pointer);
-        setStraightLines((prev) => [...prev, { start: lineStart, end: pointer, length }]);
+        setStraightLines((prev) => [...prev, { id, start: lineStart, end: pointer, length }]);
         setLineStart(null);
         setCursor(null);
         setCurrentLength(null);
@@ -112,7 +154,7 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
       } else {
         const constrainedEnd = constrainPoint(constrainedLineStart, pointer);
         const length = calculateLineLength(constrainedLineStart, constrainedEnd);
-        setConstrainedLines((prev) => [...prev, { start: constrainedLineStart, end: constrainedEnd, length }]);
+        setConstrainedLines((prev) => [...prev, { id, start: constrainedLineStart, end: constrainedEnd, length }]);
         setConstrainedLineStart(null);
         setCursor(null);
         setCurrentLength(null);
@@ -127,8 +169,8 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
         const y = Math.min(pointer.y, rectangleStart.y);
         const perimeterInPixels = 2 * (width + height);
         const areaInPixels = width * height;
-        setRectangles((prev) => [...prev, { x, y, width, height, perimeter: perimeterInPixels, area: areaInPixels }]);
-        onShapeCreated?.({ area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor });
+        setRectangles((prev) => [...prev, { id, x, y, width, height, perimeter: perimeterInPixels, area: areaInPixels }]);
+        setDrawnShapes((prev) => [...prev, { id, area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor }]);
         setRectangleStart(null);
         setCursor(null);
         setCurrentLength(null);
@@ -141,8 +183,8 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
         const radiusY = Math.abs(pointer.y - circleCenter.y);
         const perimeterInPixels = calculateEllipsePerimeter(radiusX, radiusY);
         const areaInPixels = Math.PI * radiusX * radiusY;
-        setCircles((prev) => [...prev, { x: circleCenter.x, y: circleCenter.y, radiusX, radiusY, perimeter: perimeterInPixels, area: areaInPixels }]);
-        onShapeCreated?.({ area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor });
+        setCircles((prev) => [...prev, { id, x: circleCenter.x, y: circleCenter.y, radiusX, radiusY, perimeter: perimeterInPixels, area: areaInPixels }]);
+        setDrawnShapes((prev) => [...prev, { id, area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor }]);
         setCircleCenter(null);
         setCursor(null);
         setCurrentLength(null);
@@ -196,8 +238,9 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
     if (activeTool !== "curve" || !isDrawingCurve) return;
 
     if (currentCurve.length > 2) {
+      const id = Math.random().toString(36).substr(2, 9);
       const length = calculateCurveLength(currentCurve);
-      setCurves((prev) => [...prev, { points: currentCurve, length }]);
+      setCurves((prev) => [...prev, { id, points: currentCurve, length }]);
     }
 
     setIsDrawingCurve(false);
@@ -207,6 +250,7 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
   const handleDoubleClick = () => {
     if (activeTool !== "polygon" || polygonPoints.length < 3) return;
 
+    const id = Math.random().toString(36).substr(2, 9);
     const firstPoint = polygonPoints[0];
     const lastPoint = polygonPoints[polygonPoints.length - 1];
     const finalLength = calculateLineLength(firstPoint, lastPoint);
@@ -217,10 +261,10 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
 
     setPolygons((prev) => [
       ...prev,
-      { points: polygonPoints, lineLengths: finalLineLengths, area: areaInPixels },
+      { id, points: polygonPoints, lineLengths: finalLineLengths, area: areaInPixels },
     ]);
 
-    onShapeCreated?.({ area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor });
+    setDrawnShapes((prev) => [...prev, { id, area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor }]);
 
     // Reset the current drawing
     setPolygonPoints([]);
@@ -235,6 +279,7 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
   // ========================================
 
   const handleClear = () => {
+    setDrawnShapes([]);
     setPolygonPoints([]);
     setLines([]);
     setLiveLineLengths([]);
@@ -252,6 +297,15 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
     setCircleCenter(null);
     setCursor(null);
     setCurrentLength(null);
+  };
+
+  const handleDone = () => {
+    if (drawnShapes.length > 0) {
+      const totalArea = drawnShapes.reduce((acc, shape) => acc + shape.area, 0);
+      const totalPerimeter = drawnShapes.reduce((acc, shape) => acc + shape.perimeter, 0);
+      onShapeCreated?.({ totalArea, totalPerimeter, shapes: drawnShapes });
+    }
+    onClose?.();
   };
 
   const handleZoomIn = () => setScale((prev) => Math.min(prev + 0.1, 3));
@@ -273,10 +327,13 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
       const next = newPoints[(i + 1) % newPoints.length];
       return calculateLineLength(p, next);
     });
+    const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
 
     const newPolygons = [...polygons];
-    newPolygons[polyIndex] = { points: newPoints, lineLengths: newLineLengths, area: newArea };
+    newPolygons[polyIndex] = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
     setPolygons(newPolygons);
+
+    setDrawnShapes((prev) => prev.map((shape) => shape.id === poly.id ? { ...shape, area: newArea * conversionFactor * conversionFactor, perimeter: newPerimeter * conversionFactor } : shape));
   };
 
   // Logic for adding a vertex to a polygon edge
@@ -295,10 +352,13 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
       const next = newPoints[(i + 1) % newPoints.length];
       return calculateLineLength(p, next);
     });
+    const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
 
     const newPolygons = [...polygons];
-    newPolygons[polyIndex] = { points: newPoints, lineLengths: newLineLengths, area: newArea };
+    newPolygons[polyIndex] = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
     setPolygons(newPolygons);
+
+    setDrawnShapes((prev) => prev.map((shape) => shape.id === poly.id ? { ...shape, area: newArea * conversionFactor * conversionFactor, perimeter: newPerimeter * conversionFactor } : shape));
   };
 
   // ========================================
@@ -376,5 +436,6 @@ export const useDrawingState = (onShapeCreated?: (shape: { area: number; perimet
     handleZoomOut,
     handleVertexDrag,
     handleAddVertex,
+    handleDone,
   };
 };
