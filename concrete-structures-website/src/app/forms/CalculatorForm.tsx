@@ -169,6 +169,24 @@ export default function CalculatorForm() {
 
             {currentPage === 0 && (
               <>
+              {/* Autofill from JSON (page 0) */}
+              <div className="flex items-center justify-center mb-6">
+                <button
+                  type="button"
+                  onClick={() => document.getElementById("json-upload")?.click()}
+                  className="px-4 py-2 bg-gray-600 text-white font-medium rounded-lg shadow hover:bg-gray-700"
+                >
+                  Autofill form with JSON import
+                </button>
+                {/* Hidden file input used by the button above */}
+                <input
+                  type="file"
+                  id="json-upload"
+                  accept=".json"
+                  onChange={handleImport}
+                  className="hidden"
+                />
+              </div>
                 <CollapsibleSection title="Project Type*" errorPaths={["projectType"]} errors={errors}>
                   <ProjectTypeSection />
                 </CollapsibleSection>
@@ -232,14 +250,6 @@ export default function CalculatorForm() {
                       className="px-4 py-2 bg-green-600 text-white font-medium rounded-lg shadow hover:bg-green-700"
                     >
                       Export as JSON
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => document.getElementById("json-upload")?.click()}
-                      className="px-4 py-2 bg-gray-600 text-white font-medium rounded-lg shadow hover:bg-gray-700"
-                    >
-                      Import from JSON
                     </button>
 
                     <input type="file" id="json-upload" accept=".json" onChange={handleImport} className="hidden" />
