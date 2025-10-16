@@ -1,5 +1,6 @@
 import React from 'react'
 import './styles.css'
+import { Toaster } from 'sonner'
 
 export const metadata = {
   description: 'A calculator for concrete structures.',
@@ -13,6 +14,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
     <html lang="en">
       <body>
         <main>{children}</main>
+        <Toaster />
       </body>
     </html>
   )
