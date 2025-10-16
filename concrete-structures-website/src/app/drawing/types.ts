@@ -8,9 +8,19 @@
 export type Point = { x: number; y: number };
 
 /**
+ * Represents a drawn shape with its id, area and perimeter.
+ */
+export type DrawnShape = {
+    id: string;
+    area: number;
+    perimeter: number;
+};
+
+/**
  * Represents a polygon with its points, line lengths, and area.
  */
 export type PolygonData = {
+  id: string;
   points: Point[];
   lineLengths: number[];
   area: number;
@@ -20,6 +30,7 @@ export type PolygonData = {
  * Represents a straight line with its start and end points, and length.
  */
 export type LineData = {
+  id: string;
   start: Point;
   end: Point;
   length: number;
@@ -29,6 +40,7 @@ export type LineData = {
  * Represents a freehand curve with its points and length.
  */
 export type CurveData = {
+  id: string;
   points: number[]; // Flattened array of x,y coordinates for Konva
   length: number;
 };
@@ -37,6 +49,7 @@ export type CurveData = {
  * Represents a rectangle with its position, dimensions, perimeter, and area.
  */
 export type RectangleData = {
+  id: string;
   x: number;
   y: number;
   width: number;
@@ -49,6 +62,7 @@ export type RectangleData = {
  * Represents a circle or ellipse with its position, radii, perimeter, and area.
  */
 export type CircleData = {
+  id: string;
   x: number;
   y: number;
   radiusX: number;

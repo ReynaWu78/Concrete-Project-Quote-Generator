@@ -7,27 +7,29 @@ import { DrawingState } from "../hooks/useDrawingState";
 
 type DrawingLayerProps = Pick<
   DrawingState,
-  | "polygons"
-  | "straightLines"
-  | "constrainedLines"
-  | "constrainedLineStart"
-  | "curves"
-  | "rectangles"
-  | "circles"
-  | "polygonPoints"
-  | "lines"
-  | "liveLineLengths"
-  | "lineStart"
-  | "rectangleStart"
-  | "circleCenter"
-  | "currentCurve"
-  | "cursor"
-  | "currentLength"
-  | "activeTool"
-  | "showVertices"
-  | "gridData"
-  | "handleVertexDrag"
-  | "handleAddVertex"
+  |
+  "polygons" |
+  "straightLines" |
+  "constrainedLines" |
+  "constrainedLineStart" |
+  "curves" |
+  "rectangles" |
+  "circles" |
+  "polygonPoints" |
+  "lines" |
+  "liveLineLengths" |
+  "lineStart" |
+  "rectangleStart" |
+  "circleCenter" |
+  "currentCurve" |
+  "cursor" |
+  "currentLength" |
+  "activeTool" |
+  "showVertices" |
+  "gridData" |
+  "handleVertexDrag" |
+  "handleAddVertex" |
+  "unit"
 >;
 
 /**
@@ -59,6 +61,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
   gridData,
   handleVertexDrag,
   handleAddVertex,
+  unit,
 }) => {
   // Helper to flatten points for Konva Line component
   const getFlattenedPoints = (pts: { x: number; y: number }[]) =>
@@ -108,7 +111,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={Math.min(...poly.points.map((p) => p.x))}
             y={Math.min(...poly.points.map((p) => p.y)) - 20}
-            text={`Area: ${Math.round(poly.area)}`}
+            text={`Area: ${Math.round(poly.area)} ${unit}²`}
             fontSize={14}
             fill="blue"
           />
@@ -122,7 +125,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
                 key={`len-${i}-${idx}`}
                 x={(start.x + end.x) / 2}
                 y={(start.y + end.y) / 2 - 15}
-                text={len.toFixed(1)}
+                text={`${len.toFixed(1)} ${unit}`}
                 fontSize={12}
                 fill="green"
               />
@@ -188,7 +191,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={(line.start.x + line.end.x) / 2}
             y={(line.start.y + line.end.y) / 2 - 15}
-            text={line.length.toFixed(1)}
+            text={`${line.length.toFixed(1)} ${unit}`}
             fontSize={12}
             fill="blue"
           />
@@ -204,7 +207,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={(line.start.x + line.end.x) / 2}
             y={(line.start.y + line.end.y) / 2 - 15}
-            text={line.length.toFixed(1)}
+            text={`${line.length.toFixed(1)} ${unit}`}
             fontSize={12}
             fill="orange"
           />
@@ -224,7 +227,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={curve.points[0]}
             y={curve.points[1] - 15}
-            text={curve.length.toFixed(1)}
+            text={`${curve.length.toFixed(1)} ${unit}`}
             fontSize={12}
             fill="purple"
           />
@@ -247,7 +250,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={rect.x}
             y={rect.y - 20}
-            text={`P:${rect.perimeter.toFixed(1)} A:${rect.area.toFixed(1)}`}
+            text={`P:${rect.perimeter.toFixed(1)} ${unit} A:${rect.area.toFixed(1)} ${unit}²`}
             fontSize={12}
             fill="green"
           />
@@ -270,7 +273,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={circle.x - circle.radiusX}
             y={circle.y - circle.radiusY - 20}
-            text={`P:${circle.perimeter.toFixed(1)} A:${circle.area.toFixed(1)}`}
+            text={`P:${circle.perimeter.toFixed(1)} ${unit} A:${circle.area.toFixed(1)} ${unit}²`}
             fontSize={12}
             fill="orange"
           />
@@ -291,7 +294,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={(pts[0].x + pts[1].x) / 2}
             y={(pts[0].y + pts[1].y) / 2 - 15}
-            text={liveLineLengths[i].toFixed(1)}
+            text={`${liveLineLengths[i].toFixed(1)} ${unit}`}
             fontSize={12}
             fill="green"
           />
@@ -314,7 +317,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={(polygonPoints[polygonPoints.length - 1].x + cursor.x) / 2}
             y={(polygonPoints[polygonPoints.length - 1].y + cursor.y) / 2 - 15}
-            text={currentLength.toFixed(1)}
+            text={`${currentLength.toFixed(1)} ${unit}`}
             fontSize={12}
             fill="green"
             listening={false}
@@ -335,7 +338,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
               <Text
                 x={(lineStart.x + cursor.x) / 2}
                 y={(lineStart.y + cursor.y) / 2 - 15}
-                text={currentLength.toFixed(1)}
+                text={`${currentLength.toFixed(1)} ${unit}`}
                 fontSize={12}
                 fill="blue"
                 listening={false}
@@ -356,7 +359,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
               <Text
                 x={(constrainedLineStart.x + cursor.x) / 2}
                 y={(constrainedLineStart.y + cursor.y) / 2 - 15}
-                text={currentLength.toFixed(1)}
+                text={`${currentLength.toFixed(1)} ${unit}`}
                 fontSize={12}
                 fill="orange"
               />
@@ -388,7 +391,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={Math.min(rectangleStart.x, cursor.x)}
             y={Math.min(rectangleStart.y, cursor.y) - 20}
-            text={`P: ${currentLength.toFixed(1)}`}
+            text={`P: ${currentLength.toFixed(1)} ${unit}`}
             fontSize={12}
             fill="black"
             listening={false}
@@ -409,7 +412,7 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
           <Text
             x={circleCenter.x - Math.abs(cursor.x - circleCenter.x)}
             y={circleCenter.y - Math.abs(cursor.y - circleCenter.y) - 20}
-            text={`P: ${currentLength.toFixed(1)}`}
+            text={`P: ${currentLength.toFixed(1)} ${unit}`}
             fontSize={12}
             fill="black"
           />

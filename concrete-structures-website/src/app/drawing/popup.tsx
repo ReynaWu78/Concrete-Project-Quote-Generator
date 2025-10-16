@@ -67,7 +67,7 @@ export default function DrawBoxPopup({ isOpen, onClose, onShapeCreated }: DrawBo
         <button aria-label="Close" style={closeBtn} onClick={onClose}>
           ×
         </button>
-        <PolygonDraw onShapeCreated={onShapeCreated} />
+        <PolygonDraw onShapeCreated={onShapeCreated} onClose={onClose} />
       </div>
     </div>
   );
