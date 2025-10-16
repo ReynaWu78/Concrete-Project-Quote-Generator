@@ -115,22 +115,41 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
             fontSize={14}
             fill="blue"
           />
-          {/* Segment Lengths */}
-          {(poly.lineLengths ?? []).map((len, idx) => {
-            const pts = poly.points
-            const start = pts[idx]
-            const end = pts[(idx + 1) % pts.length]
-            return (
-              <Text
-                key={`len-${i}-${idx}`}
-                x={(start.x + end.x) / 2}
-                y={(start.y + end.y) / 2 - 15}
-                text={`${len.toFixed(1)} ${unit}`}
-                fontSize={12}
-                fill="green"
-              />
-            )
-          })}
+          {/* Segment Lengths or single perimeter for non-editable polygons */}
+          {poly.editable === false ? (
+            (() => {
+              const perimeter = (poly.lineLengths ?? []).reduce((a, b) => a + b, 0);
+              // Position the perimeter label near the polygon's centroid (approx using avg of points)
+              const avgX = poly.points.reduce((s, p) => s + p.x, 0) / poly.points.length;
+              const avgY = poly.points.reduce((s, p) => s + p.y, 0) / poly.points.length;
+              return (
+                <Text
+                  key={`perimeter-${i}`}
+                  x={avgX}
+                  y={avgY - 10}
+                  text={`P: ${perimeter.toFixed(1)} ${unit}`}
+                  fontSize={12}
+                  fill="green"
+                />
+              )
+            })()
+          ) : (
+            (poly.lineLengths ?? []).map((len, idx) => {
+              const pts = poly.points
+              const start = pts[idx]
+              const end = pts[(idx + 1) % pts.length]
+              return (
+                <Text
+                  key={`len-${i}-${idx}`}
+                  x={(start.x + end.x) / 2}
+                  y={(start.y + end.y) / 2 - 15}
+                  text={`${len.toFixed(1)} ${unit}`}
+                  fontSize={12}
+                  fill="green"
+                />
+              )
+            })
+          )}
           {/* Draggable Vertex Editing (only when polygon is editable) */}
           {showVertices && poly.editable !== false && (poly.points ?? []).map((pt, idx) => (
             <Rect
