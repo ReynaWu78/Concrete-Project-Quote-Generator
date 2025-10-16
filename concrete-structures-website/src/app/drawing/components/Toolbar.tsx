@@ -16,17 +16,18 @@ const toolButtonStyle = (
   activeTool: DrawingTool,
   tool: DrawingTool
 ): React.CSSProperties => ({
-  padding: "8px 16px",
+  padding: "6px 10px", // Reduced padding
   border: activeTool === tool ? "2px solid #007bff" : "1px solid #ccc",
   backgroundColor: activeTool === tool ? "#007bff" : "#fff",
   color: activeTool === tool ? "#fff" : "#333",
   borderRadius: 4,
   cursor: "pointer",
   fontWeight: activeTool === tool ? "bold" : "normal",
+  whiteSpace: 'nowrap', // Prevent text from wrapping inside button
 });
 
 const actionButtonStyle: React.CSSProperties = {
-  padding: "8px 16px",
+  padding: "6px 10px", // Reduced padding
   border: "1px solid #6c757d",
   backgroundColor: "#6c757d",
   color: "#fff",
@@ -35,7 +36,7 @@ const actionButtonStyle: React.CSSProperties = {
 };
 
 const clearButtonStyle: React.CSSProperties = {
-  padding: "8px 16px",
+  padding: "6px 10px", // Reduced padding
   border: "1px solid #dc3545",
   backgroundColor: "#dc3545",
   color: "#fff",
@@ -60,14 +61,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   const toolbarStyle: React.CSSProperties = {
     marginBottom: 10,
     display: "flex",
-    gap: 10,
+    gap: "8px", // Reduced gap
     alignItems: "center",
     padding: 10,
     backgroundColor: "#f5f5f5",
     borderRadius: 4,
-    overflowX: "auto",
     maxWidth: CANVAS_WIDTH,
-    whiteSpace: "nowrap",
   };
 
   return (
@@ -117,7 +116,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       <button type="button" onClick={handleUndo} style={{...actionButtonStyle, marginLeft: 'auto'}}>
         Undo
       </button>
-      <button type="button" onClick={handleClear} style={{...clearButtonStyle, marginLeft: '10px'}}>
+      <button type="button" onClick={handleClear} style={{...clearButtonStyle, marginLeft: '8px'}}>
         Clear Canvas
       </button>
     </div>
