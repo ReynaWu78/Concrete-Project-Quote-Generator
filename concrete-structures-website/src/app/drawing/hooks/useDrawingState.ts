@@ -95,6 +95,40 @@ export const useDrawingState = (
   }, [originator]);
 
   const undo = useCallback(() => {
+    // If a polygon is currently being drawn, perform a per-line undo
+    if (polygonPoints.length > 0) {
+      // Remove the last point and its corresponding live preview
+      setPolygonPoints((prev) => {
+        const next = prev.slice(0, -1);
+        return next;
+      });
+
+      setLines((prev) => {
+        if (prev.length === 0) return prev;
+        const next = prev.slice(0, -1);
+        return next;
+      });
+
+      setLiveLineLengths((prev) => {
+        if (prev.length === 0) return prev;
+        const next = prev.slice(0, -1);
+        return next;
+      });
+
+      // Update cursor/length to reflect last segment (or clear if none left)
+      if (polygonPoints.length <= 1) {
+        setCursor(null);
+        setCurrentLength(null);
+      } else {
+        const last = polygonPoints[polygonPoints.length - 2];
+        setCursor(last);
+        setCurrentLength(null);
+      }
+
+      return;
+    }
+
+    // Otherwise fall back to memento-based undo for completed shapes
     if (history.length < 2) {
       // Cannot undo if there's no previous state
       return;
@@ -113,7 +147,7 @@ export const useDrawingState = (
     // Update the component's state
     setShapes(restoredShapes);
     setHistory(newHistory);
-  }, [history, originator]);
+  }, [history, originator, polygonPoints]);
 
   useEffect(() => {
     // Save initial empty state
@@ -447,13 +481,13 @@ export const useDrawingState = (
       const next = newPoints[(i + 1) % newPoints.length];
       return calculateLineLength(p, next);
     });
-    const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
+  const _newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
 
     const newPolygonData = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
     const newShapes = shapes.map(s => s.id === poly.id ? newPolygonData : s);
     setShapes(newShapes);
 
-    setDrawnShapes((prev) => prev.map((shape) => shape.id === poly.id ? { ...shape, area: newArea * conversionFactor * conversionFactor, perimeter: newPerimeter * conversionFactor } : shape));
+  setDrawnShapes((prev) => prev.map((shape) => shape.id === poly.id ? { ...shape, area: newArea * conversionFactor * conversionFactor, perimeter: _newPerimeter * conversionFactor } : shape));
   };
 
   // Logic for FINALIZING vertex drag and saving state
