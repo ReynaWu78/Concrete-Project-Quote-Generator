@@ -16,7 +16,7 @@ interface Props {
 export default function ProjectGeometrySection({ fields, append, remove, shapeTypeWatch }: Props) {
   const { register, watch, errors, getValues, setValue } = useFormContext<DefaultValuesTemplate>();
   const [drawingShapeIndex, setDrawingShapeIndex] = useState<number | null>(null);
-  const [drawnShapesInfo, setDrawnShapesInfo] = useState<DrawnShape[]>([]);
+  const [drawnShapesInfo, setDrawnShapesInfo] = useState<{ [key: number]: DrawnShape[] }>({});
   const shapes = watch('shapes');
 
   useEffect(() => {
@@ -226,7 +226,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
                   Draw Custom Shape
                 </button>
                 <div className="text-sm text-gray-600">
-                  {drawnShapesInfo.map((shape, i) => (
+                  {drawnShapesInfo[index]?.map((shape, i) => (
                     <p key={i}>Shape {i + 1} Area: {shape.area.toFixed(2)}</p>
                   ))}
                   <p>Total Area: {watch(`shapes.${index}.dimensions.0.dimensionValue`) || 'Not calculated'}</p>
@@ -291,6 +291,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
 
       {drawingShapeIndex !== null && (
         <DrawBoxPopup
+            key={drawingShapeIndex}
             isOpen={true}
             onClose={() => setDrawingShapeIndex(null)}
             onShapeCreated={({ totalArea, totalPerimeter, shapes }) => {
@@ -298,7 +299,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
                     { dimensionValue: totalArea },
                     { dimensionValue: totalPerimeter }
                 ]);
-                setDrawnShapesInfo(shapes);
+                setDrawnShapesInfo(prev => ({...prev, [drawingShapeIndex]: shapes}));
                 setDrawingShapeIndex(null);
             }}
         />
