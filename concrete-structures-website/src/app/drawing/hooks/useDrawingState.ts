@@ -157,14 +157,54 @@ export const useDrawingState = (
     });
   }, [unit, conversionFactor, polygons, rectangles, circles]);
 
+  useEffect(() => {
+  const handleKeyDown = (e: KeyboardEvent) => {
+    if (e.key === "Escape") {
+      // Cancel any in-progress drawing
+      setPolygonPoints([]);
+      setLines([]);
+      setLiveLineLengths([]);
+      setLineStart(null);
+      setConstrainedLineStart(null);
+      setRectangleStart(null);
+      setCircleCenter(null);
+      setCurrentCurve([]);
+      setIsDrawingCurve(false);
+      setCursor(null);
+      setCurrentLength(null);
+
+      // Optionally clear tool selection
+      setActiveTool(null as unknown as DrawingTool); // if DrawingTool doesn't include null, cast it like this
+    }
+  };
+
+  window.addEventListener("keydown", handleKeyDown);
+  return () => window.removeEventListener("keydown", handleKeyDown);
+}, []);
+
+
   // ========================================
   // MOUSE EVENT HANDLERS
   // ========================================
 
   const getPointerPosition = (e: KonvaEventObject<MouseEvent>) => {
-    const stage = e.target.getStage();
-    return stage ? stage.getPointerPosition() : null;
+  const stage = e.target.getStage();
+  if (!stage) return null;
+
+  const pointer = stage.getPointerPosition();
+  if (!pointer) return null;
+
+  const scale = stage.scaleX(); // same as scaleY() if uniform scaling
+  const stageX = stage.x();
+  const stageY = stage.y();
+
+  // Convert from scaled coordinates → original coordinates
+  return {
+    x: (pointer.x - stageX) / scale,
+    y: (pointer.y - stageY) / scale,
   };
+};
+
 
   const handleClick = (e: KonvaEventObject<MouseEvent>) => {
     if (e.target !== e.target.getStage()) return;

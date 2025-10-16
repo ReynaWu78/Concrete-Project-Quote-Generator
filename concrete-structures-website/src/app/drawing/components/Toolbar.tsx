@@ -78,12 +78,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       >
         Polygon Tool
       </button>
-      <button
+      {/* <button
         type="button"
         onClick={() => setActiveTool("line")}
         style={toolButtonStyle(activeTool, "line")}
       >
-        {/* Line Tool
+        Line Tool
       </button>
       <button
         type="button"
@@ -91,12 +91,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         style={toolButtonStyle(activeTool, "constrainedLine")}
       >
         Constrained Line
-      </button>
+      </button> */}
       <button
         type="button"
         onClick={() => setActiveTool("curve")}
         style={toolButtonStyle(activeTool, "curve")}
-      > */}
+      >
         Curve Tool
       </button>
       <button

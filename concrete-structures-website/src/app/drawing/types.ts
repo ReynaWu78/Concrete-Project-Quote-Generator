@@ -81,4 +81,5 @@ export type DrawingTool =
   | "constrainedLine"
   | "rectangle"
   | "circle"
-  | "none";
+  | "none"
+  | null;
