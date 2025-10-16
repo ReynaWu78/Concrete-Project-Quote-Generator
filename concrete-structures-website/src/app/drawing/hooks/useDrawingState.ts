@@ -70,6 +70,7 @@ export const useDrawingState = (
   const [scale, setScale] = useState(1);
   const [showVertices, setShowVertices] = useState(true);
   const [unit, setUnit] = useState('mm');
+  const [isDrawingDisabled, setIsDrawingDisabled] = useState(false);
 
   const conversionFactor = useMemo(() => {
     switch (unit) {
@@ -78,6 +79,14 @@ export const useDrawingState = (
       default: return 1;
     }
   }, [unit]);
+
+  useEffect(() => {
+    const isDisabled = drawnShapes.length > 0;
+    setIsDrawingDisabled(isDisabled);
+    if (isDisabled) {
+      setActiveTool('none');
+    }
+  }, [drawnShapes]);
 
   useEffect(() => {
     setDrawnShapes(prevDrawnShapes => {
@@ -297,6 +306,7 @@ export const useDrawingState = (
     setCircleCenter(null);
     setCursor(null);
     setCurrentLength(null);
+    setActiveTool('polygon');
   };
 
   const handleDone = () => {
@@ -418,6 +428,7 @@ export const useDrawingState = (
     cursor,
     currentLength,
     unit,
+    isDrawingDisabled,
 
     // Setters
     setActiveTool,
