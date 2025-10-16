@@ -84,6 +84,7 @@ export default function PolygonDraw({ onShapeCreated, onClose }: PolygonDrawProp
         activeTool={state.activeTool}
         setActiveTool={state.setActiveTool}
         handleClear={state.handleClear}
+        handleUndo={state.undo}
         CANVAS_WIDTH={state.CANVAS_WIDTH}
         isDrawingDisabled={state.isDrawingDisabled}
       />
@@ -141,7 +142,8 @@ export default function PolygonDraw({ onShapeCreated, onClose }: PolygonDrawProp
             activeTool={state.activeTool}
             showVertices={state.showVertices}
             gridData={state.gridData}
-            handleVertexDrag={state.handleVertexDrag}
+            handleVertexDragMove={state.handleVertexDragMove}
+            handleVertexDragEnd={state.handleVertexDragEnd}
             handleAddVertex={state.handleAddVertex}
             unit={state.unit}
           />
