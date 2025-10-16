@@ -35,7 +35,7 @@ export default function SlabOptionsSection() {
         Required for large areas or locations where concrete trucks cannot reach
       */}
       <label className="flex items-center gap-2 mb-4 cursor-pointer">
-        <input type="checkbox" {...register("slabOptions.slabPump")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500" name="pump required"/>
+        <input type="checkbox" {...register("slabOptions.slabPump")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 ml-2 mr-4" name="pump required"/>
         <span className="text-gray-700 flex items-center">
           Slab - Pump Required
           <span className="ml-2 relative group">
@@ -86,7 +86,7 @@ export default function SlabOptionsSection() {
         Automatically includes bar chairs when selected
       */}
       <label className="flex items-center gap-2 mb-4 cursor-pointer">
-        <input type="checkbox" {...register("slabOptions.slabSteel")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"/>
+        <input type="checkbox" {...register("slabOptions.slabSteel")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 ml-2 mr-4"/>
         <span className="text-gray-700">Slab Steel</span>
       </label>
 

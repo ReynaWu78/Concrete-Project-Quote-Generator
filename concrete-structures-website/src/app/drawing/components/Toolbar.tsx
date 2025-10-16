@@ -7,23 +7,25 @@ import { DrawingTool} from "../types";
 
 type ToolbarProps = Pick<
   DrawingState,
-  "activeTool" | "setActiveTool" | "handleClear" | "CANVAS_WIDTH"
+  "activeTool" | "setActiveTool" | "handleClear" | "CANVAS_WIDTH" | "isDrawingDisabled"
 > & {
   handleUndo: () => void;
 };
 
 const toolButtonStyle = (
   activeTool: DrawingTool,
-  tool: DrawingTool
+  tool: DrawingTool,
+  disabled: boolean
 ): React.CSSProperties => ({
   padding: "6px 10px", // Reduced padding
   border: activeTool === tool ? "2px solid #007bff" : "1px solid #ccc",
   backgroundColor: activeTool === tool ? "#007bff" : "#fff",
   color: activeTool === tool ? "#fff" : "#333",
   borderRadius: 4,
-  cursor: "pointer",
+  cursor: disabled ? "not-allowed" : "pointer",
   fontWeight: activeTool === tool ? "bold" : "normal",
   whiteSpace: 'nowrap', // Prevent text from wrapping inside button
+  opacity: disabled ? 0.5 : 1,
 });
 
 const actionButtonStyle: React.CSSProperties = {
@@ -57,6 +59,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   handleClear,
   handleUndo,
   CANVAS_WIDTH,
+  isDrawingDisabled,
 }) => {
   const toolbarStyle: React.CSSProperties = {
     marginBottom: 10,
@@ -73,43 +76,49 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     <div style={toolbarStyle}>
       <button
         type="button"
-        onClick={() => setActiveTool("polygon")}
-        style={toolButtonStyle(activeTool, "polygon")}
+        onClick={() => !isDrawingDisabled && setActiveTool("polygon")}
+        style={toolButtonStyle(activeTool, "polygon", isDrawingDisabled)}
+        disabled={isDrawingDisabled}
       >
         Polygon Tool
       </button>
       {/* <button
         type="button"
-        onClick={() => setActiveTool("line")}
-        style={toolButtonStyle(activeTool, "line")}
+        onClick={() => !isDrawingDisabled && setActiveTool("line")}
+        style={toolButtonStyle(activeTool, "line", isDrawingDisabled)}
+        disabled={isDrawingDisabled}
       >
         Line Tool
       </button>
       <button
         type="button"
-        onClick={() => setActiveTool("constrainedLine")}
-        style={toolButtonStyle(activeTool, "constrainedLine")}
+        onClick={() => !isDrawingDisabled && setActiveTool("constrainedLine")}
+        style={toolButtonStyle(activeTool, "constrainedLine", isDrawingDisabled)}
+        disabled={isDrawingDisabled}
       >
         Constrained Line
       </button> */}
       <button
         type="button"
-        onClick={() => setActiveTool("curve")}
-        style={toolButtonStyle(activeTool, "curve")}
+        onClick={() => !isDrawingDisabled && setActiveTool("curve")}
+        style={toolButtonStyle(activeTool, "curve", isDrawingDisabled)}
+        disabled={isDrawingDisabled}
       >
         Curve Tool
       </button>
       <button
         type="button"
-        onClick={() => setActiveTool("rectangle")}
-        style={toolButtonStyle(activeTool, "rectangle")}
+        onClick={() => !isDrawingDisabled && setActiveTool("rectangle")}
+        style={toolButtonStyle(activeTool, "rectangle", isDrawingDisabled)}
+        disabled={isDrawingDisabled}
       >
         Rectangle
       </button>
       <button
         type="button"
-        onClick={() => setActiveTool("circle")}
-        style={toolButtonStyle(activeTool, "circle")}
+        onClick={() => !isDrawingDisabled && setActiveTool("circle")}
+        style={toolButtonStyle(activeTool, "circle", isDrawingDisabled)}
+        disabled={isDrawingDisabled}
       >
         Oval/Ellipse
       </button>

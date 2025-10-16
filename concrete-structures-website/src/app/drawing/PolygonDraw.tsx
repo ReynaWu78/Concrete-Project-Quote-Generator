@@ -86,6 +86,7 @@ export default function PolygonDraw({ onShapeCreated, onClose }: PolygonDrawProp
         handleClear={state.handleClear}
         handleUndo={state.undo}
         CANVAS_WIDTH={state.CANVAS_WIDTH}
+        isDrawingDisabled={state.isDrawingDisabled}
       />
       <div style={{ position: "relative", maxWidth: state.CANVAS_WIDTH }}>
         <select value={state.unit} onChange={(e) => state.setUnit(e.target.value as 'mm' | 'cm' | 'm')} style={unitSelectorStyle}>

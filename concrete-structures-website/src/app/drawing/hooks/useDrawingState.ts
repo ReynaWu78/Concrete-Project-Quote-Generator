@@ -78,6 +78,7 @@ export const useDrawingState = (
   const [scale, setScale] = useState(1);
   const [showVertices, setShowVertices] = useState(true);
   const [unit, setUnit] = useState('mm');
+  const [isDrawingDisabled, setIsDrawingDisabled] = useState(false);
 
   const conversionFactor = useMemo(() => {
     switch (unit) {
@@ -146,14 +147,43 @@ export const useDrawingState = (
 
     // Update the component's state
     setShapes(restoredShapes);
+    // Rebuild drawnShapes to keep UI in sync (this controls isDrawingDisabled)
+    const rebuiltDrawnShapes: DrawnShape[] = [];
+    for (const s of restoredShapes) {
+      if ((s as PolygonData).points) {
+        const p = s as PolygonData;
+        const perimeter = p.lineLengths ? p.lineLengths.reduce((a, b) => a + b, 0) : 0;
+        rebuiltDrawnShapes.push({ id: p.id, area: p.area * conversionFactor * conversionFactor, perimeter });
+      } else if ((s as RectangleData).width) {
+        const r = s as RectangleData;
+        rebuiltDrawnShapes.push({ id: r.id, area: r.area * conversionFactor * conversionFactor, perimeter: r.perimeter * conversionFactor });
+      } else if ((s as CircleData).radiusX) {
+        const c = s as CircleData;
+        rebuiltDrawnShapes.push({ id: c.id, area: c.area * conversionFactor * conversionFactor, perimeter: c.perimeter * conversionFactor });
+      }
+    }
+
+    setDrawnShapes(rebuiltDrawnShapes);
     setHistory(newHistory);
-  }, [history, originator, polygonPoints]);
+    // Mirror clear behavior: if there are drawn shapes, disable drawing
+    const isDisabled = rebuiltDrawnShapes.length > 0;
+    setIsDrawingDisabled(isDisabled);
+    if (isDisabled) setActiveTool('none');
+  }, [history, originator, polygonPoints, conversionFactor]);
 
   useEffect(() => {
     // Save initial empty state
     originator.setState([]);
     setHistory([originator.save()]);
   }, [originator]); // originator is stable via useMemo
+
+  useEffect(() => {
+    const isDisabled = drawnShapes.length > 0;
+    setIsDrawingDisabled(isDisabled);
+    if (isDisabled) {
+      setActiveTool('none');
+    }
+  }, [drawnShapes]);
 
   useEffect(() => {
     setDrawnShapes(prevDrawnShapes => {
@@ -389,7 +419,7 @@ export const useDrawingState = (
         const next = pts[(i + 1) % pts.length];
         return calculateLineLength(p, next);
       });
-      const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
+  const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
 
       const id = Math.random().toString(36).substr(2, 9);
       const newPolygon: PolygonData = { id, points: pts, lineLengths: newLineLengths, area: newArea, editable: false };
@@ -452,6 +482,7 @@ export const useDrawingState = (
     // Reset history to a single, initial empty state
     originator.setState([]);
     setHistory([originator.save()]);
+    setActiveTool('polygon');
   };
 
   const handleDone = () => {
@@ -477,17 +508,16 @@ export const useDrawingState = (
     newPoints[vertexIndex] = newPos;
     
     const newArea = calculatePolygonArea(newPoints);
-    const newLineLengths = newPoints.map((p, i) => {
+  const newLineLengths = newPoints.map((p, i) => {
       const next = newPoints[(i + 1) % newPoints.length];
       return calculateLineLength(p, next);
     });
-  const _newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
+  const newPolygonData = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
+  const newShapes = shapes.map(s => s.id === poly.id ? newPolygonData : s);
+  setShapes(newShapes);
 
-    const newPolygonData = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
-    const newShapes = shapes.map(s => s.id === poly.id ? newPolygonData : s);
-    setShapes(newShapes);
-
-  setDrawnShapes((prev) => prev.map((shape) => shape.id === poly.id ? { ...shape, area: newArea * conversionFactor * conversionFactor, perimeter: _newPerimeter * conversionFactor } : shape));
+  const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
+  setDrawnShapes((prev) => prev.map((shape) => shape.id === poly.id ? { ...shape, area: newArea * conversionFactor * conversionFactor, perimeter: newPerimeter * conversionFactor } : shape));
   };
 
   // Logic for FINALIZING vertex drag and saving state
@@ -501,12 +531,11 @@ export const useDrawingState = (
     newPoints[vertexIndex] = newPos;
 
     const newArea = calculatePolygonArea(newPoints);
-    const newLineLengths = newPoints.map((p, i) => {
+  const newLineLengths = newPoints.map((p, i) => {
       const next = newPoints[(i + 1) % newPoints.length];
       return calculateLineLength(p, next);
     });
-    const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
-
+    
     const newPolygonData = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
     const newShapes = shapes.map(s => s.id === poly.id ? newPolygonData : s);
     
@@ -597,6 +626,7 @@ export const useDrawingState = (
     cursor,
     currentLength,
     unit,
+    isDrawingDisabled,
 
     // Setters
     setActiveTool,
