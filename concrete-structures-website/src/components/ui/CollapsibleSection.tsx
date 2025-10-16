@@ -36,10 +36,10 @@ export function CollapsibleSection({
 
   return (
     <details
-      open={open}
-      onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
-      className="mb-4 rounded-lg border border-gray-200 overflow-hidden"
-    >
+  open={open}
+  onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
+  className="mb-4 rounded-lg border border-gray-200" 
+>
       <summary
         className={`cursor-pointer select-none px-4 py-3 text-sm font-medium flex items-center justify-between
         ${hasError ? "bg-red-50 text-red-700" : "bg-gray-50 text-gray-800"}
@@ -48,7 +48,7 @@ export function CollapsibleSection({
         <span>{title}</span>
         <span className="ml-4 text-xs">{open ? "Hide" : "Show"}</span>
       </summary>
-      <div className="p-4">{children}</div>
-    </details>
+     <div className="p-4 relative overflow-visible">{children}</div> 
+</details>
   );
 }
