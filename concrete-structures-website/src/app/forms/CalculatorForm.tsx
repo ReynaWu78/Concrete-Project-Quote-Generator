@@ -1,8 +1,11 @@
 "use client";
+import React from 'react';
 import { useEffect } from "react";
 import { useForm, useFieldArray, FieldErrors } from "react-hook-form";
 import { FormProvider } from "../../components/calculator-form/contexts/FormContext";
 import { defaultValuesMap, DefaultValuesTemplate } from "@/app/forms/RHF-default-values";
+import { toast } from 'sonner';
+import { CheckCircle } from 'lucide-react';
 
 import NavigationBar from "@/components/layout/NavigationBar";
 import ProjectTypeSection from "@/components/calculator-form/sections/ProjectTypeSelection";
@@ -86,9 +89,14 @@ export default function CalculatorForm() {
   const shapeTypeWatch = watch(shapeFields.map((_, i) => `shapes.${i}.shape`));
 
   // JSON I/O
-  const handleExport = () => exportConfig(getValues);
-  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) =>
+  const handleExport = () => {
+    exportConfig(getValues);
+    toast.success("Configuration exported successfully!", { icon: React.createElement(CheckCircle, { style: { color: 'green' } }) });
+  };
+  const handleImport = (event: React.ChangeEvent<HTMLInputElement>) => {
     importConfig(event, reset, replaceShapes, setBackendTotal);
+    toast.success("Configuration imported successfully!", { icon: React.createElement(CheckCircle, { style: { color: 'green' } }) });
+  };
 
   // Reset on projectType change
   useEffect(() => {
@@ -280,7 +288,8 @@ export default function CalculatorForm() {
                         clearPageErrors(1);
                         setCurrentPage(1);
                       }
-                    } else if (currentPage === 1) {
+                    }
+                    else if (currentPage === 1) {
                       const ok = await validateCosmeticsPage();
                       if (ok) {
                         clearPageErrors(2);
@@ -324,6 +333,7 @@ export default function CalculatorForm() {
                                 type="button"
                                 onClick={() => {
                                   downloadReport(submittedData, "contractor");
+                                  toast.success("Contractor report downloaded successfully!", { icon: React.createElement(CheckCircle, { style: { color: 'green' } }) });
                                   setIsReportPopUpOpen(false);
                                 }}
                                 className="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 flex items-center gap-2 w-52 justify-center"
@@ -336,6 +346,7 @@ export default function CalculatorForm() {
                                 type="button"
                                 onClick={() => {
                                   downloadReport(submittedData, "customer");
+                                  toast.success("Homeowner report downloaded successfully!", { icon: React.createElement(CheckCircle, { style: { color: 'green' } }) });
                                   setIsReportPopUpOpen(false);
                                 }}
                                 className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 flex items-center gap-2 w-52 justify-center"

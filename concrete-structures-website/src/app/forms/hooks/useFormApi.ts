@@ -126,7 +126,7 @@ export function useFormApi({
       setBackendTotal(total);
       setValue("totalCost", total);
       toast.success('Form submitted successfully!', {
-        icon: React.createElement(CheckCircle, { style: { color: 'green' } }),
+        icon: React.createElement(CheckCircle, { style: { color: 'green', marginRight: 20 } }),
       });
     } else {
       setBackendTotal(null);
