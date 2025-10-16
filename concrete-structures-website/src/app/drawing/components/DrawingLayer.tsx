@@ -7,29 +7,29 @@ import { DrawingState } from "../hooks/useDrawingState";
 
 type DrawingLayerProps = Pick<
   DrawingState,
-  |
-  "polygons" |
-  "straightLines" |
-  "constrainedLines" |
-  "constrainedLineStart" |
-  "curves" |
-  "rectangles" |
-  "circles" |
-  "polygonPoints" |
-  "lines" |
-  "liveLineLengths" |
-  "lineStart" |
-  "rectangleStart" |
-  "circleCenter" |
-  "currentCurve" |
-  "cursor" |
-  "currentLength" |
-  "activeTool" |
-  "showVertices" |
-  "gridData" |
-  "handleVertexDrag" |
-  "handleAddVertex" |
-  "unit"
+  | "polygons"
+  | "straightLines"
+  | "constrainedLines"
+  | "constrainedLineStart"
+  | "curves"
+  | "rectangles"
+  | "circles"
+  | "polygonPoints"
+  | "lines"
+  | "liveLineLengths"
+  | "lineStart"
+  | "rectangleStart"
+  | "circleCenter"
+  | "currentCurve"
+  | "cursor"
+  | "currentLength"
+  | "activeTool"
+  | "showVertices"
+  | "gridData"
+  | "handleVertexDragMove"
+  | "handleVertexDragEnd"
+  | "handleAddVertex"
+  | "unit"
 >;
 
 /**
@@ -59,7 +59,8 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
   activeTool,
   showVertices,
   gridData,
-  handleVertexDrag,
+  handleVertexDragMove,
+  handleVertexDragEnd,
   handleAddVertex,
   unit,
 }) => {
@@ -143,7 +144,14 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
               stroke="white"
               strokeWidth={1}
               draggable
-              onDragMove={(e) => handleVertexDrag(e, i, idx)}
+              onDragMove={(e) => {
+                const newPos = { x: e.target.x(), y: e.target.y() };
+                handleVertexDragMove(i, idx, newPos);
+              }}
+              onDragEnd={(e) => {
+                const newPos = { x: e.target.x(), y: e.target.y() };
+                handleVertexDragEnd(i, idx, newPos);
+              }}
             />
           ))}
           {/* Add Vertex Buttons */}

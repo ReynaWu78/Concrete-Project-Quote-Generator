@@ -8,7 +8,9 @@ import { DrawingTool} from "../types";
 type ToolbarProps = Pick<
   DrawingState,
   "activeTool" | "setActiveTool" | "handleClear" | "CANVAS_WIDTH"
->;
+> & {
+  handleUndo: () => void;
+};
 
 const toolButtonStyle = (
   activeTool: DrawingTool,
@@ -22,6 +24,15 @@ const toolButtonStyle = (
   cursor: "pointer",
   fontWeight: activeTool === tool ? "bold" : "normal",
 });
+
+const actionButtonStyle: React.CSSProperties = {
+  padding: "8px 16px",
+  border: "1px solid #6c757d",
+  backgroundColor: "#6c757d",
+  color: "#fff",
+  borderRadius: 4,
+  cursor: "pointer",
+};
 
 const clearButtonStyle: React.CSSProperties = {
   padding: "8px 16px",
@@ -43,6 +54,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   activeTool,
   setActiveTool,
   handleClear,
+  handleUndo,
   CANVAS_WIDTH,
 }) => {
   const toolbarStyle: React.CSSProperties = {
@@ -72,7 +84,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         onClick={() => setActiveTool("line")}
         style={toolButtonStyle(activeTool, "line")}
       >
-        Line Tool
+        {/* Line Tool
       </button>
       <button
         type="button"
@@ -85,7 +97,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         type="button"
         onClick={() => setActiveTool("curve")}
         style={toolButtonStyle(activeTool, "curve")}
-      >
+      > */}
         Curve Tool
       </button>
       <button
@@ -102,7 +114,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       >
         Oval/Ellipse
       </button>
-      <button type="button" onClick={handleClear} style={clearButtonStyle}>
+      <button type="button" onClick={handleUndo} style={{...actionButtonStyle, marginLeft: 'auto'}}>
+        Undo
+      </button>
+      <button type="button" onClick={handleClear} style={{...clearButtonStyle, marginLeft: '10px'}}>
         Clear Canvas
       </button>
     </div>

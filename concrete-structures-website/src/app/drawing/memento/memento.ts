@@ -1,66 +1,38 @@
+import { PolygonData, LineData, CurveData, RectangleData, CircleData } from "../types";
 
 /**
-
- * @file This file contains the Memento class, which is part of the Memento design pattern.
-
- * It is used to store the state of the drawing canvas.
-
+ * A union type representing any shape that can be drawn.
  */
-
-type Stroke = {
-
-    points: number[];
-
-    colour: string;
-
-    width: number;
-
-    globalCompositeOperation?: GlobalCompositeOperation;
-
-};
-
-
+export type Shape = PolygonData | LineData | CurveData | RectangleData | CircleData;
 
 /**
-
- * The Memento class stores a snapshot of the drawing state.
-
+ * The Memento interface provides a way to retrieve the memento's state.
  */
+export interface Memento {
+    getState(): Shape[];
+}
 
-export class Memento {
+/**
+ * The Concrete Memento contains the state of the Originator.
+ */
+export class ConcreteMemento implements Memento {
+    private readonly state: Shape[];
+    private readonly date: string;
 
-    private state: Stroke[];
-
-
-
-    /**
-
-     * Creates an instance of Memento.
-
-     * @param state - The state to store.
-
-     */
-
-    public constructor(state: Stroke[]) {
-
-        this.state = state;
-
+    constructor(state: Shape[]) {
+        // Deep copy the state to prevent mutations from outside
+        this.state = JSON.parse(JSON.stringify(state));
+        this.date = new Date().toISOString();
     }
 
-
-
     /**
-
-     * Gets the stored state.
-
-     * @returns The stored state.
-
+     * The Originator uses this method when restoring its state.
      */
-
-    public getState(): Stroke[] {
-
+    public getState(): Shape[] {
         return this.state;
-
     }
 
+    public getDate(): string {
+        return this.date;
+    }
 }

@@ -1,7 +1,7 @@
 /**
  * @file This file contains the useDrawingState custom hook, which manages all the state and logic for the drawing canvas.
  */
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { KonvaEventObject } from "konva/lib/Node";
 import {
   Point,
@@ -20,6 +20,8 @@ import {
   calculateEllipsePerimeter,
   calculateLineLength,
 } from "../utils/geometry";
+import { Originator } from "../memento/originator";
+import { Memento, Shape } from "../memento/memento";
 
 const GRID_SIZE = 25;
 const CANVAS_WIDTH = 758;
@@ -43,14 +45,21 @@ export const useDrawingState = (
   onShapeCreated?: (data: { totalArea: number; totalPerimeter: number; shapes: DrawnShape[] }) => void,
   onClose?: () => void,
 ) => {
+  // --- Memento State ---
+  const originator = useMemo(() => new Originator([]), []);
+  const [history, setHistory] = useState<Memento[]>([]);
+
   // --- Shape State ---
+  const [shapes, setShapes] = useState<Shape[]>([]);
   const [drawnShapes, setDrawnShapes] = useState<DrawnShape[]>([]);
-  const [polygons, setPolygons] = useState<PolygonData[]>([]);
-  const [straightLines, setStraightLines] = useState<LineData[]>([]);
-  const [constrainedLines, setConstrainedLines] = useState<LineData[]>([]);
-  const [curves, setCurves] = useState<CurveData[]>([]);
-  const [rectangles, setRectangles] = useState<RectangleData[]>([]);
-  const [circles, setCircles] = useState<CircleData[]>([]);
+
+  // Derived shapes for rendering
+  const polygons = useMemo(() => shapes.filter((s): s is PolygonData => "points" in s && !("start" in s) && Array.isArray(s.points)), [shapes]);
+  const straightLines = useMemo(() => shapes.filter((s): s is LineData => "start" in s && s.id.startsWith("line-")), [shapes]);
+  const constrainedLines = useMemo(() => shapes.filter((s): s is LineData => "start" in s && s.id.startsWith("cline-")), [shapes]);
+  const curves = useMemo(() => shapes.filter((s): s is CurveData => "points" in s && typeof s.points[0] === 'number'), [shapes]);
+  const rectangles = useMemo(() => shapes.filter((s): s is RectangleData => "width" in s), [shapes]);
+  const circles = useMemo(() => shapes.filter((s): s is CircleData => "radiusX" in s), [shapes]);
 
   // --- Current Drawing State (In-Progress) ---
   const [activeTool, setActiveTool] = useState<DrawingTool>("polygon");
@@ -78,6 +87,40 @@ export const useDrawingState = (
       default: return 1;
     }
   }, [unit]);
+
+  // --- Memento Functions ---
+  const saveState = useCallback((newState: Shape[]) => {
+    originator.setState(newState);
+    const newMemento = originator.save();
+    setHistory(prev => [...prev, newMemento]);
+  }, [originator]);
+
+  const undo = useCallback(() => {
+    if (history.length < 2) {
+      // Cannot undo if there's no previous state
+      return;
+    }
+
+    // Create a new history array without the last state
+    const newHistory = history.slice(0, -1);
+    
+    // Get the new last state from the updated history
+    const lastMemento = newHistory[newHistory.length - 1];
+    
+    // Restore the originator to that state
+    originator.restore(lastMemento);
+    const restoredShapes = originator.getState();
+
+    // Update the component's state
+    setShapes(restoredShapes);
+    setHistory(newHistory);
+  }, [history, originator]);
+
+  useEffect(() => {
+    // Save initial empty state
+    originator.setState([]);
+    setHistory([originator.save()]);
+  }, []); // Run only once on mount
 
   useEffect(() => {
     setDrawnShapes(prevDrawnShapes => {
@@ -128,8 +171,6 @@ export const useDrawingState = (
     const pointer = getPointerPosition(e);
     if (!pointer) return;
 
-    const id = Math.random().toString(36).substr(2, 9);
-
     if (activeTool === "polygon") {
       if (polygonPoints.length > 0) {
         const lastPoint = polygonPoints[polygonPoints.length - 1];
@@ -143,10 +184,13 @@ export const useDrawingState = (
         setLineStart(pointer);
       } else {
         const length = calculateLineLength(lineStart, pointer);
-        setStraightLines((prev) => [...prev, { id, start: lineStart, end: pointer, length }]);
+        const id = `line-${Math.random().toString(36).substr(2, 9)}`;
+        const newShapes = [...shapes, { id, start: lineStart, end: pointer, length }];
+        setShapes(newShapes);
         setLineStart(null);
         setCursor(null);
         setCurrentLength(null);
+        saveState(newShapes);
       }
     } else if (activeTool === "constrainedLine") {
       if (!constrainedLineStart) {
@@ -154,40 +198,51 @@ export const useDrawingState = (
       } else {
         const constrainedEnd = constrainPoint(constrainedLineStart, pointer);
         const length = calculateLineLength(constrainedLineStart, constrainedEnd);
-        setConstrainedLines((prev) => [...prev, { id, start: constrainedLineStart, end: constrainedEnd, length }]);
+        const id = `cline-${Math.random().toString(36).substr(2, 9)}`;
+        const newShapes = [...shapes, { id, start: constrainedLineStart, end: constrainedEnd, length }];
+        setShapes(newShapes);
         setConstrainedLineStart(null);
         setCursor(null);
         setCurrentLength(null);
+        saveState(newShapes);
       }
     } else if (activeTool === "rectangle") {
       if (!rectangleStart) {
         setRectangleStart(pointer);
       } else {
+        const id = Math.random().toString(36).substr(2, 9);
         const width = Math.abs(pointer.x - rectangleStart.x);
         const height = Math.abs(pointer.y - rectangleStart.y);
         const x = Math.min(pointer.x, rectangleStart.x);
         const y = Math.min(pointer.y, rectangleStart.y);
         const perimeterInPixels = 2 * (width + height);
         const areaInPixels = width * height;
-        setRectangles((prev) => [...prev, { id, x, y, width, height, perimeter: perimeterInPixels, area: areaInPixels }]);
+        const newRectangle: RectangleData = { id, x, y, width, height, perimeter: perimeterInPixels, area: areaInPixels };
+        const newShapes = [...shapes, newRectangle];
+        setShapes(newShapes);
         setDrawnShapes((prev) => [...prev, { id, area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor }]);
         setRectangleStart(null);
         setCursor(null);
         setCurrentLength(null);
+        saveState(newShapes);
       }
     } else if (activeTool === "circle") {
       if (!circleCenter) {
         setCircleCenter(pointer);
       } else {
+        const id = Math.random().toString(36).substr(2, 9);
         const radiusX = Math.abs(pointer.x - circleCenter.x);
         const radiusY = Math.abs(pointer.y - circleCenter.y);
         const perimeterInPixels = calculateEllipsePerimeter(radiusX, radiusY);
         const areaInPixels = Math.PI * radiusX * radiusY;
-        setCircles((prev) => [...prev, { id, x: circleCenter.x, y: circleCenter.y, radiusX, radiusY, perimeter: perimeterInPixels, area: areaInPixels }]);
+        const newCircle: CircleData = { id, x: circleCenter.x, y: circleCenter.y, radiusX, radiusY, perimeter: perimeterInPixels, area: areaInPixels };
+        const newShapes = [...shapes, newCircle];
+        setShapes(newShapes);
         setDrawnShapes((prev) => [...prev, { id, area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor }]);
         setCircleCenter(null);
         setCursor(null);
         setCurrentLength(null);
+        saveState(newShapes);
       }
     }
   };
@@ -240,7 +295,9 @@ export const useDrawingState = (
     if (currentCurve.length > 2) {
       const id = Math.random().toString(36).substr(2, 9);
       const length = calculateCurveLength(currentCurve);
-      setCurves((prev) => [...prev, { id, points: currentCurve, length }]);
+      const newShapes = [...shapes, { id, points: currentCurve, length }];
+      setShapes(newShapes);
+      saveState(newShapes);
     }
 
     setIsDrawingCurve(false);
@@ -259,10 +316,9 @@ export const useDrawingState = (
     const areaInPixels = calculatePolygonArea(polygonPoints);
     const perimeterInPixels = finalLineLengths.reduce((a, b) => a + b, 0);
 
-    setPolygons((prev) => [
-      ...prev,
-      { id, points: polygonPoints, lineLengths: finalLineLengths, area: areaInPixels },
-    ]);
+    const newPolygon: PolygonData = { id, points: polygonPoints, lineLengths: finalLineLengths, area: areaInPixels };
+    const newShapes = [...shapes, newPolygon];
+    setShapes(newShapes);
 
     setDrawnShapes((prev) => [...prev, { id, area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor }]);
 
@@ -272,6 +328,7 @@ export const useDrawingState = (
     setLiveLineLengths([]);
     setCurrentLength(null);
     setCursor(null);
+    saveState(newShapes);
   };
 
   // ========================================
@@ -283,20 +340,19 @@ export const useDrawingState = (
     setPolygonPoints([]);
     setLines([]);
     setLiveLineLengths([]);
-    setPolygons([]);
-    setStraightLines([]);
+    setShapes([]);
     setLineStart(null);
-    setCurves([]);
     setCurrentCurve([]);
     setIsDrawingCurve(false);
-    setConstrainedLines([]);
     setConstrainedLineStart(null);
-    setRectangles([]);
     setRectangleStart(null);
-    setCircles([]);
     setCircleCenter(null);
     setCursor(null);
     setCurrentLength(null);
+    
+    // Reset history to a single, initial empty state
+    originator.setState([]);
+    setHistory([originator.save()]);
   };
 
   const handleDone = () => {
@@ -311,16 +367,15 @@ export const useDrawingState = (
   const handleZoomIn = () => setScale((prev) => Math.min(prev + 0.1, 3));
   const handleZoomOut = () => setScale((prev) => Math.max(prev - 0.1, 0.5));
   
-  // Logic for updating polygon vertices on drag
-  const handleVertexDrag = (
-    e: KonvaEventObject<DragEvent>,
+  // Logic for LIVE updating polygon vertices on drag
+  const handleVertexDragMove = (
     polyIndex: number,
-    vertexIndex: number
+    vertexIndex: number,
+    newPos: Point
   ) => {
     const poly = polygons[polyIndex];
     const newPoints = [...poly.points];
-    // Konva rects are positioned by top-left corner, so add half the size (4) to get the center
-    newPoints[vertexIndex] = { x: e.target.x() + 4, y: e.target.y() + 4 };
+    newPoints[vertexIndex] = newPos;
     
     const newArea = calculatePolygonArea(newPoints);
     const newLineLengths = newPoints.map((p, i) => {
@@ -329,11 +384,35 @@ export const useDrawingState = (
     });
     const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
 
-    const newPolygons = [...polygons];
-    newPolygons[polyIndex] = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
-    setPolygons(newPolygons);
+    const newPolygonData = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
+    const newShapes = shapes.map(s => s.id === poly.id ? newPolygonData : s);
+    setShapes(newShapes);
 
     setDrawnShapes((prev) => prev.map((shape) => shape.id === poly.id ? { ...shape, area: newArea * conversionFactor * conversionFactor, perimeter: newPerimeter * conversionFactor } : shape));
+  };
+
+  // Logic for FINALIZING vertex drag and saving state
+  const handleVertexDragEnd = (
+    polyIndex: number,
+    vertexIndex: number,
+    newPos: Point
+  ) => {
+    const poly = polygons[polyIndex];
+    const newPoints = [...poly.points];
+    newPoints[vertexIndex] = newPos;
+
+    const newArea = calculatePolygonArea(newPoints);
+    const newLineLengths = newPoints.map((p, i) => {
+      const next = newPoints[(i + 1) % newPoints.length];
+      return calculateLineLength(p, next);
+    });
+    const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
+
+    const newPolygonData = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
+    const newShapes = shapes.map(s => s.id === poly.id ? newPolygonData : s);
+    
+    // Final state update is already handled by onDragMove, so we just save.
+    saveState(newShapes);
   };
 
   // Logic for adding a vertex to a polygon edge
@@ -354,11 +433,12 @@ export const useDrawingState = (
     });
     const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
 
-    const newPolygons = [...polygons];
-    newPolygons[polyIndex] = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
-    setPolygons(newPolygons);
+    const newPolygonData = { ...poly, points: newPoints, lineLengths: newLineLengths, area: newArea };
+    const newShapes = shapes.map(s => s.id === poly.id ? newPolygonData : s);
+    setShapes(newShapes);
 
     setDrawnShapes((prev) => prev.map((shape) => shape.id === poly.id ? { ...shape, area: newArea * conversionFactor * conversionFactor, perimeter: newPerimeter * conversionFactor } : shape));
+    saveState(newShapes);
   };
 
   // ========================================
@@ -434,8 +514,10 @@ export const useDrawingState = (
     handleClear,
     handleZoomIn,
     handleZoomOut,
-    handleVertexDrag,
+    handleVertexDragMove,
+    handleVertexDragEnd,
     handleAddVertex,
     handleDone,
+    undo,
   };
 };
