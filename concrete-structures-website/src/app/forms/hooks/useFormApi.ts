@@ -2,9 +2,12 @@
  * @file This file contains the useFormApi custom hook, which is responsible for handling the form submission process.
  * This includes sending the data to the backend API, and managing loading, error, and success states.
  */
+import React from 'react';
 import { UseFormReturn } from 'react-hook-form';
 import { DefaultValuesTemplate } from '@/app/forms/RHF-default-values';
 import { shapeDimensionConfig } from '@/components/calculator-form/utils/constants';
+import { toast } from 'sonner';
+import { CheckCircle } from 'lucide-react';
 
 interface UseFormApiProps {
   setLoading: (loading: boolean) => void;
@@ -122,6 +125,9 @@ export function useFormApi({
     if (typeof total === "number") {
       setBackendTotal(total);
       setValue("totalCost", total);
+      toast.success('Form submitted successfully!', {
+        icon: React.createElement(CheckCircle, { style: { color: 'green' } }),
+      });
     } else {
       setBackendTotal(null);
       setValue("totalCost", null as any);
