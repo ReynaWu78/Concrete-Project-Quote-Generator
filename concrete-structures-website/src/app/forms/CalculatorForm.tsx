@@ -636,6 +636,7 @@ export default function CalculatorForm() {
             {currentPage < 2 ? (
               <button
                 type="button"
+                data-testid="next-button"
                 onClick={async () => {
                   if (currentPage === 0) {
                     const ok = await validateGeometryPage();

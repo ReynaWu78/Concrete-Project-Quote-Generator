@@ -46,7 +46,7 @@ export default function PolyLinerOptionsSection() {
         When unchecked, resets specification and sets cost to -1 (disabled)
       */}
       <label className="flex items-center gap-2 mb-4 cursor-pointer">
-        <input type="checkbox" {...register("polyLinerOptions.polyLiner")}
+        <input type="checkbox" {...register("polyLinerOptions.polyLiner")} data-testid="polyliner-check"
           className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
         />
         <span className="text-gray-700 flex items-center" /* wraps text and icon together*/>
