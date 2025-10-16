@@ -131,61 +131,60 @@ export const DrawingLayer: React.FC<DrawingLayerProps> = ({
               />
             )
           })}
-          {/* Draggable Vertex Editing */}
-          {showVertices &&
-            (poly.points ?? []).map((pt, idx) => (
-              <Rect
-                key={`poly-vertex-${i}-${idx}`}
-                x={pt.x - 4}
-                y={pt.y - 4}
-                width={8}
-                height={8}
-                fill="red"
-                stroke="white"
-                strokeWidth={1}
-                draggable
-                onDragMove={(e) => {
-                  const newPos = { x: e.target.x(), y: e.target.y() }
-                  handleVertexDragMove(i, idx, newPos)
-                }}
-                onDragEnd={(e) => {
-                  const newPos = { x: e.target.x(), y: e.target.y() }
-                  handleVertexDragEnd(i, idx, newPos)
-                }}
-              />
-            ))}
-          {/* Add Vertex Buttons */}
-          {showVertices &&
-            (poly.points ?? []).map((pt, idx) => {
-              const nextPt = poly.points[(idx + 1) % poly.points.length]
-              const midX = (pt.x + nextPt.x) / 2
-              const midY = (pt.y + nextPt.y) / 2
-              return (
-                <React.Fragment key={`poly-add-group-${i}-${idx}`}>
-                  <Circle
-                    x={midX}
-                    y={midY}
-                    radius={6}
-                    fill="white"
-                    stroke="green"
-                    strokeWidth={2}
-                    onClick={(e) => {
-                      e.cancelBubble = true
-                      handleAddVertex(i, idx)
-                    }}
-                  />
-                  <Text
-                    x={midX - 4}
-                    y={midY - 6}
-                    text="+"
-                    fontSize={12}
-                    fill="green"
-                    fontStyle="bold"
-                    listening={false}
-                  />
-                </React.Fragment>
-              )
-            })}
+          {/* Draggable Vertex Editing (only when polygon is editable) */}
+          {showVertices && poly.editable !== false && (poly.points ?? []).map((pt, idx) => (
+            <Rect
+              key={`poly-vertex-${i}-${idx}`}
+              x={pt.x - 4}
+              y={pt.y - 4}
+              width={8}
+              height={8}
+              fill="red"
+              stroke="white"
+              strokeWidth={1}
+              draggable
+              onDragMove={(e) => {
+                const newPos = { x: e.target.x(), y: e.target.y() }
+                handleVertexDragMove(i, idx, newPos)
+              }}
+              onDragEnd={(e) => {
+                const newPos = { x: e.target.x(), y: e.target.y() }
+                handleVertexDragEnd(i, idx, newPos)
+              }}
+            />
+          ))}
+
+          {/* Add Vertex Buttons (only when polygon is editable) */}
+          {showVertices && poly.editable !== false && (poly.points ?? []).map((pt, idx) => {
+            const nextPt = poly.points[(idx + 1) % poly.points.length]
+            const midX = (pt.x + nextPt.x) / 2
+            const midY = (pt.y + nextPt.y) / 2
+            return (
+              <React.Fragment key={`poly-add-group-${i}-${idx}`}>
+                <Circle
+                  x={midX}
+                  y={midY}
+                  radius={6}
+                  fill="white"
+                  stroke="green"
+                  strokeWidth={2}
+                  onClick={(e) => {
+                    e.cancelBubble = true
+                    handleAddVertex(i, idx)
+                  }}
+                />
+                <Text
+                  x={midX - 4}
+                  y={midY - 6}
+                  text="+"
+                  fontSize={12}
+                  fill="green"
+                  fontStyle="bold"
+                  listening={false}
+                />
+              </React.Fragment>
+            )
+          })}
         </React.Fragment>
       ))}
 

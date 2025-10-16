@@ -26,6 +26,7 @@ import { Memento, Shape } from "../memento/memento";
 const GRID_SIZE = 25;
 const CANVAS_WIDTH = 758;
 const CANVAS_HEIGHT = 380;
+const CURVE_SNAP_THRESHOLD = 10; // pixels: distance under which curve endpoints snap closed
 
 // Expose all state and handlers needed by the main component and sub-components
 export type DrawingState = ReturnType<typeof useDrawingState>;
@@ -120,7 +121,7 @@ export const useDrawingState = (
     // Save initial empty state
     originator.setState([]);
     setHistory([originator.save()]);
-  }, []); // Run only once on mount
+  }, [originator]); // originator is stable via useMemo
 
   useEffect(() => {
     setDrawnShapes(prevDrawnShapes => {
@@ -333,11 +334,56 @@ export const useDrawingState = (
     if (activeTool !== "curve" || !isDrawingCurve) return;
 
     if (currentCurve.length > 2) {
-      const id = Math.random().toString(36).substr(2, 9);
-      const length = calculateCurveLength(currentCurve);
-      const newShapes = [...shapes, { id, points: currentCurve, length }];
-      setShapes(newShapes);
-      saveState(newShapes);
+      // Determine whether the freehand curve should snap closed
+      const firstX = currentCurve[0];
+      const firstY = currentCurve[1];
+      const lastX = currentCurve[currentCurve.length - 2];
+      const lastY = currentCurve[currentCurve.length - 1];
+      const dx = lastX - firstX;
+      const dy = lastY - firstY;
+      const endDist = Math.hypot(dx, dy);
+
+      if (endDist <= CURVE_SNAP_THRESHOLD) {
+        // Snap closed: convert flattened points -> Point[] and simplify them
+        const rawPts: Point[] = [];
+        for (let i = 0; i < currentCurve.length; i += 2) {
+          rawPts.push({ x: currentCurve[i], y: currentCurve[i + 1] });
+        }
+
+        // Simplify by downsampling to a reasonable number of vertices to avoid many editable handles
+        const MAX_VERTICES = 20;
+        const step = Math.max(1, Math.floor(rawPts.length / MAX_VERTICES));
+        const pts: Point[] = rawPts.filter((_, idx) => idx % step === 0);
+
+        // Ensure we have at least 3 points
+        while (pts.length < 3 && rawPts.length > 0) {
+          pts.push(rawPts[rawPts.length - 1]);
+        }
+
+        // Close the polygon explicitly by ensuring last point connects to first via a straight line
+        // (we don't duplicate the first point in the array; rendering code uses closed Line)
+
+        const newArea = calculatePolygonArea(pts);
+        const newLineLengths = pts.map((p, i) => {
+          const next = pts[(i + 1) % pts.length];
+          return calculateLineLength(p, next);
+        });
+        const newPerimeter = newLineLengths.reduce((a, b) => a + b, 0);
+
+        const id = Math.random().toString(36).substr(2, 9);
+        const newPolygon: PolygonData = { id, points: pts, lineLengths: newLineLengths, area: newArea, editable: false };
+        const newShapes = [...shapes, newPolygon];
+        setShapes(newShapes);
+        setDrawnShapes((prev) => [...prev, { id, area: newArea * conversionFactor * conversionFactor, perimeter: newPerimeter * conversionFactor }]);
+        saveState(newShapes);
+      } else {
+        // Leave as freehand curve
+        const id = Math.random().toString(36).substr(2, 9);
+        const length = calculateCurveLength(currentCurve);
+        const newShapes = [...shapes, { id, points: currentCurve, length }];
+        setShapes(newShapes);
+        saveState(newShapes);
+      }
     }
 
     setIsDrawingCurve(false);

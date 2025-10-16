@@ -24,6 +24,8 @@ export type PolygonData = {
   points: Point[];
   lineLengths: number[];
   area: number;
+  // When false the polygon should not render editable vertex handles
+  editable?: boolean;
 };
 
 /**
