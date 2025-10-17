@@ -167,7 +167,10 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         </button>
       </div>
 
-      {instructions && <div style={instructionStyle}>{instructions}</div>}
+      {/* {instructions && <div style={instructionStyle}>{instructions}</div>} */}
+      <div style={instructionStyle}>
+        {instructions || ""}
+      </div>
     </>
   );
 };
