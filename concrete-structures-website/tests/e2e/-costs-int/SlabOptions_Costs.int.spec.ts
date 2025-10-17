@@ -4,6 +4,8 @@ import { test, expect } from "@playwright/test"
 // npm test run test:inte
 // npx playwright test tests/e2e/-costs-int/SlabOptions_Costs.int.spec.ts
 
+//Note that slab pump appears in cost regardless of selection - from model 
+
 //This is checking the correct values appear for various costs
 test.describe('Integration testing poly liner specs - costs', () => {
     test.beforeEach(async ({ page }) => {
