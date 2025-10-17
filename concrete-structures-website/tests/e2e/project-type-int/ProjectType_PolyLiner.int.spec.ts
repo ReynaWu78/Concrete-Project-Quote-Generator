@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test"
 
 // To test
 // npm test run test:inte
-// npx playwright test tests/e2e/ProjectType_PolyLiner.int.spec.ts
+// npx playwright test tests/e2e/project-type-int/ProjectType_PolyLiner.int.spec.ts
 
 //This is checking the default values are updated appropriately for each project type
 test.describe('Integration testing project type selection - poly liner options', () => {
