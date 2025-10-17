@@ -40,7 +40,7 @@ export default function DrawBoxPopup({ isOpen, onClose, onShapeCreated }: DrawBo
     borderRadius: 12,
     boxShadow: "0 10px 30px rgba(0,0,0,0.2)",
     width: 800,
-    height: 500,
+    height: 540,
     padding: 20,
     position: "relative",
     overflow: "hidden",

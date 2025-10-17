@@ -436,6 +436,19 @@ export const useDrawingState = (
   const handleDoubleClick = () => {
     if (activeTool !== "polygon" || polygonPoints.length < 3) return;
 
+    // Require the double-click to be near the last vertex to avoid accidental closes.
+    // If cursor is available and distance to last vertex is > threshold, ignore.
+    const THRESHOLD_PX = 20; // pixels
+    if (cursor) {
+      const lastPoint = polygonPoints[polygonPoints.length - 1];
+      const dx = cursor.x - lastPoint.x;
+      const dy = cursor.y - lastPoint.y;
+      const dist2 = dx * dx + dy * dy;
+      if (dist2 > THRESHOLD_PX * THRESHOLD_PX) {
+        return; // too far — likely accidental double-click elsewhere
+      }
+    }
+
     const id = Math.random().toString(36).substr(2, 9);
     const firstPoint = polygonPoints[0];
     const lastPoint = polygonPoints[polygonPoints.length - 1];
@@ -451,7 +464,7 @@ export const useDrawingState = (
 
     setDrawnShapes((prev) => [...prev, { id, area: areaInPixels * conversionFactor * conversionFactor, perimeter: perimeterInPixels * conversionFactor }]);
 
-    // Reset the current drawing
+  // Reset the current drawing
     setPolygonPoints([]);
     setLines([]);
     setLiveLineLengths([]);
