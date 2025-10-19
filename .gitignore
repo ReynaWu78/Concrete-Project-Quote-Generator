@@ -6,3 +6,4 @@ package.json
 concrete-structures-website\.vscode
 concrete-structures-website\node_modules
 node_modules
+concrete-structures-website/.env.test
