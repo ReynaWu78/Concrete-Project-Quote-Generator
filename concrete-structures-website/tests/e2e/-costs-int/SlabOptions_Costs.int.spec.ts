@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test"
 
 // To test
-// npm test run test:inte
 // npx playwright test tests/e2e/-costs-int/SlabOptions_Costs.int.spec.ts
 
 //Note that slab pump appears in cost regardless of selection - from model 
@@ -14,11 +13,11 @@ test.describe('Integration testing poly liner specs - costs', () => {
 
     test('Check that Slab steel does not appear when not checked', async ({page}) => {
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Cosmetic Options').click();
+        await page.getByTestId('Cosmetic Options*').click();
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Auto unselected so go to next page
@@ -31,11 +30,11 @@ test.describe('Integration testing poly liner specs - costs', () => {
 
     test('Check that Slab steel appears and has the correct values when checked', async ({page}) => {
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Cosmetic Options').click();
+        await page.getByTestId('Cosmetic Options*').click();
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Select slab steel

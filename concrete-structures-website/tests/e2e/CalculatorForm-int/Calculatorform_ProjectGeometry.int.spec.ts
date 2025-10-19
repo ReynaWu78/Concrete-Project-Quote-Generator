@@ -1,8 +1,7 @@
 import { test, expect, Page } from "@playwright/test"
 
 // To test
-// npm test run test:inte
-// npx playwright test tests/e2e/Calculatorform_ProjectGeometry.int.spec.ts
+// npx playwright test tests/e2e/CalculatorForm-int/Calculatorform_ProjectGeometry.int.spec.ts
 
 test.describe('Integration testing calculator form - project geometry', () => {
     test.beforeEach(async ({ page }) => {
@@ -14,7 +13,7 @@ test.describe('Integration testing calculator form - project geometry', () => {
         page.locator('[data-testid="shape-0-dimensions"] div').all()
 
     test("Check that Square renders the correct dimensions", async ({ page }) => {
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square")
     
         const dimCont = getDimensionContainer(page);
@@ -25,7 +24,7 @@ test.describe('Integration testing calculator form - project geometry', () => {
     });
 
     test("Check that Rectangle renders the correct dimensions", async ({ page }) => {
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Rectangle")
         const dimCont = getDimensionContainer(page);
         expect((await dimCont).length == 1);
@@ -35,7 +34,7 @@ test.describe('Integration testing calculator form - project geometry', () => {
     });
 
     test("Check that Circle renders the correct dimensions", async ({ page }) => {
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Circle")
         const dimCont = getDimensionContainer(page);
         expect((await dimCont).length == 1);
@@ -45,7 +44,7 @@ test.describe('Integration testing calculator form - project geometry', () => {
     });
 
     test("Check that Parallelogram renders the correct dimensions", async ({ page }) => {
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Parallelogram")
         const dimCont = getDimensionContainer(page);
         expect((await dimCont).length == 3);
@@ -55,7 +54,7 @@ test.describe('Integration testing calculator form - project geometry', () => {
     });
 
     test("Check that Trapezium renders the correct dimensions", async ({ page }) => {
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Trapezium")
         const dimCont = getDimensionContainer(page);
         expect((await dimCont).length == 5);
@@ -65,7 +64,7 @@ test.describe('Integration testing calculator form - project geometry', () => {
     });
 
     test("Check that Hexagon renders the correct dimensions", async ({ page }) => {
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Hexagon")
         const dimCont = getDimensionContainer(page);
         expect((await dimCont).length == 1);
@@ -75,7 +74,7 @@ test.describe('Integration testing calculator form - project geometry', () => {
     });
 
     test("Check that Octagon renders the correct dimensions", async ({ page }) => {
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Octagon")
         const dimCont = getDimensionContainer(page);
         expect((await dimCont).length == 1);

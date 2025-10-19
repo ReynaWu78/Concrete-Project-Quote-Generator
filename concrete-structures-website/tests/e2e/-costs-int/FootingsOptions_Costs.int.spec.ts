@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test"
 
 // To test
-// npm test run test:inte
 // npx playwright test tests/e2e/-costs-int/FootingsOptions_Costs.int.spec.ts
 
 // Note that footings pump and footings steel appear regardless - this is an artefact of the excel model
@@ -15,11 +14,11 @@ test.describe('Integration testing poly liner specs - costs', () => {
 
     test('Check that footings associated costs do not appear when not checked', async ({page}) => {
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Cosmetic Options').click();
+        await page.getByTestId('Cosmetic Options*').click();
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Note on Path footings is automatically unselected so we can continue
@@ -36,16 +35,18 @@ test.describe('Integration testing poly liner specs - costs', () => {
 
     test('Check that footings associated costs appear when checked and have valid default values', async ({page}) => {
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Cosmetic Options').click();
+        await page.getByTestId('Cosmetic Options*').click();
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Select Footings Required
         await page.getByTestId('Footings Options').click();
         await page.locator('input[name="footingsOptions.footingsRequired"]').click();
+        await page.locator('input[name="footingsOptions.footingsWidth"]').fill("1");
+        await page.locator('input[name="footingsOptions.footingsDepth"]').fill("1");
         await page.getByTestId("next-button").click();
 
         //Validate minimum and unit costs

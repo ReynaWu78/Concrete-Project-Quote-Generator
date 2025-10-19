@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test"
 
 // To test
-// npm test run test:inte
 // npx playwright test tests/e2e/-costs-int/CosmeticOptions_Costs.int.spec.ts
 
 //This is checking the correct values appear for various costs
@@ -12,11 +11,11 @@ test.describe('Integration testing cosmetic options - costs', () => {
 
     test('Check that coloured concrete does not appear when not checked and that surface finish trowelled has the correct minimum and unit costs', async ({page}) => {
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Cosmetic Options').click();
+        await page.getByTestId('Cosmetic Options*').click();
 
         //More test setup
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
@@ -32,11 +31,11 @@ test.describe('Integration testing cosmetic options - costs', () => {
 
     test('Check that coloured concrete appears when checked and that surface finish brushed has the correct minimum and unit costs', async ({page}) => {
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Cosmetic Options').click();
+        await page.getByTestId('Cosmetic Options*').click();
 
         //More test setup
         await page.locator('input[name="cosmeticOptions.colouredConcrete"]').click();
@@ -54,11 +53,11 @@ test.describe('Integration testing cosmetic options - costs', () => {
 
     test('Check that surface finish stamped has the correct minimum and unit costs', async ({page}) => {
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Cosmetic Options').click();
+        await page.getByTestId('Cosmetic Options*').click();
 
         //More test setup
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Stamped");
@@ -71,11 +70,11 @@ test.describe('Integration testing cosmetic options - costs', () => {
 
     test('Check that surface finish Exposed aggregate has the correct minimum and unit costs', async ({page}) => {
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Cosmetic Options').click();
+        await page.getByTestId('Cosmetic Options*').click();
 
         //More test setup
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("exposedAggregate");

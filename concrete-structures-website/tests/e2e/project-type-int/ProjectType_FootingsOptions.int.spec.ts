@@ -1,7 +1,6 @@
 import { test, expect } from "@playwright/test"
 
 // To test
-// npm test run test:inte
 // npx playwright test tests/e2e/project-type-int/ProjectType_FootingsOptions.int.spec.ts
 
 //This is checking the default values are updated appropriately for each project type
@@ -12,7 +11,7 @@ test.describe('Integration testing project type selection - footings options', (
 
     test('Check that Path removes footings', async ({page}) => {
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
@@ -27,11 +26,11 @@ test.describe('Integration testing project type selection - footings options', (
 
     test('Check that Patio removes footings', async ({page}) => {
         //Initial work
-        await page.getByTestId('Project Type').click();
+        await page.getByTestId('Project Type*').click();
         await page.locator('select[name="projectType"]').selectOption("Patio");
 
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
@@ -46,11 +45,11 @@ test.describe('Integration testing project type selection - footings options', (
 
     test('Check that Driveway - passenger vehicles removes footings', async ({page}) => {
         //Initial work
-        await page.getByTestId('Project Type').click();
+        await page.getByTestId('Project Type*').click();
         await page.locator('select[name="projectType"]').selectOption("Driveway - passenger vehicles");
 
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
@@ -65,11 +64,11 @@ test.describe('Integration testing project type selection - footings options', (
 
     test('Check that Driveway - commercial vehicles removes footings', async ({page}) => {
         //Initial work
-        await page.getByTestId('Project Type').click();
+        await page.getByTestId('Project Type*').click();
         await page.locator('select[name="projectType"]').selectOption("Driveway - commercial vehicles");
 
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
@@ -84,11 +83,11 @@ test.describe('Integration testing project type selection - footings options', (
 
     test('Check that Other removes footings', async ({page}) => {
         //Initial work
-        await page.getByTestId('Project Type').click();
+        await page.getByTestId('Project Type*').click();
         await page.locator('select[name="projectType"]').selectOption("Other");
 
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
@@ -103,11 +102,11 @@ test.describe('Integration testing project type selection - footings options', (
 
     test('Check that Garage slab - passenger vehicles has the elements appearing with the correct values', async ({page}) => {
         //Initial work
-        await page.getByTestId('Project Type').click();
+        await page.getByTestId('Project Type*').click();
         await page.locator('select[name="projectType"]').selectOption("Garage slab - passenger vehicles");
 
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
@@ -134,11 +133,11 @@ test.describe('Integration testing project type selection - footings options', (
 
     test('Check that Garage slab - commercial vehicles has the elements appearing with the correct values', async ({page}) => {
         //Initial work
-        await page.getByTestId('Project Type').click();
+        await page.getByTestId('Project Type*').click();
         await page.locator('select[name="projectType"]').selectOption("Garage slab - commercial vehicles");
 
         //Unavoidable test setup
-        await page.getByTestId('Project Geometry').click();
+        await page.getByTestId('Project Geometry*').click();
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
