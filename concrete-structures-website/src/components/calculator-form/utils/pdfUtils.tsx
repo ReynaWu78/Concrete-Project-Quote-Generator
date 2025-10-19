@@ -143,19 +143,33 @@ class PdfWriter {
   }
 }
 
-// Main exported function (moved from CalculatorForm.tsx; now takes submittedData as param)
-export const downloadReport = (submittedData: any) => {
-  if (!submittedData) return;
+// Customer-facing report
+const generateCustomerReport = (writer: PdfWriter, submittedData: any) => {
+  writer.writeMainHeader('Customer Project Quote');
 
-  const writer = new PdfWriter();
+  writer.writeTopSummary(
+    'Project Type',
+    submittedData.projectType,
+    'Estimated Total Cost',
+    `$${submittedData.totalCost.toFixed(2)}`,
+  );
 
-  writer.writeMainHeader('Concrete Project Report');
+  writer.writeSectionHeader('Project Geometry');
+  submittedData.shapes.forEach((shape: any, i: number) => {
+    const dims = shape.dimensions.map((d: any) => d.dimensionValue).join(' x ');
+    writer.writeTwoColumnRow(`Shape #${i + 1}: ${shape.shape}`, `${dims} mm`);
+  });
+};
+
+// Contractor-facing report (contains all technical details)
+const generateContractorReport = (writer: PdfWriter, submittedData: any) => {
+  writer.writeMainHeader('Contractor Project Report');
 
   writer.writeTopSummary(
     'Project Type',
     submittedData.projectType,
     'Total Cost',
-    `$${submittedData.totalCost.toFixed(2)}`
+    `$${submittedData.totalCost.toFixed(2)}`,
   );
 
   // --- Shape Details ---
@@ -199,6 +213,19 @@ export const downloadReport = (submittedData: any) => {
     writer.writeTwoColumnRow('Pump', submittedData.footingsOptions.pumpRequired ? 'Yes' : 'No');
     writer.writeTwoColumnRow('Concrete Spec', submittedData.footingsOptions.concreteSpec || 'N/A');
   }
+};
 
-  writer.save('ProjectReport.pdf');
+// Main exported function (moved from CalculatorForm.tsx; now takes submittedData as param)
+export const downloadReport = (submittedData: any, reportType: 'customer' | 'contractor') => {
+  if (!submittedData) return;
+
+  const writer = new PdfWriter();
+
+  if (reportType === 'customer') {
+    generateCustomerReport(writer, submittedData);
+    writer.save('CustomerReport.pdf');
+  } else {
+    generateContractorReport(writer, submittedData);
+    writer.save('ContractorReport.pdf');
+  }
 };

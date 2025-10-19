@@ -1,21 +1,54 @@
+/**
+ * @file This file defines the data structures and default values for the calculator form.
+ * It uses TypeScript interfaces to define the shape of the form data and provides a map of default values for each project type.
+ */
+
 // Template: React Hook Form default values per project type
 // Fill in the placeholder values where marked (/* FILL */)
 
 import { truncate } from "node:fs";
 
-export interface Dimension { dimensionValue: number | null }
-export interface Shape { shape: string | null; dimensions: Dimension[] }
+/**
+ * Represents the type of a geometric shape.
+ */
+export type ShapeType =
+  | "Square"
+  | "Rectangle"
+  | "Parallelogram"
+  | "Trapezium"
+  | "Hexagon"
+  | "Octagon"
+  | "Circle"
+  | "Custom Shape";
 
+/**
+ * Represents a single dimension of a shape.
+ */
+export interface Dimension { dimensionValue: number | null }
+/**
+ * Represents a geometric shape with its dimensions.
+ */
+export interface Shape { shape: ShapeType | null; dimensions: Dimension[] }
+
+/**
+ * Represents the cosmetic options for the concrete.
+ */
 export interface CosmeticOptions {
   colouredConcrete: boolean
   surfaceFinish: "trowelled" | "brushed" | "stamped" | "exposedAggregate" | null
 }
 
+/**
+ * Represents the poly-liner options.
+ */
 export interface PolyLinerOptions {
   polyLiner: boolean
   polyLinerSpec: number | null
 }
 
+/**
+ * Represents the slab options.
+ */
 export interface SlabOptions {
   slabPump: boolean
   slabThickness: number | null
@@ -23,6 +56,9 @@ export interface SlabOptions {
   concreteSpec?: string | null
 }
 
+/**
+ * Represents the footings options.
+ */
 export interface FootingsOptions {
   footingsRequired: boolean
   pumpRequired: boolean
@@ -32,6 +68,9 @@ export interface FootingsOptions {
   concreteSpec: string | null
 }
 
+/**
+ * Represents the cost breakdown for the project.
+ */
 export interface Costs {
   formwork?: number | null
   polyLiner?: number | null
@@ -46,6 +85,9 @@ export interface Costs {
   slabConcreteFinish?: number | null
 }
 
+/**
+ * Represents the minimum costs for various items.
+ */
 export interface Minimums {
   formwork?: number | null
   polyLiner?: number | null
@@ -60,6 +102,9 @@ export interface Minimums {
   slabConcreteFinish?: number | null
 }
 
+/**
+ * Default minimum costs for various items.
+ */
 export const minimumData: Required<Minimums> = {
     formwork: 50,
     polyLiner: 51, // default 10mm poly liner
@@ -74,6 +119,9 @@ export const minimumData: Required<Minimums> = {
     slabConcreteFinish: 3,
 }
 
+/**
+ * Default costs for various items.
+ */
 export const costData: Required<Costs> = {
   formwork: 1,
   polyLiner: -1, // default 10mm poly liner
@@ -88,6 +136,9 @@ export const costData: Required<Costs> = {
   slabConcreteFinish: 3,
 };
 
+/**
+ * Represents the complete data structure for the calculator form.
+ */
 export interface DefaultValuesTemplate {
   projectType: string | null
   shapes: Shape[]
@@ -100,6 +151,9 @@ export interface DefaultValuesTemplate {
   totalCost?: number | null
 }
 
+/**
+ * A map of default form values for each project type.
+ */
 export const defaultValuesMap: Record<string, DefaultValuesTemplate> = {
   "Path": {
     projectType: "Path",

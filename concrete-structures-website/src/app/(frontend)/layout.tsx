@@ -1,9 +1,10 @@
 import React from 'react'
 import './styles.css'
+import { Toaster } from 'sonner'
 
 export const metadata = {
-  description: 'A blank template using Payload in a Next.js app.',
-  title: 'Payload Blank Template',
+  description: 'A calculator for concrete structures.',
+  title: 'Concrete Structures',
 }
 
 export default async function RootLayout(props: { children: React.ReactNode }) {
@@ -13,6 +14,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
     <html lang="en">
       <body>
         <main>{children}</main>
+        <Toaster />
       </body>
     </html>
   )

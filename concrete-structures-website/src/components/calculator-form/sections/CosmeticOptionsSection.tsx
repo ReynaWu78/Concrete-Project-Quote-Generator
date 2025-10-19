@@ -21,14 +21,14 @@ export default function CosmeticOptionSection() {
         <input
           type="checkbox"
           {...register("cosmeticOptions.colouredConcrete")}
-          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"
+          className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 ml-2 mr-4"
         />
         <span className="text-gray-700">Coloured Concrete</span>
       </label>
 
       <label className="block">
         <span className="block text-sm font-medium text-gray-700 mb-1 flex items-center">
-          Surface Finish
+          Surface Finish*
           <span className="ml-2 relative group">
             <svg data-testid="tip-icon" xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z"/>

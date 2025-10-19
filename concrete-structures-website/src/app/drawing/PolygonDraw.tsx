@@ -29,8 +29,13 @@ import { DrawingLayer } from "./components/DrawingLayer";
  * - Curve: Click and drag to draw freehand curves
  */
 
-export default function PolygonDraw() {
-  const state = useDrawingState();
+interface PolygonDrawProps {
+  onShapeCreated?: (shape: { area: number; perimeter: number }) => void;
+  onClose?: () => void;
+}
+
+export default function PolygonDraw({ onShapeCreated, onClose }: PolygonDrawProps) {
+  const state = useDrawingState(onShapeCreated, onClose);
 
   const zoomButtonStyle: React.CSSProperties = {
     position: "absolute",
@@ -50,16 +55,47 @@ export default function PolygonDraw() {
     zIndex: 10,
   };
 
+  const unitSelectorStyle: React.CSSProperties = {
+    position: "absolute",
+    top: 10,
+    right: 90,
+    zIndex: 10,
+    padding: '4px',
+    borderRadius: '4px',
+    border: '1px solid #ccc',
+  };
+
+  const doneButtonStyle: React.CSSProperties = {
+    position: "absolute",
+    bottom: 10,
+    right: 10,
+    zIndex: 10,
+    padding: '8px 16px',
+    borderRadius: '4px',
+    border: '1px solid #ccc',
+    backgroundColor: '#4CAF50',
+    color: 'white',
+    cursor: 'pointer',
+  };
+
   return (
     <div>
       <Toolbar
         activeTool={state.activeTool}
         setActiveTool={state.setActiveTool}
         handleClear={state.handleClear}
+        handleUndo={state.undo}
         CANVAS_WIDTH={state.CANVAS_WIDTH}
+        isDrawingDisabled={state.isDrawingDisabled}
       />
       <div style={{ position: "relative", maxWidth: state.CANVAS_WIDTH }}>
+        <select value={state.unit} onChange={(e) => state.setUnit(e.target.value as 'mm' | 'cm' | 'm')} style={unitSelectorStyle}>
+          <option value="mm">mm</option>
+          <option value="cm">cm</option>
+          <option value="m">m</option>
+        </select>
         <button
+          type="button"
           onClick={state.handleZoomIn}
           style={{ ...zoomButtonStyle, right: 50 }}
           title="Zoom In"
@@ -67,6 +103,7 @@ export default function PolygonDraw() {
           +
         </button>
         <button
+          type="button"
           onClick={state.handleZoomOut}
           style={{ ...zoomButtonStyle, right: 10 }}
           title="Zoom Out"
@@ -105,10 +142,15 @@ export default function PolygonDraw() {
             activeTool={state.activeTool}
             showVertices={state.showVertices}
             gridData={state.gridData}
-            handleVertexDrag={state.handleVertexDrag}
+            handleVertexDragMove={state.handleVertexDragMove}
+            handleVertexDragEnd={state.handleVertexDragEnd}
             handleAddVertex={state.handleAddVertex}
+            unit={state.unit}
           />
         </Stage>
+        <button type="button" onClick={state.handleDone} style={doneButtonStyle}>
+          Done
+        </button>
       </div>
     </div>
   );

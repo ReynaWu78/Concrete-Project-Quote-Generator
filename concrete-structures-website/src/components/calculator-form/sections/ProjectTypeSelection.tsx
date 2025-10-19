@@ -33,7 +33,7 @@ export default function ProjectTypeSection() {
 
   return (
     <div id="project-type" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
-      <label className="block font-semibold text-gray-700 mb-2">Project Type</label>
+      <label className="block font-semibold text-gray-700 mb-2">Project Type*</label>
       {/*
         Project type dropdown - registered with React Hook Form
         Selection triggers useEffect in CalculatorForm to reset form with appropriate defaults

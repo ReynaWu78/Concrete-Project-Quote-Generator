@@ -52,7 +52,7 @@ export default function FootingsOptionsSection() {
         When unchecked, all footing costs are set to -1 (disabled)
       */}
       <label className="flex items-center gap-2 mb-4 cursor-pointer">
-        <input type="checkbox" {...register("footingsOptions.footingsRequired")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"/>
+        <input type="checkbox" {...register("footingsOptions.footingsRequired")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 ml-2 mr-4"/>
         <span className="text-gray-700">Footings Required</span>
       </label>
       <br />
@@ -68,7 +68,7 @@ export default function FootingsOptionsSection() {
             Required for deep or hard-to-reach footing excavations
           */}
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" {...register("footingsOptions.pumpRequired")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"/>
+            <input type="checkbox" {...register("footingsOptions.pumpRequired")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 ml-2 mr-4"/>
             <span data-testid="footing-pump" className="text-gray-700 font-medium">Footings - Pump Required</span>
               <span className="ml-2 relative group" /*anchors the tooltip to the icon*/>
               <svg data-testid="tip-icon2" xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -92,10 +92,11 @@ export default function FootingsOptionsSection() {
               step="any"
               // Validation - must be non-negative
               {...register("footingsOptions.footingsWidth", {
-                required: "This field cannot be empty.",
-                min: {
-                  value: 0,
-                  message: "Width cannot be a negaitve number.",
+                valueAsNumber: true,
+                required: footingsWatch ? "Width is required if footings are selected." : false,
+                validate: (value) => {
+                  if (!footingsWatch) return true;
+                  return value > 0 || "Width must be greater than 0.";
                 },
               })}
               className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
@@ -124,10 +125,10 @@ export default function FootingsOptionsSection() {
               // Validation with number conversion
               {...register("footingsOptions.footingsDepth", {
                 valueAsNumber: true,
-                required: "This field cannot be empty.",
-                min: {
-                  value: 0,
-                  message: "Depth must not be a negative number.",
+                required: footingsWatch ? "Depth is required if footings are selected." : false,
+                validate: (value) => {
+                  if (!footingsWatch) return true;
+                  return value > 0 || "Depth must be greater than 0.";
                 },
               })}
               className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
@@ -149,7 +150,7 @@ export default function FootingsOptionsSection() {
             Includes bar chairs when selected (similar to slab steel)
           */}
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" {...register("footingsOptions.footingsSteel")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500"/>
+            <input type="checkbox" {...register("footingsOptions.footingsSteel")} className="w-5 h-5 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 ml-2 mr-4"/>
             <span className="text-gray-700 font-medium">Footings Steel (Trench Mesh)</span>
             <span className="ml-2 relative group" /*anchors the tooltip to the icon*/>
               <svg data-testid="tip-icon3" xmlns="http://www.w3.org/2000/svg" className="w-4 h-4 text-gray-400 cursor-pointer" fill="none" viewBox="0 0 24 24" stroke="currentColor">

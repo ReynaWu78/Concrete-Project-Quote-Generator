@@ -17,6 +17,9 @@ const dirname = path.dirname(filename)
 export default buildConfig({
   admin: {
     user: Users.slug,
+    meta: {
+      title: 'Concrete Structures Form',
+    },
     importMap: {
       baseDir: path.resolve(dirname),
     },
