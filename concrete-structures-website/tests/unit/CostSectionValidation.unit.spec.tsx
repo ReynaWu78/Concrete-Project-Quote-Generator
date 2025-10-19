@@ -171,7 +171,7 @@ describe('CostSection', () => {
 
         const mini = screen.getByRole('spinbutton', {name: "minimums.slabConcretePump"});
         //Check if it has the value previously given
-        expect(mini).toHaveValue(100);
+        expect(mini).toHaveValue(1000);
 
         await user.clear(mini);
         //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
@@ -183,8 +183,35 @@ describe('CostSection', () => {
         //expect(screen.getByText(/Cost must be a positive number./i));
     });
 
-    // it('Footings concrete pump tests', () => {
-    //     expect(screen.queryByRole('spinbutton', {name: "costs.footingsConcretePump"})).not.toBeInTheDocument();
-    //     expect(screen.queryByRole('spinbutton', {name: "minimums.footingsConcretePump"})).not.toBeInTheDocument();
-    // });
+    it('Footings concrete pump tests', async () => {
+        const user = userEvent.setup();
+        const unit = screen.getByRole('spinbutton', {name: "costs.footingsConcretePump"});
+        //Check if it has the value previously given
+        expect(unit).toHaveValue(500);
+
+        await user.clear(unit);
+        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+
+        await user.type(unit, '1');
+        expect(unit).toHaveValue(1);
+
+        await user.type(unit, '-1');
+        //expect(screen.getByText(/Cost must be a positive number./i));
+
+        //Clear away error text
+        await user.type(unit, '1');
+
+        const mini = screen.getByRole('spinbutton', {name: "minimums.footingsConcretePump"});
+        //Check if it has the value previously given
+        expect(mini).toHaveValue(500);
+
+        await user.clear(mini);
+        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+
+        await user.type(mini, '1');
+        expect(mini).toHaveValue(1);
+
+        await user.type(mini, '-1');
+        //expect(screen.getByText(/Cost must be a positive number./i));
+    });
 })

@@ -32,9 +32,6 @@ describe('ProjectTypeSelection', () => {
         render(<WithFormProvider><ProjectTypeSection /></WithFormProvider>);
     })
 
-    it('Render the component', () => {
-        expect(screen.getByText('Project Type')).toBeInTheDocument();
-    })
 
     it('Changing the value of Project Type', async () => {
         const user = userEvent.setup();

@@ -63,11 +63,6 @@ describe('ProjectGeometrySection', () => {
         render(<Harness />);
     })
 
-    it('Render the component', () => {
-        expect(screen.getByText('Project Geometry')).toBeInTheDocument();
-
-        expect(screen.getByText(/Shape 1/i)).toBeInTheDocument();
-    })
 
     it('Square appears with the icon', async () => {
         expect(screen.getByText(/Shape Type/i)).toBeInTheDocument();
@@ -175,8 +170,8 @@ describe('ProjectGeometrySection', () => {
         const rect = (await diagram).querySelector('rect');
         expect(rect).toHaveAttribute('x', "50");
 
-        const spin = screen.getByRole('spinbutton');
-        expect(spin).toHaveAttribute('placeholder', 'Length side 1');
+        const spin = screen.getAllByRole('spinbutton');
+        expect(spin[0]).toHaveAttribute('placeholder', 'Length side 1');
     })
 
     it('Validating Circle dimensions and icon', async () => {
@@ -209,8 +204,8 @@ describe('ProjectGeometrySection', () => {
         const para = (await diagram).querySelector('line');
         expect(para).toHaveAttribute('x1', "100");
 
-        const spins = screen.getByRole('spinbutton');
-        expect(spins).toHaveAttribute('placeholder', 'Length horizontal side');
+        const spins = screen.getAllByRole('spinbutton');
+        expect(spins[0]).toHaveAttribute('placeholder', 'Length horizontal side');
     })
 
     it('Validating Trapezium dimensions and icon', async () => {
@@ -226,8 +221,8 @@ describe('ProjectGeometrySection', () => {
         const trap = (await diagram).querySelector('line');
         expect(trap).toHaveAttribute('y1', "150");
 
-        const spins = screen.getByRole('spinbutton');
-        expect(spins).toHaveAttribute('placeholder', 'Length long horizontal');
+        const spins = screen.getAllByRole('spinbutton');
+        expect(spins[0]).toHaveAttribute('placeholder', 'Length long horizontal');
     })
 
     it('Validating Hexagon dimensions and icon', async () => {

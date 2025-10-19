@@ -243,6 +243,7 @@ export default function CalculatorForm() {
                       Total Cost
                     </label>
                     <input
+                      data-testid="backend-total"
                       id="backend-total"
                       type="text"
                       readOnly
@@ -281,6 +282,7 @@ export default function CalculatorForm() {
               {currentPage < 2 ? (
                 <button
                   type="button"
+                  data-testid="next-button"
                   onClick={async () => {
                     if (currentPage === 0) {
                       const ok = await validateGeometryPage();
@@ -305,6 +307,7 @@ export default function CalculatorForm() {
                 <div className="flex items-center gap-3 ml-auto">
                   <button
                     type="submit"
+                    data-testid="submit"
                     disabled={loading}
                     className="px-4 py-2 bg-green-600 text-white rounded-lg shadow hover:bg-green-700 disabled:bg-gray-400"
                   >

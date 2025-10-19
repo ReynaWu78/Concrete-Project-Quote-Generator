@@ -36,6 +36,7 @@ export function CollapsibleSection({
 
   return (
     <details
+    data-testid={title}
   open={open}
   onToggle={(e) => setOpen((e.target as HTMLDetailsElement).open)}
   className="mb-4 rounded-lg border border-gray-200" 
