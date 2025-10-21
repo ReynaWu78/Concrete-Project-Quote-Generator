@@ -29,15 +29,30 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
     );
 }
 
+/**
+ * Test suite for the Cosmetic Options Section component.
+ * Tests the functionality of cosmetic concrete options including coloured concrete
+ * checkbox and surface finish selection.
+ */
 describe('CosmeticOptionSection', () => {
     beforeEach(() => {
         render(<WithFormProvider><CosmeticOptionSection /></WithFormProvider>)
     });
 
+    /**
+     * Test: Component renders correctly
+     * Verifies that the "Cosmetic Options" heading is present in the document.
+     */
     it('render my component', () => {
         expect(screen.getByText(/Cosmetic Options/i)).toBeInTheDocument();
     });
 
+    /**
+     * Test: Coloured Concrete checkbox functionality
+     * Verifies that:
+     * - The checkbox starts in an unchecked state
+     * - Clicking the checkbox toggles it to checked state
+     */
     it('Checking Coloured Concrete validity', async () => {
         const user = userEvent.setup();
 
@@ -48,6 +63,14 @@ describe('CosmeticOptionSection', () => {
         expect(checkbox).toBeChecked();
     });
 
+    /**
+     * Test: Information tooltip visibility on hover
+     * Verifies that:
+     * - The tooltip text exists in the document
+     * - The tooltip is initially invisible (opacity-0)
+     * - Hovering over the info icon makes the tooltip visible (group-hover:opacity-100)
+     * - Unhovering returns the tooltip to invisible state
+     */
     it('Hoving over information button makes info appear', async () => {
         const user = userEvent.setup();
         const tip = screen.getByText(/Choose the surface finish/i);
@@ -69,6 +92,13 @@ describe('CosmeticOptionSection', () => {
         expect(tip).toHaveClass('opacity-0');
     });
 
+    /**
+     * Test: Surface finish dropdown selection
+     * Verifies that:
+     * - The combobox (dropdown) is rendered
+     * - The initial value is empty
+     * - Selecting "Trowelled" updates the value to "trowelled"
+     */
     it('Modifying Surface finish', async () => {
         const user = userEvent.setup();
         const combo = screen.getByRole('combobox');

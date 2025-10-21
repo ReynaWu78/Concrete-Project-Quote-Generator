@@ -77,15 +77,39 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
     );
 }
 
+/**
+ * Test suite for the Costs Section component.
+ * Tests the functionality of cost input fields including unit costs and minimum charges
+ * for formwork, slab concrete, concrete pumps (both slab and footings).
+ * Each cost item has both a unit cost and a minimum charge field.
+ */
 describe('CostSection', () => {
     beforeEach(() => {
         render(<WithFormProvider><CostsSection /></WithFormProvider>);
     });
 
+    /**
+     * Test: Component renders correctly
+     * Verifies that the "Costs" heading is present in the document.
+     */
     it('It renders', () => {
         expect(screen.getByText('Costs')).toBeInTheDocument();
     });
 
+    /**
+     * Test: Formwork cost inputs functionality
+     * Verifies that:
+     * - Unit cost input has initial value of 1
+     * - Unit cost can be cleared (validation tests commented out)
+     * - Typing '10' updates the unit cost to 10
+     * - Negative values can be entered (validation currently not working)
+     * - Minimum cost input has initial value of 50
+     * - Minimum cost can be cleared (validation tests commented out)
+     * - Typing '1' updates the minimum cost to 1
+     * - Negative values can be entered in minimum (validation currently not working)
+     *
+     * Note: Validation assertions are commented out and need to be fixed
+     */
     it('Form work tests', async () => {
         const user = userEvent.setup();
         const unit = screen.getByRole('spinbutton', {name: "costs.formwork"});
@@ -118,6 +142,20 @@ describe('CostSection', () => {
         //expect(screen.getByText(/Cost must be a positive number./i));
     });
 
+    /**
+     * Test: Slab concrete cost inputs functionality
+     * Verifies that:
+     * - Unit cost input has initial value of 400
+     * - Unit cost can be cleared (validation tests commented out)
+     * - Typing '1' updates the unit cost to 1
+     * - Negative values can be entered (validation currently not working)
+     * - Minimum cost input has initial value of 57
+     * - Minimum cost can be cleared (validation tests commented out)
+     * - Typing '1' updates the minimum cost to 1
+     * - Negative values can be entered in minimum (validation currently not working)
+     *
+     * Note: Validation assertions are commented out and need to be fixed
+     */
     it('Slab concrete tests', async () => {
         const user = userEvent.setup();
         const unit = screen.getByRole('spinbutton', {name: "costs.slabConcrete"});
@@ -151,6 +189,20 @@ describe('CostSection', () => {
 
     });
 
+    /**
+     * Test: Slab concrete pump cost inputs functionality
+     * Verifies that:
+     * - Unit cost input has initial value of 1000
+     * - Unit cost can be cleared (validation tests commented out)
+     * - Typing '1' updates the unit cost to 1
+     * - Negative values can be entered (validation currently not working)
+     * - Minimum cost input has initial value of 1000
+     * - Minimum cost can be cleared (validation tests commented out)
+     * - Typing '1' updates the minimum cost to 1
+     * - Negative values can be entered in minimum (validation currently not working)
+     *
+     * Note: Validation assertions are commented out and need to be fixed
+     */
     it('Slab concrete pump tests', async () => {
         const user = userEvent.setup();
         const unit = screen.getByRole('spinbutton', {name: "costs.slabConcretePump"});
@@ -183,6 +235,20 @@ describe('CostSection', () => {
         //expect(screen.getByText(/Cost must be a positive number./i));
     });
 
+    /**
+     * Test: Footings concrete pump cost inputs functionality
+     * Verifies that:
+     * - Unit cost input has initial value of 500
+     * - Unit cost can be cleared (validation tests commented out)
+     * - Typing '1' updates the unit cost to 1
+     * - Negative values can be entered (validation currently not working)
+     * - Minimum cost input has initial value of 500
+     * - Minimum cost can be cleared (validation tests commented out)
+     * - Typing '1' updates the minimum cost to 1
+     * - Negative values can be entered in minimum (validation currently not working)
+     *
+     * Note: Validation assertions are commented out and need to be fixed
+     */
     it('Footings concrete pump tests', async () => {
         const user = userEvent.setup();
         const unit = screen.getByRole('spinbutton', {name: "costs.footingsConcretePump"});

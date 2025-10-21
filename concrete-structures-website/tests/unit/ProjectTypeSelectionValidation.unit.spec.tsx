@@ -27,12 +27,21 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
     );
 }
 
+/**
+ * Test suite for the Project Type Selection component.
+ * Tests the functionality of the project type dropdown selector.
+ */
 describe('ProjectTypeSelection', () => {
     beforeEach(() => {
         render(<WithFormProvider><ProjectTypeSection /></WithFormProvider>);
     })
 
-
+    /**
+     * Test: Project type dropdown value change
+     * Verifies that:
+     * - The dropdown initially has the default value "Path"
+     * - Selecting "Patio" from the dropdown updates the value correctly
+     */
     it('Changing the value of Project Type', async () => {
         const user = userEvent.setup();
         const dropdown = screen.getByRole('combobox');
