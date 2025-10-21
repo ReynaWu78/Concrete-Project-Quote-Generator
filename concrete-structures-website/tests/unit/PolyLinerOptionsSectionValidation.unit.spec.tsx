@@ -33,15 +33,32 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Test suite for the Poly Liner Options Section component.
+ * Tests the functionality of poly liner options including the checkbox toggle
+ * and spec selection dropdown.
+ */
 describe('PolyLinerOptionsSection', () => {
     beforeEach(() => {
         render(<WithFormProvider><PolyLinerOptionsSection /></WithFormProvider>)
     });
 
+    /**
+     * Test: Component renders correctly
+     * Verifies that the "Poly Liner Options" heading is present in the document.
+     */
     it('render by component', () => {
         expect(screen.getByText(/Poly Liner Options/i)).toBeInTheDocument();
     });
 
+    /**
+     * Test: Checking poly liner checkbox reveals spec field
+     * Verifies that:
+     * - The checkbox starts in an unchecked state
+     * - The poly liner spec field is not visible initially
+     * - Clicking the checkbox toggles it to checked
+     * - The poly liner spec field appears after checking the checkbox
+     */
     it('Checking Polyliner makes things appear', async () => {
         const user = userEvent.setup();
         const checkbox = screen.getByRole('checkbox');
@@ -57,6 +74,14 @@ describe('PolyLinerOptionsSection', () => {
         expect(text).toBeInTheDocument();
     })
 
+    /**
+     * Test: Information tooltip visibility on hover
+     * Verifies that:
+     * - After enabling poly liner, the tooltip text exists
+     * - The tooltip is initially invisible (opacity-0)
+     * - Hovering over the info icon makes the tooltip visible
+     * - Unhovering returns the tooltip to invisible state
+     */
     it('Hoving over information button makes info appear', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));
@@ -80,6 +105,13 @@ describe('PolyLinerOptionsSection', () => {
         expect(tip).toHaveClass('opacity-0');
     });
 
+    /**
+     * Test: Poly liner spec dropdown selection
+     * Verifies that:
+     * - After enabling poly liner, the spec dropdown appears
+     * - The initial value is empty
+     * - Selecting "10mm" updates the value to "10"
+     */
     it('Selecting different poly liner spec', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));

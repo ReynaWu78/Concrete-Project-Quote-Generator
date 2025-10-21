@@ -17,6 +17,10 @@ type FormValues = {
   }[];
 }
 
+/**
+ * Test harness component that wraps ProjectGeometrySection with necessary form context.
+ * Uses useFieldArray to handle dynamic shape arrays.
+ */
 function Harness({
     defaultValues,
 }: {
@@ -58,12 +62,24 @@ function Harness({
     );
 }
 
+/**
+ * Test suite for the Project Geometry Section component.
+ * Tests the functionality of shape selection, dimension inputs, dynamic shape management,
+ * and visual diagram rendering for various geometric shapes (Square, Rectangle, Circle,
+ * Parallelogram, Trapezium, Hexagon, Octagon).
+ */
 describe('ProjectGeometrySection', () => {
     beforeEach(() => {
         render(<Harness />);
     })
 
-
+    /**
+     * Test: Square shape selection and diagram rendering
+     * Verifies that:
+     * - The "Shape Type" dropdown is present
+     * - Selecting "Square" displays the square diagram
+     * - The SVG rect element has correct positioning (x="50")
+     */
     it('Square appears with the icon', async () => {
         expect(screen.getByText(/Shape Type/i)).toBeInTheDocument();
 
@@ -78,6 +94,12 @@ describe('ProjectGeometrySection', () => {
         expect(rect).toHaveAttribute('x', "50");
     });
 
+    /**
+     * Test: Shape type dropdown selection
+     * Verifies that:
+     * - The dropdown initially has an empty value
+     * - Selecting "Square" updates the value correctly
+     */
     it('Modifying Shape types', async () => {
         const user = userEvent.setup();
         const combo = screen.getByRole('combobox');
@@ -87,6 +109,16 @@ describe('ProjectGeometrySection', () => {
         expect(combo).toHaveValue("Square");
     });
 
+    /**
+     * Test: Square dimension input functionality
+     * Verifies that:
+     * - The dimension input (spinbutton) exists
+     * - The initial value is empty
+     * - Typing '1' updates the value correctly
+     * - Negative values can be entered (validation currently not working)
+     *
+     * Note: Validation assertion is commented out - may only work in E2E tests
+     */
     it('Modifying square dimensions', async () => {
         const user = userEvent.setup();
         const spin = screen.getByRole('spinbutton');
@@ -102,6 +134,13 @@ describe('ProjectGeometrySection', () => {
         //expect(screen.getByText(/Dimension must be a positive number./i)).toBeInTheDocument();
     })
 
+    /**
+     * Test: Adding multiple shapes dynamically
+     * Verifies that:
+     * - The "Add another shape" button exists
+     * - Clicking the button creates a second shape section
+     * - The new section is labeled "Shape 2"
+     */
     it('Clicking on Add another shape adds another section', async () => {
         const user = userEvent.setup();
         const button = screen.getByRole('button');
@@ -113,6 +152,18 @@ describe('ProjectGeometrySection', () => {
         expect(screen.getByText(/Shape 2/i)).toBeInTheDocument();
     });
 
+    /**
+     * Test: Newly added shape section functionality
+     * Verifies that:
+     * - After clicking "Add another shape", the second section appears
+     * - The second dropdown has an empty initial value
+     * - Selecting "Square" in the second dropdown works correctly
+     * - The second dimension input has an empty initial value
+     * - Typing '1' in the second input updates the value
+     * - Negative values can be entered (validation currently not working)
+     *
+     * Note: Validation assertion is commented out - may only work in E2E tests
+     */
     it('The new added shape section is valid', async () => {
         const user = userEvent.setup();
         const button = screen.getByRole('button');
@@ -136,6 +187,15 @@ describe('ProjectGeometrySection', () => {
         //expect(screen.getByText(/Dimension must be a positive number./i)).toBeInTheDocument();
     })
 
+    /**
+     * Test: Removing dynamically added shapes
+     * Verifies that:
+     * - The "Add another shape" button exists initially
+     * - After adding a second shape, the button disappears
+     * - "Remove shape" buttons appear for the shapes
+     * - Clicking the first "Remove shape" button removes that shape
+     * - The "Add another shape" button reappears after removal
+     */
     it('Clicking on remove shape gets rid of the extra option', async () => {
         const user = userEvent.setup();
         let button = screen.getByRole('button', { name: /add another shape/i});
@@ -157,6 +217,14 @@ describe('ProjectGeometrySection', () => {
     });
 
 
+    /**
+     * Test: Rectangle shape selection and diagram rendering
+     * Verifies that:
+     * - Selecting "Rectangle" updates the dropdown value
+     * - The rectangle diagram is displayed
+     * - The SVG rect element has correct positioning (x="50")
+     * - The first dimension input has placeholder "Length side 1"
+     */
     it('Validating Rectangle dimensions and icon', async () => {
         const user = userEvent.setup();
         const combo = screen.getByRole('combobox');
@@ -174,6 +242,14 @@ describe('ProjectGeometrySection', () => {
         expect(spin[0]).toHaveAttribute('placeholder', 'Length side 1');
     })
 
+    /**
+     * Test: Circle shape selection and diagram rendering
+     * Verifies that:
+     * - Selecting "Circle" updates the dropdown value
+     * - The circle diagram is displayed
+     * - The SVG circle element has correct center position (cx="100")
+     * - The dimension input has placeholder "Radius of circle"
+     */
     it('Validating Circle dimensions and icon', async () => {
         const user = userEvent.setup();
         const combo = screen.getByRole('combobox');
@@ -191,6 +267,14 @@ describe('ProjectGeometrySection', () => {
         expect(spins).toHaveAttribute('placeholder', 'Radius of circle');
     })
 
+    /**
+     * Test: Parallelogram shape selection and diagram rendering
+     * Verifies that:
+     * - Selecting "Parallelogram" updates the dropdown value
+     * - The parallelogram diagram is displayed
+     * - The SVG line element has correct positioning (x1="100")
+     * - The first dimension input has placeholder "Length horizontal side"
+     */
     it('Validating Parallelogram dimensions and icon', async () => {
         const user = userEvent.setup();
         const combo = screen.getByRole('combobox');
@@ -208,6 +292,14 @@ describe('ProjectGeometrySection', () => {
         expect(spins[0]).toHaveAttribute('placeholder', 'Length horizontal side');
     })
 
+    /**
+     * Test: Trapezium shape selection and diagram rendering
+     * Verifies that:
+     * - Selecting "Trapezium" updates the dropdown value
+     * - The trapezium diagram is displayed
+     * - The SVG line element has correct positioning (y1="150")
+     * - The first dimension input has placeholder "Length long horizontal"
+     */
     it('Validating Trapezium dimensions and icon', async () => {
         const user = userEvent.setup();
         const combo = screen.getByRole('combobox');
@@ -225,6 +317,14 @@ describe('ProjectGeometrySection', () => {
         expect(spins[0]).toHaveAttribute('placeholder', 'Length long horizontal');
     })
 
+    /**
+     * Test: Hexagon shape selection and diagram rendering
+     * Verifies that:
+     * - Selecting "Hexagon" updates the dropdown value
+     * - The hexagon diagram is displayed
+     * - The SVG line element has correct positioning (y1="204")
+     * - The dimension input has placeholder "Length of any side"
+     */
     it('Validating Hexagon dimensions and icon', async () => {
         const user = userEvent.setup();
         const combo = screen.getByRole('combobox');
@@ -242,6 +342,14 @@ describe('ProjectGeometrySection', () => {
         expect(spins).toHaveAttribute('placeholder', 'Length of any side');
     })
 
+    /**
+     * Test: Octagon shape selection and diagram rendering
+     * Verifies that:
+     * - Selecting "Octagon" updates the dropdown value
+     * - The octagon diagram is displayed
+     * - The SVG line element has correct positioning (y1="15")
+     * - The dimension input has placeholder "Length of any side"
+     */
     it('Validating Octagon dimensions and icon', async () => {
         const user = userEvent.setup();
         const combo = screen.getByRole('combobox');

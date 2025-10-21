@@ -37,19 +37,38 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * Test suite for the Slab Options Section component.
+ * Tests the functionality of slab-related options including pump requirements,
+ * thickness input, steel reinforcement, and concrete specifications.
+ */
 describe('SlabOptionsSection', () => {
   beforeEach(() => {
     render(<WithFormProvider><SlabOptionsSection /></WithFormProvider>);
   })
-  
+
+  /**
+   * Test: Component renders correctly
+   * Verifies that the "Slab Options" heading is present in the document.
+   */
   it('render my component', () => {
     expect(screen.getByText('Slab Options')).toBeInTheDocument();
   });
 
+  /**
+   * Test: Pump required checkbox exists and is initially unchecked
+   * Verifies the pump required checkbox is rendered in an unchecked state.
+   */
   it('Checking the Slab - pump required checkbox exists', () => {
     expect(screen.getByRole('checkbox', {name: /pump required/i})).not.toBeChecked();
   });
 
+  /**
+   * Test: Pump required checkbox can be toggled
+   * Verifies that:
+   * - The checkbox starts in an unchecked state
+   * - Clicking the checkbox toggles it to checked
+   */
   it('Clicking and unclicking the pump required checkbox exists', async () =>{
     const user = userEvent.setup();
     const checkbox = screen.getByRole('checkbox', { name: /pump required/i });
@@ -58,6 +77,14 @@ describe('SlabOptionsSection', () => {
     expect(checkbox).toBeChecked();
   });
 
+  /**
+   * Test: Information tooltip visibility on hover
+   * Verifies that:
+   * - The tooltip text about concrete pump exists
+   * - The tooltip is initially invisible (opacity-0)
+   * - Hovering over the info icon makes the tooltip visible
+   * - Unhovering returns the tooltip to invisible state
+   */
   it('Hovering over the information button appears', async () => {
     const user = userEvent.setup();
     const tip = screen.getByText(/A concrete pump delivers concrete/i);
@@ -79,6 +106,16 @@ describe('SlabOptionsSection', () => {
     expect(tip).toHaveClass('opacity-0');
   });
 
+  /**
+   * Test: Slab thickness input field functionality
+   * Verifies that:
+   * - The number input (spinbutton) exists
+   * - The initial value is 100
+   * - The input can be cleared
+   * - Negative values can be entered (validation tests are currently broken/commented out)
+   *
+   * Note: This test has commented-out validation assertions that need to be fixed
+   */
   it('Modifying the slab thickness', async () => {
     // Broken test due to errors not showing up
     const user = userEvent.setup();
@@ -98,6 +135,12 @@ describe('SlabOptionsSection', () => {
     //expect(screen.getByText(/Thickness must be a positive number./i));
   });
 
+  /**
+   * Test: Slab steel checkbox functionality
+   * Verifies that:
+   * - The slab steel checkbox starts unchecked
+   * - Clicking the checkbox toggles it to checked
+   */
   it('Modifying slab steel', async () => {
     const user = userEvent.setup();
     const checkbox = screen.getByRole('checkbox', { name: /slab steel/i });
@@ -106,6 +149,12 @@ describe('SlabOptionsSection', () => {
     expect(checkbox).toBeChecked();
   });
 
+  /**
+   * Test: Concrete spec dropdown selection
+   * Verifies that:
+   * - The dropdown initially has value "N25"
+   * - Selecting "N32" updates the value correctly
+   */
   it('Modifying slab concrete spec', async () => {
     const user = userEvent.setup();
     const combo = screen.getByRole('combobox', { name: /slab concrete spec/i});
