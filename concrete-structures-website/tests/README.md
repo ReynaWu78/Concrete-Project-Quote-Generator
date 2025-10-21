@@ -8,7 +8,6 @@ PAYLOAD_ADMIN_EMAIL=LOGIN_EMAIL
 PAYLOAD_ADMIN_PASSWORD=LOGIN_PASSWORD
 ```
 
-
 # Packages to install (I believe this is everything)
 
 npm i -D @playwright/test dotenv
@@ -30,3 +29,7 @@ npm run test:e2e
 
 # Coverage
 npx vitest run --coverage
+
+# Notes on testing the database
+On line 57 in collections/DefaultValues.ts uncomment out that line and it will fix all our issues, this also makes the whole dotenv thing redundant but at this point
+I am unwilling to revert my inconvenient changes.

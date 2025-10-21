@@ -10,3 +10,4 @@ concrete-structures-website/.env.test
 pnpm-lock.yaml
 concrete-structures-website/pnpm-lock.yaml
 concrete-structures-website/coverage
+concrete-structures-website/storageState.json

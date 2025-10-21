@@ -1,11 +1,12 @@
 import { chromium, FullConfig } from '@playwright/test';
-import * as dotenv from 'dotenv';
-dotenv.config({ path: '.env.test' });
+import * as dotenv from 'dotenv'
+dotenv.config({path: '.env.test'});
 
 export default async function globalSetup(config: FullConfig) {
-  const { baseURL } = config.projects[0].use;
+  const baseURL = (config.projects?.[0]?.use as any)?.baseURL ?? 'http://localhost:3000';
   const browser = await chromium.launch();
-  const page = await browser.newPage();
+  const context = await browser.newContext({ baseURL })
+  const page = await context.newPage();
 
   // Go to Payload admin login
   await page.goto(`${baseURL}/admin/login`);
@@ -14,8 +15,14 @@ export default async function globalSetup(config: FullConfig) {
   await page.getByLabel(/password/i).fill(process.env.PAYLOAD_ADMIN_PASSWORD!);
   await page.getByRole('button', {name: 'Login'}).click();
 
-  // Confirm we’re in (adjust selector to something visible post-login)
- //await page.getByText(/Default Values/i).waitFor();
+  await page.waitForURL('**/admin**', {waitUntil: 'networkidle'});
+
+  await page.getByText("Default Values");
+
+  const cookies = await context.cookies();
+  if (!cookies.length) {
+    throw new Error('No cookies after login - check selectors, baseURL, or auth flow')
+  }
 
   // Save session for all tests
   await page.context().storageState({ path: 'storageState.json' });
