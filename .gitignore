@@ -9,3 +9,4 @@ node_modules
 concrete-structures-website/.env.test
 pnpm-lock.yaml
 concrete-structures-website/pnpm-lock.yaml
+concrete-structures-website/coverage
