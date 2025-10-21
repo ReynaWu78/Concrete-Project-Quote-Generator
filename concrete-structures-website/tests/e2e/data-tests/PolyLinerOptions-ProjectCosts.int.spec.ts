@@ -21,7 +21,7 @@ test.describe('Modifying poly liner options checking to verify project costs', (
 
         //Check default
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
-    })
+    });
 
     test('Check Poly Liner, select 10 mm', async ({ page }) => {
         //Unavoidable test setup
