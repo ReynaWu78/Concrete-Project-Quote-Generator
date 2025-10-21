@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 // npx playwright test tests/e2e/data-tests/ProjectType-ProjectCosts.int.spec.ts
 
-test.describe('Project types checking against modifications to project costs', () => {
+test.describe('Modifying Project types to verify project costs', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("http://localhost:3000");
     });
