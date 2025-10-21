@@ -1,4 +1,15 @@
 {
-  "cookies": [],
+  "cookies": [
+    {
+      "name": "payload-token",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiY29sbGVjdGlvbiI6InVzZXJzIiwiZW1haWwiOiJ0aGluZ0BnbWFpbC5jb20iLCJzaWQiOiJiYzBkYTU5My1jYmQ1LTQ3MmEtOWYyMy03OWVkZmIxMzNjZDYiLCJpYXQiOjE3NjEwNDcxMjMsImV4cCI6MTc2MTA1NDMyM30.JTNTGiVlJ650HE0gWkb7i6MJkra5XUoh4MyhGqbMko0",
+      "domain": "localhost",
+      "path": "/",
+      "expires": 1761054323.25891,
+      "httpOnly": true,
+      "secure": false,
+      "sameSite": "Lax"
+    }
+  ],
   "origins": []
 }
