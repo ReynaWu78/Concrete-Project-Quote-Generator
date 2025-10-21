@@ -124,35 +124,65 @@ function makePayload(overrides: Partial<Payload> = {}): Payload {
   };
 }
 
+/**
+ * Test suite for geometry calculation helper functions.
+ * Tests area and perimeter calculations for various shapes including Rectangle,
+ * Circle, Square, and Trapezium.
+ */
 test.describe("Geometry helpers", () => {
-  // Tests that area of a rectangle is calculated correctly
+  /**
+   * Test: Rectangle area calculation
+   * Verifies that a 2000mm x 3000mm rectangle has an area of 6,000,000 mm²
+   */
   test("calculateArea - Rectangle 2000x3000 (mm) => 6,000,000 (mm^2)", () => {
     expect(calculateArea(ShapeType.Rectangle, [2000, 3000])).toBe(6_000_000);
   });
 
-  // Testing rectangle perimeter
+  /**
+   * Test: Rectangle perimeter calculation
+   * Verifies that a 2000mm x 3000mm rectangle has a perimeter of 10000mm
+   */
   test("calculatePerimeter - Rectangle", () => {
     expect(calculatePerimeter(ShapeType.Rectangle, [2000, 3000])).toBe(10000);
   });
 
-  // Tests that perimeter of a circle matches valid formulae
+  /**
+   * Test: Circle perimeter calculation
+   * Verifies that a circle with radius 1000mm has a perimeter of 2πr (approximately 6283.19mm)
+   */
   test("calculatePerimeter - Circle r=1000 (mm)", () => {
     const p = calculatePerimeter(ShapeType.Circle, [1000]);
     expect(p).toBeCloseTo(2 * Math.PI * 1000, 6);
   });
 
-  // Testing circle area function
+  /**
+   * Test: Circle area calculation
+   * Verifies that a circle with radius 1000mm has an area of πr² (approximately 3,141,593 mm²)
+   */
   test("calculateArea - Circle r=1000 (mm)", () => {
     const p = calculateArea(ShapeType.Circle, [1000]);
     expect(p).toBeCloseTo( Math.PI * 1000 * 1000, 6);
   });
 
-  // Tests both area and perimeter of a square are correct
+  /**
+   * Test: Square area and perimeter calculation
+   * Verifies that a square with side 2000mm has:
+   * - Area: 4,000,000 mm²
+   * - Perimeter: 8000mm
+   */
   test("calculateArea/Perimeter - Square side=2000 (mm)", () => {
     expect(calculateArea(ShapeType.Square, [2000])).toBe(4_000_000);
     expect(calculatePerimeter(ShapeType.Square, [2000])).toBe(8000);
   });
-  // Tests trapezium area formula  and perimeter are valid
+  /**
+   * Test: Trapezium area and perimeter calculation
+   * Verifies that:
+   * - Area formula: ((a+b)/2) * height
+   * - Perimeter: sum of all sides
+   * For dimensions [3000, 2000, 1500, 1500, 1000]:
+   * - Area: 2,500,000 mm²
+   * - Perimeter: 8000mm
+   */
   test("Trapezium area uses ((a+b)/2)*height, perimeter sums all sides", () => {
     const area = calculateArea(ShapeType.Trapezium, [3000, 2000, 1500, 1500, 1000]); // (3000+2000)/2*1000 = 2,500,000
     const perim = calculatePerimeter(ShapeType.Trapezium, [3000, 2000, 1500, 1500, 1000]); // 3000+2000+1500+1500 = 8000
@@ -163,15 +193,31 @@ test.describe("Geometry helpers", () => {
 });
 
 
+/**
+ * Test suite for individual cost calculation functions.
+ * Tests various cost calculations including formwork, poly liner, steel mesh,
+ * bar chairs, concrete, pumps, finishes, and footings components.
+ * Most cost functions follow the pattern: max(minimum, rate * quantity).
+ */
 test.describe("Cost functions (unit)", () => {
-  // Tests formwork cost uses rate * perimeter but respects minimum
+  /**
+   * Test: Formwork cost calculation
+   * Verifies that formwork cost is calculated as max(minimum, rate * perimeter_in_meters)
+   * For perimeter 10m, rate $50, minimum $400: result should be $500
+   */
   test("Formwork cost = max(min, rate * perimeter_m)", () => {
     const payload = makePayload();
     // perimeter 10 m, rate 50 => 500 vs min 400 => 500
     expect(calculateFormworkCost(10, payload)).toBe(500);
   });
 
-  // Tests poly liner cost: -1 disables cost, otherwise uses max(min, area*rate)
+  /**
+   * Test: Poly liner cost calculation
+   * Verifies that:
+   * - Cost of -1 disables the calculation (returns 0)
+   * - Otherwise calculates max(minimum, area * rate)
+   * For area 20m², rate $5, minimum $80: result should be $100
+   */
   test("Polyliner cost: -1 means ignore (0), otherwise max(min, area*rate)", () => {
     let payload = makePayload({ costs: { polyLiner: -1 } });
     expect(calculatePolylinerCost(20, payload)).toBe(0);
@@ -180,7 +226,13 @@ test.describe("Cost functions (unit)", () => {
     expect(calculatePolylinerCost(20, payload)).toBe(100);
   });
 
-  // Tests slab steel (square mesh) cost: max(min, area*rate)
+  /**
+   * Test: Square mesh (slab steel) cost calculation
+   * Verifies that:
+   * - Cost of -1 disables the calculation (returns 0)
+   * - Otherwise calculates max(minimum, area * rate)
+   * For area 20m², rate $12, minimum $300: result should be $300 (minimum applies)
+   */
   test("Square mesh cost: -1 => 0; else max(min, area*rate)", () => {
     let payload = makePayload({ costs: { slabSteel: -1 } });
     expect(calculateSquareMeshCost(20, payload)).toBe(0);
@@ -189,7 +241,13 @@ test.describe("Cost functions (unit)", () => {
     expect(calculateSquareMeshCost(20, payload)).toBe(300);
   });
 
-  // Tests bar chair cost: -1 disables, otherwise max(min, area*rate)
+  /**
+   * Test: Bar chair cost calculation
+   * Verifies that:
+   * - Cost of -1 disables the calculation (returns 0)
+   * - Otherwise calculates max(minimum, area * rate)
+   * For area 20m², rate $2, minimum $50: result should be $50 (minimum applies)
+   */
   test("Bar chair cost: -1 => 0; else max(min, area*rate)", () => {
     let payload = makePayload({ costs: { barChairs: -1 } });
     expect(calculateBarChairCost(20, payload)).toBe(0);
@@ -198,7 +256,11 @@ test.describe("Cost functions (unit)", () => {
     expect(calculateBarChairCost(20, payload)).toBe(50);
   });
 
-  // Tests concrete pump cost: takes max of given cost and minimum
+  /**
+   * Test: Concrete pump cost calculation
+   * Verifies that the cost is max(costs.slabConcretePump, minimums.slabConcretePump)
+   * For cost $300, minimum $250: result should be $300
+   */
   test("Concrete pump: max(costs.slabConcretePump, minimums.slabConcretePump)", () => {
     const payload = makePayload({
       costs: { slabConcretePump: 300 },
@@ -207,21 +269,35 @@ test.describe("Cost functions (unit)", () => {
     expect(calculateConcretePumpCost(payload)).toBe(300);
   });
 
-  // Tests slab concrete cost: max(min, volume*rate)
+  /**
+   * Test: Slab concrete cost calculation
+   * Verifies that the cost is max(minimum, volume * rate)
+   * For volume 2m³, rate $200, minimum $500: result should be $500 (minimum applies)
+   */
   test("Concrete cost = max(min, volume*rate)", () => {
     const payload = makePayload();
     // volume=2, rate=200 => 400 vs min 500 => 500
     expect(calculateConcreteCost(2, payload)).toBe(500);
   });
 
-  // Tests concrete finishing cost: max(min, area*rate)
+  /**
+   * Test: Concrete finish cost calculation
+   * Verifies that the cost is max(minimum, area * rate)
+   * For area 12m², rate $15, minimum $100: result should be $180
+   */
   test("Concrete finish cost = max(min, area*rate)", () => {
     const payload = makePayload();
     // 12 m^2 * 15 = 180 vs min 100 => 180
     expect(calculateConcreteFinishCost(12, payload)).toBe(180);
   });
 
-  // Tests coloured concrete cost: applies only if coloured option is true
+  /**
+   * Test: Coloured concrete cost calculation
+   * Verifies that:
+   * - Cost is 0 if colouredConcrete option is false
+   * - Otherwise calculates max(minimum, area * rate)
+   * For area 12m², rate $30, minimum $0: result should be $360
+   */
   test("Concrete colour cost: applies only if colouredConcrete=true", () => {
     let payload = makePayload({ cosmeticOptions: { colouredConcrete: false } });
     expect(calculateConcreteColourCost(12, payload)).toBe(0);
@@ -231,20 +307,34 @@ test.describe("Cost functions (unit)", () => {
     expect(calculateConcreteColourCost(12, payload)).toBe(360);
   });
 
-  // Tests footings formwork uses double the slab perimeter
+  /**
+   * Test: Footings formwork cost calculation
+   * Verifies that footings formwork uses double the slab perimeter
+   * For slab perimeter 14m, formwork rate $50, minimum $400: result should be $1400
+   */
   test("Footings formwork cost uses double slab perimeter", () => {
     const payload = makePayload(); // formwork=50, min=400
     // slabPerimeterDouble = 2 * 14 = 28; 28*50=1400 vs min 400 => 1400
     expect(calculateFootingsFormworkCost(14, payload)).toBe(1400);
   });
 
-  // Tests footings concrete pump cost: max of rate and minimum
+  /**
+   * Test: Footings concrete pump cost calculation
+   * Verifies that the cost is max(costs.footingsConcretePump, minimums.footingsConcretePump)
+   * For cost $150, minimum $120: result should be $150
+   */
   test("Footings concrete pump: max(costs, min)", () => {
     const payload = makePayload(); // 150 vs min 120 => 150
     expect(calculateFootingsConcretePumpCost(payload)).toBe(150);
   });
 
-  // Tests footings steel cost is 0 if footings not required, else max(min, perimeter*rate)
+  /**
+   * Test: Footings steel cost calculation
+   * Verifies that:
+   * - Cost is 0 if footingsRequired is false
+   * - Otherwise calculates max(minimum, perimeter * rate)
+   * For perimeter 14m, rate $10, minimum $100: result should be $140
+   */
   test("Footings steel cost: requires footingsRequired=true, else 0", () => {
     let payload = makePayload({ footingsOptions: { footingsRequired: false } });
     expect(calculateFootingsSteelCost(14, payload)).toBe(0);
@@ -254,7 +344,15 @@ test.describe("Cost functions (unit)", () => {
     expect(calculateFootingsSteelCost(14, payload)).toBe(140);
   });
  
-  // Tests footings bar chair rules: disabled with -1, else area-based calculation with min
+  /**
+   * Test: Footings steel bar-chair cost calculation
+   * Verifies that:
+   * - Cost is 0 if footingsRequired is false
+   * - Cost is 0 if costs.barChairs is -1
+   * - Cost is 0 if minimums.barChairs is -1
+   * - Otherwise calculates: area = perimeter * (width/1000), cost = max(minimum, area * rate)
+   * For perimeter 14m, width 300mm, rate $2, minimum $50: result should be $50 (minimum applies)
+   */
   test("Footings steel bar-chair cost rules", () => {
  
     expect(
@@ -277,7 +375,11 @@ test.describe("Cost functions (unit)", () => {
     expect(calculateFootingsSteelBarChairCost(14, makePayload())).toBe(50);
   });
 
-  // Tests footings concrete supply cost: perimeter * width * depth, respecting minimum
+  /**
+   * Test: Footings concrete supply cost calculation
+   * Verifies that: cost = max(minimum, perimeter * (width/1000) * (depth/1000) * rate)
+   * For perimeter 14m, width 300mm, depth 400mm, rate $90, minimum $100: result should be $151.2
+   */
   test("Footings concrete supply cost: max(min, perimeter*(w/1000)*(d/1000)*rate)", () => {
   const payload = makePayload();
   // 14 * 0.3 * 0.4 = 1.68 * 90 = 151.2, min=100 => result=151.2
@@ -285,8 +387,21 @@ test.describe("Cost functions (unit)", () => {
 });
 });
 
+/**
+ * Test suite for end-to-end cost calculation integration tests.
+ * Tests the full calculateCost() function with realistic payloads combining
+ * all cost components (geometry, materials, pumps, finishes, footings).
+ */
 test.describe("Integration: calculateCost()", () => {
-  // Tests a full end-to-end calculation on a realistic payload with all components
+  /**
+   * Test: Full end-to-end cost calculation
+   * Verifies that calculateCost() correctly combines all cost components for:
+   * - Rectangle 4m x 3m (area 12m², perimeter 14m)
+   * - Slab thickness 100mm (volume 1.2m³)
+   * - Coloured concrete enabled
+   * - Footings required (width 300mm, depth 400mm)
+   * Expected total: $4361.2
+   */
   test("End-to-end on a realistic payload", async () => {
     const payload = makePayload({
       // geometry: one rectangle 4m x 3m => area 12 m^2, perimeter 14 m
@@ -305,6 +420,12 @@ test.describe("Integration: calculateCost()", () => {
     expect(total).toBeCloseTo(4361.2, 2);
   });
 
+  /**
+   * Test: Honors -1 ignore flags
+   * Verifies that setting costs to -1 disables those cost components
+   * Tests with polyLiner, slabSteel, and barChairs set to -1
+   * Expects total to be less than baseline $4310 due to disabled components
+   */
   test("Honors -1 ignore flags where applicable", async () => {
     const payload = makePayload({
       costs: {

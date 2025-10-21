@@ -3,14 +3,30 @@ import { test, expect } from "@playwright/test"
 // To test
 // npx playwright test tests/e2e/-costs-int/SlabOptions_Costs.int.spec.ts
 
-//Note that slab pump appears in cost regardless of selection - from model 
+//Note that slab pump appears in cost regardless of selection - from model
 
-//This is checking the correct values appear for various costs
+/**
+ * Integration test suite for slab options and their associated costs.
+ * Tests that the correct cost fields (unit costs and minimums) appear based on
+ * whether slab steel is selected. When slab steel is not selected, its cost
+ * fields should not appear in the costs section.
+ *
+ * Note: Slab pump appears in costs regardless of selection - this behavior
+ * comes from the underlying Excel model.
+ */
 test.describe('Integration testing poly liner specs - costs', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Slab steel costs hidden when not selected
+     * Verifies that:
+     * - When slab steel is NOT selected, slab steel cost fields do not appear
+     * - Both unit costs and minimum costs are properly hidden
+     *
+     * Test flow: Navigate to form → Select square shape → Select surface finish → Verify cost fields absent
+     */
     test('Check that Slab steel does not appear when not checked', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -28,6 +44,15 @@ test.describe('Integration testing poly liner specs - costs', () => {
         await expect(page.locator('input[name="minimums.slabSteel"]')).toHaveCount(0);
     });
 
+    /**
+     * Test: Slab steel costs appear with correct defaults when selected
+     * Verifies that:
+     * - When slab steel IS selected, slab steel cost fields appear
+     * - Slab steel unit cost is $2/m²
+     * - Slab steel minimum cost is $53
+     *
+     * Test flow: Navigate to form → Select square shape → Select surface finish → Enable slab steel → Verify costs
+     */
     test('Check that Slab steel appears and has the correct values when checked', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();

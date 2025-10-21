@@ -41,15 +41,32 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
     );
 }
 
+/**
+ * Test suite for the Footings Options Section component.
+ * Tests the functionality of footings-related options including footings requirement,
+ * pump needs, width/depth dimensions, steel reinforcement, and concrete specifications.
+ */
 describe('FootingsOptionsSection', () => {
     beforeEach(() => {
         render(<WithFormProvider><FootingsOptionsSection /></WithFormProvider>);
     });
 
+    /**
+     * Test: Component renders correctly
+     * Verifies that the "Footings Options" heading is present in the document.
+     */
     it('It renders', () => {
         expect(screen.getByText('Footings Options')).toBeInTheDocument();
     });
 
+    /**
+     * Test: Footings information tooltip visibility
+     * Verifies that:
+     * - After enabling footings, the tooltip about footings appears
+     * - The tooltip is initially invisible (opacity-0)
+     * - Hovering over the info icon makes the tooltip visible
+     * - Unhovering returns the tooltip to invisible state
+     */
     it('Checking the footings information appears', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));
@@ -73,6 +90,14 @@ describe('FootingsOptionsSection', () => {
         expect(tip).toHaveClass('opacity-0');
     });
 
+    /**
+     * Test: Footings required checkbox reveals additional fields
+     * Verifies that:
+     * - The checkbox starts unchecked
+     * - Additional footing fields are not visible initially
+     * - Clicking the checkbox toggles it to checked
+     * - The "Footings - Pump Required" field appears after checking
+     */
     it('Check clicking footings required makes the information appear', async () => {
         const user = userEvent.setup();
         const checkbox = screen.getByRole('checkbox');
@@ -88,6 +113,13 @@ describe('FootingsOptionsSection', () => {
         expect(text).toBeInTheDocument();
     });
 
+    /**
+     * Test: Footings pump required checkbox functionality
+     * Verifies that:
+     * - After enabling footings, the pump checkbox appears
+     * - The pump checkbox starts unchecked
+     * - Clicking the pump checkbox toggles it to checked
+     */
     it('Checking pump requirements', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));
@@ -101,6 +133,14 @@ describe('FootingsOptionsSection', () => {
         expect(checkbox).toBeChecked();
     });
 
+    /**
+     * Test: Footing pump information tooltip visibility
+     * Verifies that:
+     * - After enabling footings, the pump tooltip exists
+     * - The tooltip is initially invisible (opacity-0)
+     * - Hovering over the second info icon makes the tooltip visible
+     * - Unhovering returns the tooltip to invisible state
+     */
     it('Footing pump info appears', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));
@@ -124,6 +164,17 @@ describe('FootingsOptionsSection', () => {
         expect(tip).toHaveClass('opacity-0');
     });
 
+    /**
+     * Test: Footings width input field functionality
+     * Verifies that:
+     * - After enabling footings, the width input appears
+     * - The initial value is 0
+     * - The input can be cleared (validation tests are commented out)
+     * - Typing '10' updates the value to 10
+     * - Negative values can be entered (validation currently not working)
+     *
+     * Note: Validation assertions are commented out and need to be fixed
+     */
     it('Checking Footings width', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));
@@ -143,6 +194,17 @@ describe('FootingsOptionsSection', () => {
         //expect(screen.getByText(/Thickness must be a positive number./i));
     });
 
+    /**
+     * Test: Footings depth input field functionality
+     * Verifies that:
+     * - After enabling footings, the depth input appears
+     * - The initial value is 0
+     * - The input can be cleared (validation tests are commented out)
+     * - Typing '10' updates the value to 10
+     * - Negative values can be entered (validation currently not working)
+     *
+     * Note: Validation assertions are commented out and need to be fixed
+     */
     it('Checking Footing depth', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));
@@ -162,6 +224,13 @@ describe('FootingsOptionsSection', () => {
         //expect(screen.getByText(/Thickness must be a positive number./i));
     });
 
+    /**
+     * Test: Footings steel checkbox functionality
+     * Verifies that:
+     * - After enabling footings, the steel (trench mesh) checkbox appears
+     * - The checkbox starts unchecked
+     * - Clicking the checkbox toggles it to checked
+     */
     it('Checking footing steel', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));
@@ -175,6 +244,14 @@ describe('FootingsOptionsSection', () => {
         expect(checkbox).toBeChecked();
     });
 
+    /**
+     * Test: Footing steel information tooltip visibility
+     * Verifies that:
+     * - After enabling footings, the steel tooltip exists
+     * - The tooltip is initially invisible (opacity-0)
+     * - Hovering over the third info icon makes the tooltip visible
+     * - Unhovering returns the tooltip to invisible state
+     */
     it('Footing steel info appears', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));
@@ -198,6 +275,13 @@ describe('FootingsOptionsSection', () => {
         expect(tip).toHaveClass('opacity-0');
     });
 
+    /**
+     * Test: Footings concrete spec dropdown selection
+     * Verifies that:
+     * - After enabling footings, the concrete spec dropdown appears
+     * - The initial value is "N25"
+     * - Selecting "N32" updates the value correctly
+     */
     it('Checking Footings Concrete spec', async () => {
         const user = userEvent.setup();
         await user.click(screen.getByRole('checkbox'));

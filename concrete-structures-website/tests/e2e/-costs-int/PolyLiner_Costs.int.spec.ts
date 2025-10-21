@@ -3,12 +3,25 @@ import { test, expect } from "@playwright/test"
 // To test
 // npx playwright test tests/e2e/-costs-int/PolyLiner_Costs.int.spec.ts
 
-//This is checking the correct values appear for various costs
+/**
+ * Integration test suite for poly liner options and their associated costs.
+ * Tests that the correct cost fields (unit costs and minimums) appear based on
+ * whether poly liner is selected and which specification (10mm or 15mm) is chosen.
+ * When poly liner is not selected, cost fields should not appear.
+ */
 test.describe('Integration testing poly liner specs - costs', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Poly liner costs hidden when not selected
+     * Verifies that:
+     * - When poly liner is NOT selected, poly liner cost fields do not appear
+     * - Both unit costs and minimum costs are properly hidden
+     *
+     * Test flow: Navigate to form → Select square shape → Select surface finish → Verify cost fields absent
+     */
     test('Check that poly liner does not appear when not checked', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -26,6 +39,15 @@ test.describe('Integration testing poly liner specs - costs', () => {
         await expect(page.locator('input[name="minimums.polyLiner"]')).toHaveCount(0);
     });
 
+    /**
+     * Test: Poly liner 10mm specification costs
+     * Verifies that:
+     * - When poly liner IS selected with 10mm specification, cost fields appear
+     * - Poly liner 10mm unit cost is $2/m²
+     * - Poly liner 10mm minimum cost is $51
+     *
+     * Test flow: Navigate to form → Select square shape → Select surface finish → Enable poly liner → Select 10mm spec → Verify costs
+     */
     test('Check that correct minimum and unit costs appear when poly liner selected with 10 mm spec', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -46,6 +68,15 @@ test.describe('Integration testing poly liner specs - costs', () => {
         await expect(page.locator('input[name="minimums.polyLiner"]')).toHaveValue("51");
     });
 
+    /**
+     * Test: Poly liner 15mm specification costs
+     * Verifies that:
+     * - When poly liner IS selected with 15mm specification, cost fields appear
+     * - Poly liner 15mm unit cost is $3/m²
+     * - Poly liner 15mm minimum cost is $52
+     *
+     * Test flow: Navigate to form → Select square shape → Select surface finish → Enable poly liner → Select 15mm spec → Verify costs
+     */
     test('Check that correct minimum and unit costs appear when poly liner selected with 15 mm spec', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
