@@ -39,7 +39,7 @@ export default function CostsSection() {
   const surfaceFinishWatch = watch("cosmeticOptions.surfaceFinish");
 
   return (
-    <div id="costs" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
+    <div id="costs" data-testid="costs" className="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
       <h3 className="font-semibold text-gray-700 text-lg mb-4">Costs</h3>
       
       <div className="grid grid-cols-4 gap-x-4 gap-y-3 items-start"> 
@@ -52,14 +52,14 @@ export default function CostsSection() {
         {/* --- Row for Formwork --- */}
         <label className="text-gray-700 self-center">Formwork</label>
         <span className="text-sm text-gray-600 self-center">$/lineal m</span>
-        <div>
+        <div data-testid="formwork-cost">
           <input
             type="number"
             step="any"
             aria-label="costs.formwork"
             {...register("costs.formwork", {
               required: "This field cannot be empty.",
-              min: { value: 0, message: "Cost must be a postive number." },
+              min: { value: 0, message: "Cost must be a positive number." },
             })}
             className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
               errors.costs?.formwork ? "border-red-500" : "border-gray-300"
@@ -78,7 +78,7 @@ export default function CostsSection() {
             aria-label="minimums.formwork"
             {...register("minimums.formwork", {
               required: "This field cannot be empty.",
-              min: { value: 0, message: "Cost must be a postive number." },
+              min: { value: 0, message: "Cost must be a positive number." },
             })}
             className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
               errors.minimums?.formwork ? "border-red-500" : "border-gray-300"
@@ -95,15 +95,15 @@ export default function CostsSection() {
         {polyLinerWatch && (
           <>
             <label className="text-gray-700 self-center">Poly Liner</label>
-            <span className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
-            <div>
+            <span  className="text-sm text-gray-600 self-center">$/m<sup>2</sup></span>
+            <div data-testid="poly-liner-cost">
               <input
                 type="number"
                 step="any"
                 aria-label="costs.polyliner"
                 {...register("costs.polyLiner", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.costs?.polyLiner ? "border-red-500" : "border-gray-300"
@@ -122,7 +122,7 @@ export default function CostsSection() {
                 aria-label="minimums.polyLiner"
                 {...register("minimums.polyLiner", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.minimums?.polyLiner ? "border-red-500" : "border-gray-300"
@@ -149,7 +149,7 @@ export default function CostsSection() {
                 aria-label="costs.slabSteel"
                 {...register("costs.slabSteel", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.costs?.slabSteel ? "border-red-500" : "border-gray-300"
@@ -168,7 +168,7 @@ export default function CostsSection() {
                 aria-label="minimums.slabSteel"
                 {...register("minimums.slabSteel", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.minimums?.slabSteel ? "border-red-500" : "border-gray-300"
@@ -195,7 +195,7 @@ export default function CostsSection() {
                 aria-label="costs.footingsSteel"
                 {...register("costs.footingsSteel", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.costs?.footingsSteel ? "border-red-500" : "border-gray-300"
@@ -214,7 +214,7 @@ export default function CostsSection() {
                 aria-label="minimums.footingsSteel"
                 {...register("minimums.footingsSteel", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.minimums?.footingsSteel ? "border-red-500" : "border-gray-300"
@@ -241,7 +241,7 @@ export default function CostsSection() {
                 aria-label="costs.barChairs"
                 {...register("costs.barChairs", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.costs?.barChairs ? "border-red-500" : "border-gray-300"
@@ -260,7 +260,7 @@ export default function CostsSection() {
                 aria-label="minimums.barChairs"
                 {...register("minimums.barChairs", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.minimums?.barChairs ? "border-red-500" : "border-gray-300"
@@ -285,7 +285,7 @@ export default function CostsSection() {
             aria-label="costs.slabConcrete"
             {...register("costs.slabConcrete", {
               required: "This field cannot be empty.",
-              min: { value: 0, message: "Cost must be a postive number." },
+              min: { value: 0, message: "Cost must be a positive number." },
             })}
             className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
               errors.costs?.slabConcrete ? "border-red-500" : "border-gray-300"
@@ -304,7 +304,7 @@ export default function CostsSection() {
             aria-label="minimums.slabConcrete"
             {...register("minimums.slabConcrete", {
               required: "This field cannot be empty.",
-              min: { value: 0, message: "Cost must be a postive number." },
+              min: { value: 0, message: "Cost must be a positive number." },
             })}
             className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
               errors.minimums?.slabConcrete ? "border-red-500" : "border-gray-300"
@@ -327,7 +327,7 @@ export default function CostsSection() {
             aria-label="costs.slabConcretePump"
             {...register("costs.slabConcretePump", {
               required: "This field cannot be empty.",
-              min: { value: 0, message: "Cost must be a postive number." },
+              min: { value: 0, message: "Cost must be a positive number." },
             })}
             className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
               errors.costs?.slabConcretePump ? "border-red-500" : "border-gray-300"
@@ -346,7 +346,7 @@ export default function CostsSection() {
             aria-label="minimums.slabConcretePump"
             {...register("minimums.slabConcretePump", {
               required: "This field cannot be empty.",
-              min: { value: 0, message: "Cost must be a postive number." },
+              min: { value: 0, message: "Cost must be a positive number." },
             })}
             className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
               errors.minimums?.slabConcretePump ? "border-red-500" : "border-gray-300"
@@ -371,7 +371,7 @@ export default function CostsSection() {
                 aria-label="costs.footingsConcrete"
                 {...register("costs.footingsConcrete", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.costs?.footingsConcrete ? "border-red-500" : "border-gray-300"
@@ -390,7 +390,7 @@ export default function CostsSection() {
                 aria-label="minimums.footingsConcrete"
                 {...register("minimums.footingsConcrete", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.minimums?.footingsConcrete ? "border-red-500" : "border-gray-300"
@@ -415,7 +415,7 @@ export default function CostsSection() {
             aria-label="costs.footingsConcretePump"
             {...register("costs.footingsConcretePump", {
               required: "This field cannot be empty.",
-              min: { value: 0, message: "Cost must be a postive number." },
+              min: { value: 0, message: "Cost must be a positive number." },
             })}
             className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
               errors.costs?.footingsConcretePump ? "border-red-500" : "border-gray-300"
@@ -434,7 +434,7 @@ export default function CostsSection() {
             aria-label="minimums.footingsConcretePump"
             {...register("minimums.footingsConcretePump", {
               required: "This field cannot be empty.",
-              min: { value: 0, message: "Cost must be a postive number." },
+              min: { value: 0, message: "Cost must be a positive number." },
             })}
             className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
               errors.minimums?.footingsConcretePump ? "border-red-500" : "border-gray-300"
@@ -459,7 +459,7 @@ export default function CostsSection() {
                 aria-label="costs.slabConcreteColoured"
                 {...register("costs.slabConcreteColoured", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.costs?.slabConcreteColoured ? "border-red-500" : "border-gray-300"
@@ -478,7 +478,7 @@ export default function CostsSection() {
                 aria-label="minimums.slabConcreteColoured"
                 {...register("minimums.slabConcreteColoured", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.minimums?.slabConcreteColoured ? "border-red-500" : "border-gray-300"
@@ -505,7 +505,7 @@ export default function CostsSection() {
                 aria-label="costs.slabConcreteFinish"
                 {...register("costs.slabConcreteFinish", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.costs?.slabConcreteFinish ? "border-red-500" : "border-gray-300"
@@ -524,7 +524,7 @@ export default function CostsSection() {
                 aria-label="minimums.slabConcreteFinish"
                 {...register("minimums.slabConcreteFinish", {
                   required: "This field cannot be empty.",
-                  min: { value: 0, message: "Cost must be a postive number." },
+                  min: { value: 0, message: "Cost must be a positive number." },
                 })}
                 className={`w-full p-2 border rounded-md focus:ring-2 focus:ring-blue-500 ${
                   errors.minimums?.slabConcreteFinish ? "border-red-500" : "border-gray-300"

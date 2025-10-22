@@ -28,17 +28,13 @@ test.describe("CalculatorForm dynamic dimensions validation", () => {
      * - Leaving a dimension field empty triggers error message
      * - Error message "This field cannot be empty." is displayed
      */
-    test("shows error when dimension is left empty", async ({ page }) => {
+    test("shows error when dimension is negative", async ({ page }) => {
 
       const shapeSelect = page.locator('select[name="shapes.0.shape"]');
+      await page.getByTestId('Project Geometry*').click();
       await shapeSelect.selectOption("Rectangle");
-  
-      const firstDimContainer = getDimensionContainer(page, 0);
-  
-      await firstDimContainer.locator("input").fill(""); // empty
-      await firstDimContainer.locator("input").blur();
-  
-      await expect(firstDimContainer.locator('text=This field cannot be empty.')).toBeVisible();
+      await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("-1");
+      await expect(page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator('text=Dimension must be a positive number.')).toBeVisible();
     });
   
     /**

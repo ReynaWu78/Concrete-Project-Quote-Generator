@@ -86,7 +86,7 @@ export default function FootingsOptionsSection() {
             Used in formwork and concrete volume calculations
           */}
           <label className="block">
-            <span className="block text-sm font-medium text-gray-700 mb-1">Footings Width (mm)</span>
+            <span data-testid="footingsOptions.footingsWidth" className="block text-sm font-medium text-gray-700 mb-1">Footings Width (mm)</span>
              <input
               type="number"
               step="any"
@@ -118,7 +118,7 @@ export default function FootingsOptionsSection() {
             Critical for structural stability calculations
           */}
           <label className="block">
-            <span className="block text-sm font-medium text-gray-700 mb-1">Footings Depth (mm)</span>
+            <span data-testid="footingsOptions.footingsDepth" className="block text-sm font-medium text-gray-700 mb-1">Footings Depth (mm)</span>
            <input
               type="number"
               step="any"
