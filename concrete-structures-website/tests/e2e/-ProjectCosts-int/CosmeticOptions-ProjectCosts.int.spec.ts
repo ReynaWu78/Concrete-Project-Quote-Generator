@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-// npx playwright test tests/e2e/data-tests/CosmeticOptions-ProjectCosts.int.spec.ts
+// npx playwright test tests/e2e/-ProjectCosts-int/CosmeticOptions-ProjectCosts.int.spec.ts
 
 test.describe('Modifying Cosmetic options checking to verify project costs', () => {
     test.beforeEach(async ({ page }) => {

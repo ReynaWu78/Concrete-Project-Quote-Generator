@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-// npx playwright test tests/e2e/data-tests/PolyLinerOptions-ProjectCosts.int.spec.ts
+// npx playwright test tests/e2e/-ProjectCosts-int/PolyLinerOptions-ProjectCosts.int.spec.ts
 
 test.describe('Modifying poly liner options checking to verify project costs', () => {
     test.beforeEach(async ({ page }) => {
