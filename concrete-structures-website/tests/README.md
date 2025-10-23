@@ -27,5 +27,5 @@ The commands for the integration tests are in the various files but to run them 
 
 npm run test:e2e
 
-# Coverage
+# Coverage - only applies to unit tests not the playwright tests
 npx vitest run --coverage

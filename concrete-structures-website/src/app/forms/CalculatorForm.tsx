@@ -319,6 +319,7 @@ export default function CalculatorForm() {
                       {/* Main Download Button */}
                       <button
                         type="button"
+                        data-testid="report"
                         onClick={() => setIsReportPopUpOpen(true)}
                         className="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg shadow hover:bg-blue-700 flex items-center gap-2"
                       >
