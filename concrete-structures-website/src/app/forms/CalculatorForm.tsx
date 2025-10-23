@@ -141,18 +141,17 @@ export default function CalculatorForm() {
             onSubmit={handleSubmit(onSubmit, onError)}
             className="w-full max-w-3xl mx-auto p-8 bg-white rounded-xl shadow-lg"
           >
-            <h2 className="w-full text-2xl font-bold text-center mb-1">Concrete Structures Form</h2>
-            <p className="w-full text-center text-sm text-gray-500 mb-4">* indicates a required field</p>
             {/* Progress bar wrapper */}
-            <div className="flex items-center mb-6">
-              <div className="w-full bg-gray-200 h-3 rounded-full">
-                <div
-                  className="h-3 bg-green-600 rounded-full transition-all duration-300"
-                  style={{ width: `${((currentPage + 1) / 3) * 100}%` }}
-                ></div>
-              </div>
-              <span className="ml-4 text-sm font-medium text-gray-700">
-                {`${Math.round(((currentPage + 1) / 3) * 100)}%`}
+            <div className="w-full bg-gray-200 h-3 rounded-full mb-6" data-testid="progress-bar-container">
+              <div
+                data-testid="progress-bar-fill"
+                className="h-3 bg-green-600 rounded-full transition-all duration-300"
+                style={{ width: `${(currentPage + 1) * 33.33}%` }}
+              ></div>
+            </div>
+            <div className="flex justify-between items-center mb-4">
+              <span data-testid="progress-percentage" className="text-sm font-medium text-gray-700">
+                {Math.round((currentPage + 1) * 33.33)}%
               </span>
             </div>
             {/* Server error */}

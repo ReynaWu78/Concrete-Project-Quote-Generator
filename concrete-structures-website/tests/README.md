@@ -12,6 +12,8 @@ PAYLOAD_ADMIN_PASSWORD=LOGIN_PASSWORD
 
 npm i -D @playwright/test dotenv
 
+npm install -D dotenv-cli
+
 npx playwright install
 
 npm i pg

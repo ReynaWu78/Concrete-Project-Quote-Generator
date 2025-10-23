@@ -6,12 +6,29 @@ import { test, expect } from "@playwright/test"
 // Note that footings pump and footings steel appear regardless - this is an artefact of the excel model
 // But in my opinion its a bug but whatever
 
-//This is checking the correct values appear for various costs
+/**
+ * Integration test suite for footings options and their associated costs.
+ * Tests that the correct cost fields (unit costs and minimums) appear based on
+ * whether footings are required. When footings are not required, their associated
+ * cost fields should not appear in the costs section.
+ *
+ * Note: There's a known issue where footings pump and footings steel may appear
+ * regardless of selection - this is an artifact from the Excel model.
+ */
 test.describe('Integration testing poly liner specs - costs', () => {
     test.beforeEach(async ({ page }) => {
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Footings costs hidden when footings not required
+     * Verifies that:
+     * - When footings are NOT required, footings steel cost fields do not appear
+     * - When footings are NOT required, footings concrete cost fields do not appear
+     * - Both unit costs and minimum costs are properly hidden
+     *
+     * Test flow: Navigate to form → Select square shape → Select surface finish → Verify cost fields absent
+     */
     test('Check that footings associated costs do not appear when not checked', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -33,6 +50,17 @@ test.describe('Integration testing poly liner specs - costs', () => {
         await expect(page.locator('input[name="minimums.footingsConcrete"]')).toHaveCount(0);
     });
 
+    /**
+     * Test: Footings costs appear with correct defaults when footings required
+     * Verifies that:
+     * - When footings ARE required, footings steel cost fields appear
+     * - Footings steel unit cost is $5/m
+     * - Footings steel minimum cost is $54
+     * - Footings concrete unit cost is $400/m³
+     * - Footings concrete minimum cost is $58
+     *
+     * Test flow: Navigate to form → Select square shape → Select surface finish → Enable footings → Enter dimensions → Verify costs
+     */
     test('Check that footings associated costs appear when checked and have valid default values', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
