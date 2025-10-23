@@ -8,7 +8,6 @@ PAYLOAD_ADMIN_EMAIL=LOGIN_EMAIL
 PAYLOAD_ADMIN_PASSWORD=LOGIN_PASSWORD
 ```
 
-
 # Packages to install (I believe this is everything)
 
 npm i -D @playwright/test dotenv
@@ -30,5 +29,5 @@ The commands for the integration tests are in the various files but to run them 
 
 npm run test:e2e
 
-# Coverage
+# Coverage - only applies to unit tests not the playwright tests
 npx vitest run --coverage
