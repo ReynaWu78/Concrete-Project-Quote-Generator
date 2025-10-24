@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import userEvent from '@testing-library/user-event'
 
 import { useForm, FormProvider as RenamedProvider } from 'react-hook-form';
@@ -31,7 +31,10 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
   return (
     <RenamedProvider {...methods}>
       <ProjectFormProvider<FormValues> formMethods={methods}>
-        {children}
+        <form onSubmit={methods.handleSubmit(vi.fn())}>
+          {children}
+          <button type="submit">Submit</button>
+        </form>
       </ProjectFormProvider>
     </RenamedProvider>
   );
@@ -112,13 +115,15 @@ describe('SlabOptionsSection', () => {
    * - The number input (spinbutton) exists
    * - The initial value is 100
    * - The input can be cleared
-   * - Negative values can be entered (validation tests are currently broken/commented out)
+   * - A blank input shows an error
+   * - Entering negative values shows an error
    *
    * Note: This test has commented-out validation assertions that need to be fixed
    */
   it('Modifying the slab thickness', async () => {
     // Broken test due to errors not showing up
     const user = userEvent.setup();
+    const button = screen.getByRole('button', {name: "Submit"});
 
     // spinbutton refers to input type="number" for some insane reason
     const enterBox = screen.getByRole('spinbutton');
@@ -128,11 +133,13 @@ describe('SlabOptionsSection', () => {
     expect(enterBox).toHaveValue(100);
 
     await user.clear(enterBox);
+    await user.click(button);
+    expect(screen.getByText(/This field cannot be empty./i)).toBeInTheDocument();
 
-    //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
-
-    await user.type(enterBox, '-5000000');
-    //expect(screen.getByText(/Thickness must be a positive number./i));
+    await user.clear(enterBox);
+    await user.type(enterBox, '-1');
+    await user.click(button);
+    expect(screen.getByText(/Thickness must be a positive number./i));
   });
 
   /**
