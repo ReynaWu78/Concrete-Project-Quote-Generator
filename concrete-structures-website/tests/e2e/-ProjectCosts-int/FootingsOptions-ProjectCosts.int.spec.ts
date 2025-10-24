@@ -6,6 +6,14 @@ test.describe('Modifying footings options checking to verify project costs', () 
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Base case with no footings modification
+     * Verifies that:
+     * - Default total remains unchanged when no footings are enabled
+     * - Trowelled surface finish base total is correctly calculated ($1692)
+     *
+     * Test flow: Navigate to form - Select square - Input 1000 mm - Choose Trowelled finish - Submit - Verify total
+     */
     test('Base case no modification', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -23,6 +31,15 @@ test.describe('Modifying footings options checking to verify project costs', () 
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Footings enabled with no additional cost options
+     * Verifies that:
+     * - Enabling required footings with specified width and depth recalculates total correctly
+     * - No optional footings extras are selected, so only base cost is added
+     * - Backend total reflects expected updated total ($3346)
+     *
+     * Test flow: Navigate to form - Select square - Input 1000 mm - Choose Trowelled finish - Enable footings - Input width/depth - Submit - Verify total
+     */
     test('Adding footings required, with no extra associated costs having valid costs', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();

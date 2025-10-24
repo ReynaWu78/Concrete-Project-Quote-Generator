@@ -21,7 +21,7 @@ test.describe('Integration testing cosmetic options - costs', () => {
      * - Surface finish "Trowelled" displays correct unit cost ($3/m²)
      * - Surface finish "Trowelled" displays correct minimum cost ($35)
      *
-     * Test flow: Navigate to form → Select square shape → Choose Trowelled finish → Verify costs
+     * Test flow: Navigate to form - Select square shape - Choose Trowelled finish - Verify costs
      */
     test('Check that coloured concrete does not appear when not checked and that surface finish trowelled has the correct minimum and unit costs', async ({page}) => {
         //Unavoidable test setup
@@ -52,7 +52,7 @@ test.describe('Integration testing cosmetic options - costs', () => {
      * - Surface finish "Brushed" displays correct unit cost ($3/m²)
      * - Surface finish "Brushed" displays correct minimum cost ($59)
      *
-     * Test flow: Navigate to form → Select square shape → Enable colored concrete → Choose Brushed finish → Verify costs
+     * Test flow: Navigate to form - Select square shape - Enable colored concrete - Choose Brushed finish - Verify costs
      */
     test('Check that coloured concrete appears when checked and that surface finish brushed has the correct minimum and unit costs', async ({page}) => {
         //Unavoidable test setup
@@ -82,7 +82,7 @@ test.describe('Integration testing cosmetic options - costs', () => {
      * - Surface finish "Stamped" displays correct unit cost ($4/m²)
      * - Surface finish "Stamped" displays correct minimum cost ($60)
      *
-     * Test flow: Navigate to form → Select square shape → Choose Stamped finish → Verify costs
+     * Test flow: Navigate to form - Select square shape - Choose Stamped finish - Verify costs
      */
     test('Check that surface finish stamped has the correct minimum and unit costs', async ({page}) => {
         //Unavoidable test setup
@@ -107,7 +107,7 @@ test.describe('Integration testing cosmetic options - costs', () => {
      * - Surface finish "Exposed aggregate" displays correct unit cost ($5/m²)
      * - Surface finish "Exposed aggregate" displays correct minimum cost ($61)
      *
-     * Test flow: Navigate to form → Select square shape → Choose Exposed aggregate finish → Verify costs
+     * Test flow: Navigate to form - Select square shape - Choose Exposed aggregate finish - Verify costs
      */
     test('Check that surface finish Exposed aggregate has the correct minimum and unit costs', async ({page}) => {
         //Unavoidable test setup

@@ -6,6 +6,13 @@ test.describe('Modifying Project geometry checking to verify project costs', () 
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Base cost for Square shape
+     * Verifies that:
+     * - A 1000 mm Square with Trowelled finish produces the expected base total ($1692)
+     *
+     * Test flow: Navigate to form - Select Square - Input 1000 mm - Choose Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Square', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -23,6 +30,13 @@ test.describe('Modifying Project geometry checking to verify project costs', () 
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Base cost for Rectangle shape
+     * Verifies that:
+     * - A 1000×1000 Rectangle with Trowelled finish results in the same expected total ($1692)
+     *
+     * Test flow: Navigate to form - Select Rectangle - Input both dimensions - Choose Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Rectangle', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -41,6 +55,13 @@ test.describe('Modifying Project geometry checking to verify project costs', () 
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Base cost for Parallelogram shape
+     * Verifies that:
+     * - A 1000×1000×1000 Parallelogram with Trowelled finish produces expected total ($1692)
+     *
+     * Test flow: Navigate to form - Select Parallelogram - Input required three dimensions - Choose Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Parallelogram', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -60,6 +81,13 @@ test.describe('Modifying Project geometry checking to verify project costs', () 
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Base cost for Trapezium shape
+     * Verifies that:
+     * - A 1000×1000×1000×1000×1000 Trapezium yields expected total ($1692)
+     *
+     * Test flow: Navigate to form - Select Trapezium - Input five dimensions - Choose Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Trapezium', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -81,6 +109,13 @@ test.describe('Modifying Project geometry checking to verify project costs', () 
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Base cost for Hexagon shape
+     * Verifies that:
+     * - A 1000 mm Hexagon correctly computes fractional area and total cost ($1712.9422863405994)
+     *
+     * Test flow: Navigate to form - Select Hexagon - Input side/radius - Choose Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Hexagon', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -98,6 +133,13 @@ test.describe('Modifying Project geometry checking to verify project costs', () 
         await expect(page.getByTestId("backend-total")).toHaveValue("1712.9422863405994");
     });
 
+    /**
+     * Test: Base cost for Octagon shape
+     * Verifies that:
+     * - An Octagon with side 1000 yields expected higher total due to surface area ($1779.8528137423857)
+     *
+     * Test flow: Navigate to form - Select Octagon - Input 1000 - Choose Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Octagon', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -115,6 +157,13 @@ test.describe('Modifying Project geometry checking to verify project costs', () 
         await expect(page.getByTestId("backend-total")).toHaveValue("1779.8528137423857");
     });
 
+    /**
+     * Test: Base cost for Circle shape
+     * Verifies that:
+     * - A circle with diameter/radius input 1000 yields expected total ($1729.2477796076937)
+     *
+     * Test flow: Navigate to form - Select Circle - Input 1000 - Choose Trowelled - Submit - Verify total 
+     */
     test('Checking base cost for Circle', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();

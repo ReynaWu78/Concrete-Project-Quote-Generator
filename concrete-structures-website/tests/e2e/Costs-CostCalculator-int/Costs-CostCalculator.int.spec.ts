@@ -6,6 +6,13 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Base case with no slab modifications
+     * Verifies that:
+     * - A 1000 mm × 1000 mm (1 m × 1 m) Square slab with Trowelled finish produces the expected default total ($1692)
+     *
+     * Test flow: Navigate to form - Select Square - Input 1000 mm × 1000 mm - Choose Trowelled - Submit - Verify total
+     */
     test('Base case no modification', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -23,6 +30,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Modifying formwork costs
+     * Verifies that:
+     * - Updating unit cost and minimum cost for formwork affects the total as expected
+     * - Based on a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Update formwork unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying formwork costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -45,6 +60,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1632");
     });
 
+    /**
+     * Test: Modifying slab concrete costs
+     * Verifies that:
+     * - Changing unit cost and minimum cost for slab concrete affects the total as expected
+     * - Using a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Update slab concrete unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying slab concrete costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -67,6 +90,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1665");
     });
 
+    /**
+     * Test: Modifying slab concrete pump costs
+     * Verifies that:
+     * - Changing unit cost and minimum cost for slab concrete pumping affects the total correctly
+     * - Using a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Update pump cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying slab concrete pump costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -90,6 +121,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("892");
     });
 
+    /**
+     * Test: Modifying footings concrete pump costs
+     * Verifies that:
+     * - Updating unit cost and minimum cost for footings concrete pump reflects in total correctly
+     * - Based on a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Update footings pump cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying footings concrete pump costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -113,6 +152,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1292");
     });
 
+    /**
+     * Test: Modifying Trowelled finish costs
+     * Verifies that:
+     * - Updating unit cost and minimum cost for Trowelled finish affects total as expected
+     * - Using a 1000 mm × 1000 mm Square slab
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying trowelled finish costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -135,6 +182,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1682");
     });
 
+    /**
+     * Test: Modifying Brushed finish costs
+     * Verifies that:
+     * - Changing unit cost and minimum cost for Brushed finish updates total correctly
+     * - Using a 1000 mm × 1000 mm Square slab
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Brushed finish - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying Brushed finish costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -157,6 +212,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1682");
     });
 
+    /**
+     * Test: Modifying Stamped finish costs
+     * Verifies that:
+     * - Updating unit and minimum costs for Stamped finish affects total correctly
+     * - Using a 1000 mm × 1000 mm Square slab
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Stamped finish - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying Stamped finish costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -179,6 +242,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1682");
     });
 
+    /**
+     * Test: Modifying Exposed aggregate finish costs
+     * Verifies that:
+     * - Changing unit and minimum costs for Exposed Aggregate finish affects total as expected
+     * - Using a 1000 mm × 1000 mm Square slab
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Exposed Aggregate finish - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying Exposed aggregate finish costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -201,6 +272,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1682");
     });
 
+    /**
+     * Test: Modifying coloured concrete costs
+     * Verifies that:
+     * - Updating unit and minimum costs for coloured concrete affects total correctly
+     * - Based on a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Enable coloured concrete - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying coloured concrete costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -224,6 +303,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1722");
     });
 
+    /**
+     * Test: Modifying poly liner 10 mm costs
+     * Verifies that:
+     * - Changing unit and minimum costs for 10 mm poly liner reflects correctly in total
+     * - Using a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Enable poly liner - Select 10 mm - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying poly liner 10 mm costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -251,6 +338,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1792");
     });
 
+    /**
+     * Test: Modifying poly liner 15 mm costs
+     * Verifies that:
+     * - Updating unit and minimum costs for 15 mm poly liner affects total as expected
+     * - Using a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Enable poly liner - Select 15 mm - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying poly liner 15 mm costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -278,6 +373,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1792");
     });
 
+    /**
+     * Test: Modifying slab steel costs
+     * Verifies that:
+     * - Changing unit and minimum costs for slab steel updates total correctly
+     * - Using a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Enable slab steel - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying slab steel costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -304,6 +407,14 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1847");
     });
 
+    /**
+     * Test: Modifying bar chairs costs
+     * Verifies that:
+     * - Updating unit and minimum costs for bar chairs reflects in total correctly
+     * - Based on a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Enable slab steel/bar chairs - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying bar chairs costs', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -330,6 +441,15 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await expect(page.getByTestId("backend-total")).toHaveValue("1777");
     });
 
+    /**
+     * Test: Modifying footings concrete costs
+     * Verifies that:
+     * - Changing unit and minimum costs for footings concrete affects total correctly
+     * - Footings steel is always included whether selected or not
+     * - Using a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate - Select Square - Input 1000 mm - Trowelled finish - Enable footings - Input footings width/depth 1000 mm - Update unit cost - Submit - Verify total - Update minimum cost - Submit - Verify total
+     */
     test('Modifying footings concrete costs', async ({page}) => {
         //Note footings steel is added on anyway whether selected or not
         //Unavoidable test setup

@@ -6,6 +6,14 @@ test.describe('Modifying poly liner options checking to verify project costs', (
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Base case with no poly liner modification
+     * Verifies that:
+     * - Default total remains unchanged when poly liner is not enabled
+     * - Trowelled surface finish base total is correctly calculated ($1692)
+     *
+     * Test flow: Navigate to form - Select square - Input 1000 mm - Choose Trowelled finish - Submit - Verify total
+     */
     test('Base case no modification', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -23,6 +31,14 @@ test.describe('Modifying poly liner options checking to verify project costs', (
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Poly liner enabled with 10 mm specification
+     * Verifies that:
+     * - Enabling poly liner and selecting 10 mm spec correctly updates the total
+     * - Backend total reflects expected updated value ($1743)
+     *
+     * Test flow: Navigate to form - Select square - Input 1000 mm - Choose Trowelled finish - Enable poly liner - Select 10 mm - Submit - Verify total
+     */
     test('Check Poly Liner, select 10 mm', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -45,6 +61,14 @@ test.describe('Modifying poly liner options checking to verify project costs', (
         await expect(page.getByTestId("backend-total")).toHaveValue("1743");
     });
 
+    /**
+     * Test: Poly liner enabled with 15 mm specification
+     * Verifies that:
+     * - Enabling poly liner and selecting 15 mm spec correctly updates the total
+     * - Backend total reflects expected updated value ($1744)
+     *
+     * Test flow: Navigate to form - Select square - Input 1000 mm - Choose Trowelled finish - Enable poly liner - Select 15 mm - Submit - Verify total
+     */
     test('Check Poly Liner, select 15 mm', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();

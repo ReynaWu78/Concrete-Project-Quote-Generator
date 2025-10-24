@@ -6,6 +6,14 @@ test.describe('Validating Cost and PDF creation interactions', () => {
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Option to download report not present without submission
+     * Verifies that:
+     * - Before submitting, the option to download a cost report is not visible
+     * - Using a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate to form → Select Square → Input 1000 mm × 1000 mm → Choose Trowelled → Check that download report button is absent
+     */
     test('Option to download report not present without submission', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -20,6 +28,14 @@ test.describe('Validating Cost and PDF creation interactions', () => {
         await expect(page.getByTestId("report")).toHaveCount(0);
     });
 
+    /**
+     * Test: Download report button appears upon clicking submit
+     * Verifies that:
+     * - After submitting the project, the option to download a cost report becomes visible
+     * - Using a 1000 mm × 1000 mm Square slab with Trowelled finish
+     *
+     * Test flow: Navigate to form → Select Square → Input 1000 mm × 1000 mm → Choose Trowelled → Submit → Verify download report button is visible
+     */
     test('Download report button appears upon clicking submit', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();

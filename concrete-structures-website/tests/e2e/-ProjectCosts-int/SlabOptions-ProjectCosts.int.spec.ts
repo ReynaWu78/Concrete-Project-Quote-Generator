@@ -6,6 +6,13 @@ test.describe('Modifying Slab options checking to verify project costs', () => {
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Base case with no slab modifications
+     * Verifies that:
+     * - A 1000 mm Square slab with Trowelled finish produces the expected default total ($1692)
+     *
+     * Test flow: Navigate to form - Select Square - Input 1000 mm - Choose Trowelled - Submit - Verify total
+     */
     test('Base case no modification', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -23,6 +30,13 @@ test.describe('Modifying Slab options checking to verify project costs', () => {
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Adding slab steel reinforcement
+     * Verifies that:
+     * - Enabling slab steel on a 1000 mm × 1000 mm Square Trowelled slab correctly updates the total ($1800)
+     *
+     * Test flow: Navigate to form - Select Square - Input 1000 mm - Choose Trowelled - Enable slab steel - Submit - Verify total
+     */
     test('Check Slab steel, verifying correct cost', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -44,6 +58,13 @@ test.describe('Modifying Slab options checking to verify project costs', () => {
         await expect(page.getByTestId("backend-total")).toHaveValue("1800");
     });
 
+    /**
+     * Test: Changing slab thickness
+     * Verifies that:
+     * - Increasing slab thickness on a 1000 mm × 1000 mm Square Trowelled slab correctly updates the total ($2035)
+     *
+     * Test flow: Navigate to form - Select Square - Input 1000 mm - Choose Trowelled - Change slab thickness - Submit - Verify total
+     */
     test('Changing slab thickness, verifying correct cost', async ({page}) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
