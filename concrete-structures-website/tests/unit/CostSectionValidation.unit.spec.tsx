@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import userEvent from '@testing-library/user-event'
 
 import { useForm, FormProvider as RenamedProvider } from 'react-hook-form';
@@ -46,7 +46,7 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
             footingsConcretePump: 500,
             footingsSteel: -1,
             formwork: 1,
-            polyLiner: -1,
+            polyLiner: 1,
             slabConcrete: 400,
             slabConcreteColoured: -1,
             slabConcreteFinish: -1,
@@ -59,7 +59,7 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
             footingsConcretePump: 500,
             footingsSteel: -1,
             formwork: 50,
-            polyLiner: -1,
+            polyLiner: 1,
             slabConcrete: 57,
             slabConcreteColoured: -1,
             slabConcreteFinish: -1,
@@ -71,7 +71,10 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
     return (
       <RenamedProvider {...methods}>
         <ProjectFormProvider<FormValues> formMethods={methods}>
-          {children}
+          <form onSubmit={methods.handleSubmit(vi.fn())}>
+            {children}
+            <button type="submit">Submit</button>
+          </form>
         </ProjectFormProvider>
       </RenamedProvider>
     );
@@ -100,32 +103,36 @@ describe('CostSection', () => {
      * Test: Formwork cost inputs functionality
      * Verifies that:
      * - Unit cost input has initial value of 1
-     * - Unit cost can be cleared (validation tests commented out)
+     * - Unit cost can be cleared 
      * - Typing '10' updates the unit cost to 10
-     * - Negative values can be entered (validation currently not working)
+     * - Negative values can be entered 
      * - Minimum cost input has initial value of 50
-     * - Minimum cost can be cleared (validation tests commented out)
+     * - Minimum cost can be cleared 
      * - Typing '1' updates the minimum cost to 1
-     * - Negative values can be entered in minimum (validation currently not working)
-     *
-     * Note: Validation assertions are commented out and need to be fixed
+     * - Negative values can be entered in minimum 
      */
-    it('Form work tests', async () => {
+    it('Formwork tests', async () => {
         const user = userEvent.setup();
         const unit = screen.getByRole('spinbutton', {name: "costs.formwork"});
+        const button = screen.getByRole('button', {name: "Submit"});
         //Check if it has the value previously given
         expect(unit).toHaveValue(1);
 
         await user.clear(unit);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+        await user.click(button);
+        expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
 
+        await user.clear(unit);
         await user.type(unit, '10');
         expect(unit).toHaveValue(10);
 
+        await user.clear(unit);
         await user.type(unit, '-1');
-        //expect(screen.getByText(/Cost must be a positive number./i));
+        await user.click(button);
+        expect(screen.getByText(/Cost must be a positive number./i));
 
         //Clear away error text
+        await user.clear(unit);
         await user.type(unit, '1');
 
         const mini = screen.getByRole('spinbutton', {name: "minimums.formwork"});
@@ -133,45 +140,53 @@ describe('CostSection', () => {
         expect(mini).toHaveValue(50);
 
         await user.clear(mini);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+        await user.click(button);
+        expect(screen.getByText(/This field cannot be empty./i)).toBeInTheDocument();
 
+        await user.clear(mini);
         await user.type(mini, '1');
         expect(mini).toHaveValue(1);
 
+        await user.clear(mini);
         await user.type(mini, '-1');
-        //expect(screen.getByText(/Cost must be a positive number./i));
+        await user.click(button);
+        expect(screen.getByText(/Cost must be a positive number./i));
     });
 
     /**
      * Test: Slab concrete cost inputs functionality
      * Verifies that:
      * - Unit cost input has initial value of 400
-     * - Unit cost can be cleared (validation tests commented out)
+     * - Unit cost can be cleared 
      * - Typing '1' updates the unit cost to 1
-     * - Negative values can be entered (validation currently not working)
+     * - Negative values can be entered 
      * - Minimum cost input has initial value of 57
-     * - Minimum cost can be cleared (validation tests commented out)
+     * - Minimum cost can be cleared 
      * - Typing '1' updates the minimum cost to 1
-     * - Negative values can be entered in minimum (validation currently not working)
-     *
-     * Note: Validation assertions are commented out and need to be fixed
+     * - Negative values can be entered in minimum
      */
     it('Slab concrete tests', async () => {
         const user = userEvent.setup();
         const unit = screen.getByRole('spinbutton', {name: "costs.slabConcrete"});
+        const button = screen.getByRole('button', {name: "Submit"});
         //Check if it has the value previously given
         expect(unit).toHaveValue(400);
 
         await user.clear(unit);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+        await user.click(button);
+        expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
 
+        await user.clear(unit);
         await user.type(unit, '1');
         expect(unit).toHaveValue(1);
 
+        await user.clear(unit);
         await user.type(unit, '-1');
-        //expect(screen.getByText(/Cost must be a positive number./i));
+        await user.click(button);
+        expect(screen.getByText(/Cost must be a positive number./i));
 
         //Clear away error text
+        await user.clear(unit);
         await user.type(unit, '1');
 
         const mini = screen.getByRole('spinbutton', {name: "minimums.slabConcrete"});
@@ -179,13 +194,17 @@ describe('CostSection', () => {
         expect(mini).toHaveValue(57);
 
         await user.clear(mini);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+        await user.click(button);
+        expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
 
+        await user.clear(mini);
         await user.type(mini, '1');
         expect(mini).toHaveValue(1);
 
+        await user.clear(mini);
         await user.type(mini, '-1');
-        //expect(screen.getByText(/Cost must be a positive number./i));
+        await user.click(button);
+        expect(screen.getByText(/Cost must be a positive number./i));
 
     });
 
@@ -193,32 +212,36 @@ describe('CostSection', () => {
      * Test: Slab concrete pump cost inputs functionality
      * Verifies that:
      * - Unit cost input has initial value of 1000
-     * - Unit cost can be cleared (validation tests commented out)
+     * - Unit cost can be cleared 
      * - Typing '1' updates the unit cost to 1
-     * - Negative values can be entered (validation currently not working)
+     * - Negative values can be entered 
      * - Minimum cost input has initial value of 1000
-     * - Minimum cost can be cleared (validation tests commented out)
+     * - Minimum cost can be cleared 
      * - Typing '1' updates the minimum cost to 1
-     * - Negative values can be entered in minimum (validation currently not working)
-     *
-     * Note: Validation assertions are commented out and need to be fixed
+     * - Negative values can be entered in minimum 
      */
     it('Slab concrete pump tests', async () => {
         const user = userEvent.setup();
         const unit = screen.getByRole('spinbutton', {name: "costs.slabConcretePump"});
+        const button = screen.getByRole('button', {name: "Submit"});
         //Check if it has the value previously given
         expect(unit).toHaveValue(1000);
 
         await user.clear(unit);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+        await user.click(button);
+        expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
 
+        await user.clear(unit);
         await user.type(unit, '1');
         expect(unit).toHaveValue(1);
 
+        await user.clear(unit);
         await user.type(unit, '-1');
-        //expect(screen.getByText(/Cost must be a positive number./i));
+        await user.click(button);
+        expect(screen.getByText(/Cost must be a positive number./i));
 
         //Clear away error text
+        await user.clear(unit);
         await user.type(unit, '1');
 
         const mini = screen.getByRole('spinbutton', {name: "minimums.slabConcretePump"});
@@ -226,45 +249,53 @@ describe('CostSection', () => {
         expect(mini).toHaveValue(1000);
 
         await user.clear(mini);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+        await user.click(button);
+        expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
 
+        await user.clear(mini);
         await user.type(mini, '1');
         expect(mini).toHaveValue(1);
 
+        await user.clear(mini);
         await user.type(mini, '-1');
-        //expect(screen.getByText(/Cost must be a positive number./i));
+        await user.click(button);
+        expect(screen.getByText(/Cost must be a positive number./i));
     });
 
     /**
      * Test: Footings concrete pump cost inputs functionality
      * Verifies that:
      * - Unit cost input has initial value of 500
-     * - Unit cost can be cleared (validation tests commented out)
+     * - Unit cost can be cleared 
      * - Typing '1' updates the unit cost to 1
-     * - Negative values can be entered (validation currently not working)
+     * - Negative values can be entered 
      * - Minimum cost input has initial value of 500
-     * - Minimum cost can be cleared (validation tests commented out)
+     * - Minimum cost can be cleared 
      * - Typing '1' updates the minimum cost to 1
-     * - Negative values can be entered in minimum (validation currently not working)
-     *
-     * Note: Validation assertions are commented out and need to be fixed
+     * - Negative values can be entered in minimum 
      */
     it('Footings concrete pump tests', async () => {
         const user = userEvent.setup();
         const unit = screen.getByRole('spinbutton', {name: "costs.footingsConcretePump"});
+        const button = screen.getByRole('button', {name: "Submit"});
         //Check if it has the value previously given
         expect(unit).toHaveValue(500);
 
         await user.clear(unit);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+        await user.click(button);
+        expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
 
+        await user.clear(unit);
         await user.type(unit, '1');
         expect(unit).toHaveValue(1);
 
+        await user.clear(unit);
         await user.type(unit, '-1');
-        //expect(screen.getByText(/Cost must be a positive number./i));
+        await user.click(button);
+        expect(screen.getByText(/Cost must be a positive number./i));
 
         //Clear away error text
+        await user.clear(unit);
         await user.type(unit, '1');
 
         const mini = screen.getByRole('spinbutton', {name: "minimums.footingsConcretePump"});
@@ -272,12 +303,16 @@ describe('CostSection', () => {
         expect(mini).toHaveValue(500);
 
         await user.clear(mini);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
+        await user.click(button);
+        expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
 
+        await user.clear(mini);
         await user.type(mini, '1');
         expect(mini).toHaveValue(1);
 
+        await user.clear(mini);
         await user.type(mini, '-1');
-        //expect(screen.getByText(/Cost must be a positive number./i));
+        await user.click(button);
+        expect(screen.getByText(/Cost must be a positive number./i));
     });
 })
