@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import userEvent from '@testing-library/user-event'
 
 import { useForm, FormProvider as RenamedProvider } from 'react-hook-form';
@@ -10,15 +10,49 @@ import FootingsOptionsSection from '@/components/calculator-form/sections/Footin
 
 type FormValues = {
   footingsOptions: {
-    concreteSpec: string;
-    footingsDepth: number;
+    concreteSpec: '' | 'N25' | 'N32';
+    footingsDepth: number | null;
     footingsRequired: boolean;
     footingsSteel: boolean;
-    footingsWidth: number;
+    footingsWidth: number | null;
     pumpRequired: boolean;
   }
 }
+function renderWithForm(
+  ui: React.ReactElement,
+  defaultValues?:Partial<FormValues>
+) {
+  const Wrapper: React.FC = () => {
+    const methods = useForm<FormValues>({
+      mode: 'onSubmit',
+      defaultValues: {
+        footingsOptions: {
+          concreteSpec: 'N25', //''
+          footingsDepth: undefined, //undefined
+          footingsRequired: false,
+          footingsSteel: false,
+          footingsWidth: undefined, //undefined
+          pumpRequired: false,
+          ...(defaultValues?.footingsOptions ?? {}),
+        },
+      },
+    });
 
+    return (
+      <RenamedProvider {...methods}>
+        <ProjectFormProvider <FormValues> formMethods={methods}>
+        <form onSubmit={methods.handleSubmit(vi.fn())}>
+          {ui}
+          <button type="submit">Submit</button>
+        </form>
+        </ProjectFormProvider>
+      </RenamedProvider>
+    );
+  };
+
+  return render(<Wrapper/>);
+  
+}
 function WithFormProvider({ children }: { children: React.ReactNode }) {
     const methods = useForm<FormValues>({
       defaultValues: {
@@ -48,7 +82,8 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
  */
 describe('FootingsOptionsSection', () => {
     beforeEach(() => {
-        render(<WithFormProvider><FootingsOptionsSection /></WithFormProvider>);
+         renderWithForm(<FootingsOptionsSection />);
+        //render(<WithFormProvider><FootingsOptionsSection /></WithFormProvider>);
     });
 
     /**
@@ -168,12 +203,9 @@ describe('FootingsOptionsSection', () => {
      * Test: Footings width input field functionality
      * Verifies that:
      * - After enabling footings, the width input appears
-     * - The initial value is 0
-     * - The input can be cleared (validation tests are commented out)
+     * - A blank input shows an error
+     * - Typing negative values shows an error
      * - Typing '10' updates the value to 10
-     * - Negative values can be entered (validation currently not working)
-     *
-     * Note: Validation assertions are commented out and need to be fixed
      */
     it('Checking Footings width', async () => {
         const user = userEvent.setup();
@@ -181,23 +213,31 @@ describe('FootingsOptionsSection', () => {
 
         const width = screen.getByRole('spinbutton', {name: "Footings Width (mm)"});
 
-        //Check if it has the value previously given
-        expect(width).toHaveValue(0);
-
-        await user.clear(width);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
-
-        await user.type(width, '10');
-        expect(width).toHaveValue(10);
+        const button = screen.getByRole('button', {name: "Submit"});
+        await user.click(button);
+        const error = screen.getByTestId("widthError");
+        expect(error).toBeInTheDocument();
+        expect(screen.getByText(/Width is required if footings are selected./i)).toBeInTheDocument();
 
         await user.type(width, '-1');
-        //expect(screen.getByText(/Thickness must be a positive number./i));
+        await user.click(button);
+        expect(screen.getByTestId("widthError")).toBeInTheDocument();
+        expect(screen.queryByText(/Width is required if footings are selected./i)).not.toBeInTheDocument();
+        expect(screen.getByText(/Width must be greater than 0./i)).toBeInTheDocument();
+
+        await user.clear(width);
+        await user.type(width, '10');
+        expect(width).toHaveValue(10);
+        expect(screen.queryByText(/Width is required if footings are selected./i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Width must be greater than 0./i)).not.toBeInTheDocument();
     });
 
     /**
      * Test: Footings depth input field functionality
      * Verifies that:
      * - After enabling footings, the depth input appears
+     * - Entering a clear input throws an error
+     * - Entering a negative value throws an error
      * - The initial value is 0
      * - The input can be cleared (validation tests are commented out)
      * - Typing '10' updates the value to 10
@@ -211,17 +251,21 @@ describe('FootingsOptionsSection', () => {
 
         const length = screen.getByRole('spinbutton', {name: "Footings Depth (mm)"});
 
-        //Check if it has the value previously given
-        expect(length).toHaveValue(0);
-
-        await user.clear(length);
-        //expect(screen.getByText(/this field cannot be empty./i)).toBeInTheDocument();
-
-        await user.type(length, '10');
-        expect(length).toHaveValue(10);
+        const button = screen.getByRole('button', {name: "Submit"});
+        await user.click(button);
+        expect(screen.getByText(/Depth is required if footings are selected./i)).toBeInTheDocument();
 
         await user.type(length, '-1');
-        //expect(screen.getByText(/Thickness must be a positive number./i));
+        await user.click(button);
+        expect(screen.queryByText(/Depth is required if footings are selected./i)).not.toBeInTheDocument();
+        expect(screen.getByText(/Depth must be greater than 0./i)).toBeInTheDocument();
+
+        await user.clear(length);
+        await user.type(length, '10');
+        await user.click(button);
+        expect(length).toHaveValue(10);
+        expect(screen.queryByText(/this field cannot be empty./i)).not.toBeInTheDocument();
+        expect(screen.queryByText(/Thickness must be a positive number./i)).not.toBeInTheDocument();
     });
 
     /**

@@ -106,7 +106,7 @@ export default function FootingsOptionsSection() {
               }`}
             />
             {errors.footingsOptions?.footingsWidth && (
-              <p className="text-red-500 text-xs mt-1">
+              <p data-testid="widthError" className="text-red-500 text-xs mt-1">
                 {errors.footingsOptions.footingsWidth.message}
               </p>
             )}
@@ -138,7 +138,7 @@ export default function FootingsOptionsSection() {
               }`}
             />
             {errors.footingsOptions?.footingsDepth && (
-              <p className="text-red-500 text-xs mt-1">
+              <p data-testid="lengthError" className="text-red-500 text-xs mt-1">
                 {errors.footingsOptions.footingsDepth.message}
               </p>
             )}
