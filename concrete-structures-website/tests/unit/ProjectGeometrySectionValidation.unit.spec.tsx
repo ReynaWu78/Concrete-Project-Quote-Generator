@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import userEvent from '@testing-library/user-event'
 
 import { useForm, FormProvider as RenamedProvider, useFieldArray } from 'react-hook-form';
@@ -10,9 +10,9 @@ import ProjectGeometrySection from '@/components/calculator-form/sections/Projec
 
 type FormValues = {
   shapes: {
-    shape: string | null;            // e.g. "circle", "square"
+    shape: string | null;            
     dimensions: {
-      dimensionValue: number | undefined;      // e.g. [10, 20, 30]
+      dimensionValue: number | undefined;    
     }[];
   }[];
 }
@@ -49,13 +49,14 @@ function Harness({
     return (
     <RenamedProvider {...methods}>
         <ProjectFormProvider<FormValues> formMethods={methods}>
-            <form onSubmit={methods.handleSubmit(() => {})}>
+            <form onSubmit={methods.handleSubmit(vi.fn())}>
                 <ProjectGeometrySection
                     fields={fields}
                     append={append}
                     remove={remove}
                     shapeTypeWatch={shapeTypeWatch}
                 />
+                <button type="submit">Submit</button>
             </form>
         </ProjectFormProvider>
     </RenamedProvider>
@@ -114,24 +115,27 @@ describe('ProjectGeometrySection', () => {
      * Verifies that:
      * - The dimension input (spinbutton) exists
      * - The initial value is empty
+     * - Empty values trigger error messages
      * - Typing '1' updates the value correctly
-     * - Negative values can be entered (validation currently not working)
-     *
-     * Note: Validation assertion is commented out - may only work in E2E tests
+     * - Negative values entered trigger error messages
      */
     it('Modifying square dimensions', async () => {
         const user = userEvent.setup();
         const spin = screen.getByRole('spinbutton');
+        const button = screen.getByRole('button', {name: "Submit"});
 
         expect(spin).toBeInTheDocument();
         expect((spin as HTMLSelectElement).value).toBe('');
+        await user.click(button);
+        expect(screen.getByText(/This field cannot be empty./i)).toBeInTheDocument();
 
         await user.type(spin, '1');
         expect(spin).toHaveValue(1);
 
-        // Fails due to error handling not appearing - may only be in specific e-2-e tests
+        await user.clear(spin);
         await user.type(spin, '-1');
-        //expect(screen.getByText(/Dimension must be a positive number./i)).toBeInTheDocument();
+        await user.click(button);
+        expect(screen.getByText(/Dimension must be a positive number./i)).toBeInTheDocument();
     })
 
     /**
@@ -143,7 +147,7 @@ describe('ProjectGeometrySection', () => {
      */
     it('Clicking on Add another shape adds another section', async () => {
         const user = userEvent.setup();
-        const button = screen.getByRole('button');
+        const button = screen.getByRole('button', { name: /add another shape/i});
 
         expect(button).toBeInTheDocument();
 
@@ -159,14 +163,15 @@ describe('ProjectGeometrySection', () => {
      * - The second dropdown has an empty initial value
      * - Selecting "Square" in the second dropdown works correctly
      * - The second dimension input has an empty initial value
+     * - Empty values trigger error messages
      * - Typing '1' in the second input updates the value
-     * - Negative values can be entered (validation currently not working)
-     *
-     * Note: Validation assertion is commented out - may only work in E2E tests
+     * - Negative values entered trigger error messages
      */
     it('The new added shape section is valid', async () => {
         const user = userEvent.setup();
-        const button = screen.getByRole('button');
+        await user.type(screen.getByRole('spinbutton'), '1');
+        const submit = screen.getByRole('button', {name: "Submit"});
+        const button = screen.getByRole('button', { name: /add another shape/i});
 
         await user.click(button);
 
@@ -178,13 +183,16 @@ describe('ProjectGeometrySection', () => {
 
         const spin = screen.getAllByRole('spinbutton');
         expect((spin[1] as HTMLSelectElement).value).toBe('');
+        await user.click(submit);
+        expect(screen.getByText(/This field cannot be empty./i)).toBeInTheDocument();
 
         await user.type(spin[1], '1');
         expect(spin[1]).toHaveValue(1);
 
-        // Fails due to error handling not appearing - may only be in specific e-2-e tests
+        await user.clear(spin[1]);
         await user.type(spin[1], '-1');
-        //expect(screen.getByText(/Dimension must be a positive number./i)).toBeInTheDocument();
+        await user.click(submit);
+        expect(screen.getByText(/Dimension must be a positive number./i)).toBeInTheDocument();
     })
 
     /**

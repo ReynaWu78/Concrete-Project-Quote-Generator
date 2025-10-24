@@ -27,11 +27,11 @@ function renderWithForm(
       mode: 'onSubmit',
       defaultValues: {
         footingsOptions: {
-          concreteSpec: 'N25', //''
-          footingsDepth: undefined, //undefined
+          concreteSpec: 'N25', 
+          footingsDepth: undefined, 
           footingsRequired: false,
           footingsSteel: false,
-          footingsWidth: undefined, //undefined
+          footingsWidth: undefined,
           pumpRequired: false,
           ...(defaultValues?.footingsOptions ?? {}),
         },
@@ -52,27 +52,6 @@ function renderWithForm(
 
   return render(<Wrapper/>);
   
-}
-function WithFormProvider({ children }: { children: React.ReactNode }) {
-    const methods = useForm<FormValues>({
-      defaultValues: {
-        footingsOptions: {
-            concreteSpec: "N25",
-            footingsDepth: 0,
-            footingsRequired: false,
-            footingsSteel: false,
-            footingsWidth: 0,
-            pumpRequired: false
-        }
-      },
-    })
-    return (
-      <RenamedProvider {...methods}>
-        <ProjectFormProvider<FormValues> formMethods={methods}>
-          {children}
-        </ProjectFormProvider>
-      </RenamedProvider>
-    );
 }
 
 /**
