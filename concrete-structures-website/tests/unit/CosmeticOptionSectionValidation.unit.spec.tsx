@@ -1,5 +1,5 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
 import userEvent from '@testing-library/user-event'
 
 import { useForm, FormProvider as RenamedProvider } from 'react-hook-form';
@@ -23,7 +23,10 @@ function WithFormProvider({ children }: { children: React.ReactNode }) {
     return (
       <RenamedProvider {...methods}>
         <ProjectFormProvider<FormValues> formMethods={methods}>
-          {children}
+          <form onSubmit={methods.handleSubmit(vi.fn())}>
+            {children}
+            <button type="submit">Submit</button>
+          </form>
         </ProjectFormProvider>
       </RenamedProvider>
     );
@@ -105,6 +108,8 @@ describe('CosmeticOptionSection', () => {
 
         expect(combo).toBeInTheDocument();
         expect((combo as HTMLSelectElement).value).toBe('');
+        await user.click(screen.getByRole('button', {name: 'Submit'}));
+        expect(screen.getByText(/Please select a surface finish/i));
 
         await user.selectOptions(combo, "Trowelled");
         expect(combo).toHaveValue("trowelled");
