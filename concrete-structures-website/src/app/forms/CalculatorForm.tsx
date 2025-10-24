@@ -100,13 +100,21 @@ export default function CalculatorForm() {
 
   // Reset on projectType change
   useEffect(() => {
-    if (projectType) {
-      reset(defaultValuesMap[projectType]);
+    if (!projectType) return;
+    const shapes = getValues("shapes");
+    if (Array.isArray(shapes) && shapes.length > 0) {
+      clearErrors();
       const v = getValues("cosmeticOptions.surfaceFinish");
       if (v == null) setValue("cosmeticOptions.surfaceFinish", "");
-      clearErrors();
+      return;
     }
+
+    reset(defaultValuesMap[projectType]);
+    const v = getValues("cosmeticOptions.surfaceFinish");
+    if (v == null) setValue("cosmeticOptions.surfaceFinish", "");
+    clearErrors();
   }, [projectType, reset, getValues, setValue, clearErrors]);
+
 
   const onError = (err: FieldErrors) => {
     const list = collectErrorMessages(err);
