@@ -2,10 +2,10 @@
   "cookies": [
     {
       "name": "payload-token",
-      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiY29sbGVjdGlvbiI6InVzZXJzIiwiZW1haWwiOiJ0aGluZ0BnbWFpbC5jb20iLCJzaWQiOiIxNmE3OTQ2NS1lYzFhLTQwNzctYjE1YS02YzQxZjFiMWI2MmUiLCJpYXQiOjE3NjEzNTY1MTYsImV4cCI6MTc2MTM2MzcxNn0.2K5P-C1X9LXVB2S5K0jIrU1Wb3eTC5z5TkjjJ9ItVDI",
+      "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiY29sbGVjdGlvbiI6InVzZXJzIiwiZW1haWwiOiJ0aGluZ0BnbWFpbC5jb20iLCJzaWQiOiI3MjY0OTIzNy0xOTJiLTQzZTktYmYwYi0wMjFiYmI0M2FmYzciLCJpYXQiOjE3NjEzNjI1ODksImV4cCI6MTc2MTM2OTc4OX0.UnZLxenEYvsrdfRAKZI78KmOWoZUCewhluXxKNslNuQ",
       "domain": "localhost",
       "path": "/",
-      "expires": 1761363716.004571,
+      "expires": 1761369789.921272,
       "httpOnly": true,
       "secure": false,
       "sameSite": "Lax"

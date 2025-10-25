@@ -106,7 +106,12 @@ export default function CalculatorForm() {
       clearErrors();
       const v = getValues("cosmeticOptions.surfaceFinish");
       reset(defaultValuesMap[projectType])
-      if (v == null) setValue("cosmeticOptions.surfaceFinish", "");
+      if (v == null) {
+        setValue("cosmeticOptions.surfaceFinish", "");
+      } else {
+        setValue("cosmeticOptions.surfaceFinish", v);
+      }
+      setValue("shapes", shapes);
       return;
     }
 

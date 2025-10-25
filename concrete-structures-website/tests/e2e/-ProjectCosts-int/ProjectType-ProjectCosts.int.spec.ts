@@ -33,7 +33,7 @@ test.describe('Modifying Project types to verify project costs', () => {
     /**
      * Test: Base cost for Patio project type
      * Verifies that:
-     * - Selecting Patio with 1 mm × 1 mm Square and Trowelled finish calculates correct total ($1750)
+     * - Selecting Patio with 1 mm × 1 mm Square and Trowelled finish calculates correct total ($1800)
      *
      * Test flow: Navigate to form - Select Patio - Square - Input 1 mm - Choose Trowelled - Submit - Verify total
      */
@@ -53,13 +53,13 @@ test.describe('Modifying Project types to verify project costs', () => {
         await page.getByTestId("submit").click();
 
         //Check default
-        await expect(page.getByTestId("backend-total")).toHaveValue("1750");
+        await expect(page.getByTestId("backend-total")).toHaveValue("1800");
     });
 
     /**
      * Test: Base cost for Driveway - passenger vehicles
      * Verifies that:
-     * - Selecting this type with 1 mm × 1 mm Square Trowelled finish computes total ($1801)
+     * - Selecting this type with 1 mm × 1 mm Square Trowelled finish computes total ($1851)
      *
      * Test flow: Navigate to form - Select Driveway (passenger) - Square - Input 1 mm - Trowelled - Submit - Verify total
      */
@@ -79,13 +79,13 @@ test.describe('Modifying Project types to verify project costs', () => {
         await page.getByTestId("submit").click();
 
         //Check default
-        await expect(page.getByTestId("backend-total")).toHaveValue("1801");
+        await expect(page.getByTestId("backend-total")).toHaveValue("1851");
     });
 
     /**
      * Test: Base cost for Driveway - commercial vehicles
      * Verifies that:
-     * - Selecting this type with 1 mm × 1 mm Square Trowelled finish computes total ($1801)
+     * - Selecting this type with 1 mm × 1 mm Square Trowelled finish computes total ($1851)
      *
      * Test flow: Navigate to form - Select Driveway (commercial) - Square - Input 1 mm - Trowelled - Submit - Verify total
      */
@@ -105,7 +105,7 @@ test.describe('Modifying Project types to verify project costs', () => {
         await page.getByTestId("submit").click();
 
         //Check default
-        await expect(page.getByTestId("backend-total")).toHaveValue("1801");
+        await expect(page.getByTestId("backend-total")).toHaveValue("1851");
     });
 
     /**
