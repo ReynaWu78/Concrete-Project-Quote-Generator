@@ -26,7 +26,7 @@ export default defineConfig({
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
     baseURL: 'http://localhost:3000',
-    storageState: 'storageState.json',
+    // storageState: 'storageState.json',  // Temporarily disabled - tests don't require admin auth
     trace: 'on-first-retry',
   },
   projects: [
@@ -41,5 +41,5 @@ export default defineConfig({
     url: 'http://localhost:3000',
   },
 
-  globalSetup: './tests/global-setup.ts',
+  // globalSetup: './tests/global-setup.ts',  // Temporarily disabled - admin panel has build errors
 })

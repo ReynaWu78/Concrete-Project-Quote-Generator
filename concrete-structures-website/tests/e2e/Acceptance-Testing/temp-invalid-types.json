@@ -1,0 +1,1 @@
+{"projectType":"Patio","shapes":[{"shape":"Rectangle","dimensions":[{"dimensionValue":"not-a-number"},{"dimensionValue":"also-invalid"}]}],"cosmeticOptions":{"surfaceFinish":"trowelled","colouredConcrete":false},"slabOptions":{"slabThickness":"invalid","slabSteel":false,"slabPump":false,"concreteSpec":"N25"}}
