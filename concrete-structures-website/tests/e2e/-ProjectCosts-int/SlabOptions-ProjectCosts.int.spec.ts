@@ -47,7 +47,7 @@ test.describe('Modifying Slab options checking to verify project costs', () => {
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Test setup
-        await page.getByTestId("Slab Options").click();
+        await page.getByTestId("Slab Options (Optional)").click();
         await page.locator('input[name="slabOptions.slabSteel"]').click();
         await page.getByTestId("next-button").click();
 
@@ -75,7 +75,7 @@ test.describe('Modifying Slab options checking to verify project costs', () => {
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Test setup
-        await page.getByTestId("Slab Options").click();
+        await page.getByTestId("Slab Options (Optional)").click();
         await page.locator('input[name="slabOptions.slabThickness"]').fill("1000");
         await page.getByTestId("next-button").click();
 

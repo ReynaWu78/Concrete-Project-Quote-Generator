@@ -58,7 +58,7 @@ test.describe('Integration testing poly liner specs - costs', () => {
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Setup for the specific test
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         await page.locator('input[name="polyLinerOptions.polyLiner"]').click();
         await page.locator('select[name="polyLinerOptions.polyLinerSpec"]').selectOption("10");
         await page.getByTestId("next-button").click();
@@ -87,7 +87,7 @@ test.describe('Integration testing poly liner specs - costs', () => {
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Setup for the specific test
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         await page.locator('input[name="polyLinerOptions.polyLiner"]').click();
         await page.locator('select[name="polyLinerOptions.polyLinerSpec"]').selectOption("15");
         await page.getByTestId("next-button").click();

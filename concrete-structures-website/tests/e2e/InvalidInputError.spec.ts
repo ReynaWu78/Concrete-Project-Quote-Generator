@@ -94,7 +94,7 @@ test.describe("CalculatorForm dynamic dimensions validation", () => {
       await page.getByTestId("next-button").click();
       await page.getByTestId('Cosmetic Options*').click();
       await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
-      await page.getByTestId('Poly Liner Options').click();
+      await page.getByTestId('Poly Liner Options (Optional)').click();
       await page.locator('input[name="polyLinerOptions.polyLiner"]').click();
       await page.getByTestId("next-button").click();
       const specContainer = page.getByTestId("poly-spec").locator("..");
@@ -116,7 +116,7 @@ test.describe("CalculatorForm dynamic dimensions validation", () => {
       await page.getByTestId("next-button").click();
       await page.getByTestId('Cosmetic Options*').click();
       await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
-      await page.getByTestId('Footings Options').click();
+      await page.getByTestId('Footings Options (Optional)').click();
       await page.locator('input[name="footingsOptions.footingsRequired"]').click();
       await page.getByTestId("next-button").click();
       const specContainer = page.getByTestId("footingsOptions.footingsWidth").locator("..");
@@ -137,7 +137,7 @@ test.describe("CalculatorForm dynamic dimensions validation", () => {
       await page.getByTestId("next-button").click();
       await page.getByTestId('Cosmetic Options*').click();
       await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
-      await page.getByTestId('Footings Options').click();
+      await page.getByTestId('Footings Options (Optional)').click();
       await page.locator('input[name="footingsOptions.footingsRequired"]').click();
       await page.getByTestId("next-button").click();
       const specContainer = page.getByTestId("footingsOptions.footingsDepth").locator("..");

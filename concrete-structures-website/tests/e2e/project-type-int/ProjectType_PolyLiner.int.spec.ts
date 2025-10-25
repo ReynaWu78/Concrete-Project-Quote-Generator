@@ -24,7 +24,7 @@ test.describe('Integration testing project type selection - poly liner options',
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         
         //Check if option is not clicked
         await expect(page.getByTestId('polyliner-check')).not.toBeChecked();
@@ -47,7 +47,7 @@ test.describe('Integration testing project type selection - poly liner options',
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         
         //Check if option is not clicked
         await expect(page.getByTestId('polyliner-check')).not.toBeChecked();
@@ -70,7 +70,7 @@ test.describe('Integration testing project type selection - poly liner options',
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         
         //Check if option is clicked
         await expect(page.getByTestId('polyliner-check')).toBeChecked();
@@ -93,7 +93,7 @@ test.describe('Integration testing project type selection - poly liner options',
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         
         //Check if option is clicked
         await expect(page.getByTestId('polyliner-check')).toBeChecked();
@@ -116,7 +116,7 @@ test.describe('Integration testing project type selection - poly liner options',
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         
         //Check if option is clicked
         await expect(page.getByTestId('polyliner-check')).toBeChecked();
@@ -139,7 +139,7 @@ test.describe('Integration testing project type selection - poly liner options',
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         
         //Check if option is clicked
         await expect(page.getByTestId('polyliner-check')).toBeChecked();
@@ -162,7 +162,7 @@ test.describe('Integration testing project type selection - poly liner options',
         await page.locator('select[name="shapes.0.shape"]').selectOption("Square");
         await page.locator('[data-testid="shape-0-dimensions"] div').nth(0).locator("input").fill("1");
         await page.getByTestId("next-button").click();
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         
         //Check if option is not clicked
         await expect(page.getByTestId('polyliner-check')).not.toBeChecked();

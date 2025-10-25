@@ -321,7 +321,7 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Setup
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         await page.locator('input[name="polyLinerOptions.polyLiner"]').click();
         await page.locator('select[name="polyLinerOptions.polyLinerSpec"]').selectOption("10");
         await page.getByTestId("next-button").click();
@@ -356,7 +356,7 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Setup
-        await page.getByTestId('Poly Liner Options').click();
+        await page.getByTestId('Poly Liner Options (Optional)').click();
         await page.locator('input[name="polyLinerOptions.polyLiner"]').click();
         await page.locator('select[name="polyLinerOptions.polyLinerSpec"]').selectOption("15");
         await page.getByTestId("next-button").click();
@@ -391,7 +391,7 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Setup
-        await page.getByTestId("Slab Options").click();
+        await page.getByTestId("Slab Options (Optional)").click();
         await page.locator('input[name="slabOptions.slabSteel"]').click();
         await page.getByTestId("next-button").click();
 
@@ -425,7 +425,7 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Setup
-        await page.getByTestId("Slab Options").click();
+        await page.getByTestId("Slab Options (Optional)").click();
         await page.locator('input[name="slabOptions.slabSteel"]').click();
         await page.getByTestId("next-button").click();
 
@@ -461,7 +461,7 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Setup
-        await page.getByTestId('Footings Options').click();
+        await page.getByTestId('Footings Options (Optional)').click();
         await page.locator('input[name="footingsOptions.footingsRequired"]').click();
         await page.locator('input[name="footingsOptions.footingsWidth"]').fill("1000");
         await page.locator('input[name="footingsOptions.footingsDepth"]').fill("1000");

@@ -50,7 +50,7 @@ test.describe('Modifying footings options checking to verify project costs', () 
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Setup for tests
-        await page.getByTestId('Footings Options').click();
+        await page.getByTestId('Footings Options (Optional)').click();
         await page.locator('input[name="footingsOptions.footingsRequired"]').click();
         await page.locator('input[name="footingsOptions.footingsWidth"]').fill("1000");
         await page.locator('input[name="footingsOptions.footingsDepth"]').fill("1000");

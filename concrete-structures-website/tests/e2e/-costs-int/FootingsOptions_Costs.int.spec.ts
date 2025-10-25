@@ -71,7 +71,7 @@ test.describe('Integration testing poly liner specs - costs', () => {
         await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption("Trowelled");
 
         //Select Footings Required
-        await page.getByTestId('Footings Options').click();
+        await page.getByTestId('Footings Options (Optional)').click();
         await page.locator('input[name="footingsOptions.footingsRequired"]').click();
         await page.locator('input[name="footingsOptions.footingsWidth"]').fill("1");
         await page.locator('input[name="footingsOptions.footingsDepth"]').fill("1");
