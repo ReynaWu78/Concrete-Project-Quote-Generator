@@ -29,7 +29,7 @@ export default function ProjectGeometrySection({ fields, append, remove, shapeTy
       const current = shape.dimensions?.length || 0;
 
       if (required !== current) {
-        const newDimensions = Array.from({ length: required }, () => ({ dimensionValue: 0 }));
+        const newDimensions = Array.from({ length: required }, () => ({ dimensionValue: null }));
         setValue(`shapes.${index}.dimensions`, newDimensions);
       }
     });
