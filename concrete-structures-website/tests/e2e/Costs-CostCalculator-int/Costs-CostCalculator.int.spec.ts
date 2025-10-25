@@ -479,4 +479,75 @@ test.describe('Modifying various minimum and unit costs to verify project costs'
         await page.getByTestId("submit").click();
         await expect(page.getByTestId("backend-total")).toHaveValue("1776");
     });
+        /**
+     * Performance (Weak)
+     * Verifies backend can handle small decimal precision values correctly
+     * Test flow:
+     *  - Use Circle radius 0.1mm
+     *  - Select Trowelled finish
+     *  - Submit and verify finite numeric backend total
+     */
+    test('Performance (Weak) — Tiny decimals', async ({ page }) => {
+      await page.getByTestId('Project Geometry*').click();
+      await page.locator('select[name="shapes.0.shape"]').selectOption('Circle');
+      const dims = page.locator('[data-testid="shape-0-dimensions"] div');
+      await dims.nth(0).locator('input').fill('0.1');
+      await page.getByTestId('next-button').click();
+
+      await page.getByTestId('Cosmetic Options*').click();
+      await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption('Trowelled');
+      await page.getByTestId('next-button').click();
+
+      await page.getByTestId('submit').click();
+
+      await expect(page.getByTestId("backend-total")).toHaveValue("1692");
+    });
+
+    /**
+     * Performance (Normal)
+     * Verifies backend stability for large decimal dimensions
+     * Test flow:
+     *  - Use Rectangle 10000 mm × 10000 mm
+     *  - Select Trowelled finish
+     *  - Submit and ensure finite backend total
+     */
+    test('Performance (Normal) — Large decimals', async ({ page }) => {
+      await page.getByTestId('Project Geometry*').click();
+      await page.locator('select[name="shapes.0.shape"]').selectOption('Rectangle');
+      const dims = page.locator('[data-testid="shape-0-dimensions"] div');
+      await dims.nth(0).locator('input').fill('10000');
+      await dims.nth(1).locator('input').fill('10000');
+      await page.getByTestId('next-button').click();
+
+      await page.getByTestId('Cosmetic Options*').click();
+      await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption('Trowelled');
+      await page.getByTestId('next-button').click();
+
+      await page.getByTestId('submit').click();
+
+      await expect(page.getByTestId("backend-total")).toHaveValue("6004860");
+    });
+
+    /**
+     * Performance (Strong)
+     * Ensures backend handles extremely massive numbers gracefully
+     * Test flow:
+     *  - Use Circle radius 10000000 mm
+     *  - Select Trowelled finish
+     *  - Submit and ensure finite backend total
+     */
+    test('Performance (Strong) — Massive inputs', async ({ page }) => {
+      await page.getByTestId('Project Geometry*').click();
+      await page.locator('select[name="shapes.0.shape"]').selectOption('Circle');
+      const dims = page.locator('[data-testid="shape-0-dimensions"] div');
+      await dims.nth(0).locator('input').fill('10000000');
+      await page.getByTestId('next-button').click();
+
+      await page.getByTestId('Cosmetic Options*').click();
+      await page.locator('select[name="cosmeticOptions.surfaceFinish"]').selectOption('Trowelled');
+      await page.getByTestId('next-button').click();
+      await page.getByTestId('submit').click();
+      await expect(page.getByTestId("backend-total")).toHaveValue("10367445752.40553");
+    });
+
 });
