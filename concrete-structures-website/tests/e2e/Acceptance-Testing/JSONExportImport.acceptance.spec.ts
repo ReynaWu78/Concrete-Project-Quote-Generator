@@ -1,8 +1,7 @@
 /**
  * JSON Export/Import Acceptance Tests
  *
- * These tests verify that users can save and share their concrete project configurations
- * by exporting them to JSON files and importing them back into the application.
+ * These tests verify that users can save and share their concrete project configurations by exporting them to JSON files and importing them back into the application.
  *
  * How to run these tests:
  * 1. Start the database server

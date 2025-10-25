@@ -1,18 +1,31 @@
 /**
- * Role-Based PDF Report Acceptance Tests
+ * =========================================
+ * Role-Based PDF Reports: Testing Guide
+ * =========================================
  *
- * These tests verify that contractors and homeowners receive appropriately tailored
- * PDF reports based on their role selection. Contractors get detailed technical reports
- * while homeowners receive simplified cost summaries.
+ * WHY THIS MATTERS:
+ * Not everyone needs the same level of detail! A professional contractor wants to see
+ * technical specs (steel mesh types, concrete PSI, footing dimensions), while a homeowner
+ * just wants to know: "What's my patio going to cost?"
  *
- * User Story: As a contractor I want a tailored interface so I get relevant tools
- * Acceptance Criteria: Reports show role-appropriate content (contractor gets advanced details,
- *                       homeowner gets simplified summary)
+ * THE USER STORY:
+ * "As a contractor, I want technical reports with detailed specifications,
+ *  while homeowners in my company should see simplified cost summaries,
+ *  so that everyone gets information appropriate to their expertise level."
  *
- * How to run these tests:
- * 1. Start the database server
- * 2. Run: npx playwright test tests/e2e/Acceptance-Testing/RoleBasedReports.acceptance.spec.ts
- * 3. View results: npx playwright show-report
+ * WHAT WE'RE TESTING:
+ * ✓ Contractors get detailed PDF reports (12+ pages with specs, diagrams, etc.)
+ * ✓ Homeowners get simple PDF summaries (1-2 pages: project + total cost)
+ * ✓ Both reports can be downloaded from the same calculator
+ * ✓ The system gracefully handles edge cases (tiny projects, huge projects, rapid downloads)
+ *
+ * REAL-WORLD EXAMPLE:
+ * Imagine "ABC Concrete Company" - they use our calculator for quotes.
+ * - When the owner (contractor) downloads a report, they get everything
+ * - When they share it with the homeowner customer, it's simplified
+ *
+ * HOW TO RUN:
+ * npm test -- RoleBasedReports.acceptance.spec.ts
  */
 
 import { test, expect, Page, Download } from "@playwright/test";
@@ -65,13 +78,18 @@ test.describe("Role-Based PDF Reports - Acceptance Tests", () => {
   }
 
   /**
-   * Fills out a complete concrete calculator form with project information
+   * Fills out the complete concrete calculator form (all 3 pages)
    *
-   * This function completes all required fields across the three-page form,
-   * navigating from start to finish and ending on the Costs page where reports can be downloaded.
+   * The calculator is organized into 3 pages:
+   * 1. Project Type & Geometry (what you're building, how big)
+   * 2. Options (cosmetic choices, steel reinforcement, footings)
+   * 3. Costs & Reports (where you can download PDFs)
    *
-   * @param page - The Playwright page object
-   * @param projectData - Object containing the project configuration
+   * This helper automates filling out all pages so we can focus on testing
+   * the report generation rather than manual form-filling.
+   *
+   * @param page - The Playwright browser page
+   * @param projectData - Project configuration (type, dimensions, options, etc.)
    */
   async function fillCompleteForm(page: Page, projectData: {
     projectType: string;
@@ -192,26 +210,32 @@ test.describe("Role-Based PDF Reports - Acceptance Tests", () => {
   }
 
   /**
-   * Downloads a PDF report of the specified type
+   * Downloads a PDF report (contractor or homeowner version)
    *
-   * @param page - The Playwright page object
-   * @param reportType - Either "Contractor Report" or "Homeowner Report"
-   * @returns The downloaded PDF file
+   * Flow:
+   * 1. User clicks "Download Report" button
+   * 2. Modal pops up asking "Which type?"
+   * 3. User selects their role (Contractor or Homeowner)
+   * 4. PDF downloads automatically
+   *
+   * @param page - The Playwright browser page
+   * @param reportType - Which version to download ("Contractor Report" or "Homeowner Report")
+   * @returns The downloaded PDF file (we can then check its size, name, etc.)
    */
   async function downloadReport(page: Page, reportType: "Contractor Report" | "Homeowner Report"): Promise<Download> {
-    // Click the Download Report button to open the modal
+    // Step 1: Open the report selection modal
     await page.locator('button:has-text("Download Report")').click();
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(500);  // Let the modal animation complete
 
-    // Verify the modal is visible
+    // Step 2: Verify the modal appeared (fail fast if it didn't)
     await expect(page.locator('text=Choose Report Type')).toBeVisible();
 
-    // Click the appropriate report type button and wait for download
-    const downloadPromise = page.waitForEvent("download");
+    // Step 3: Click the desired report type and wait for download to start
+    const downloadStartPromise = page.waitForEvent("download");
     await page.locator(`button:has-text("${reportType}")`).click();
-    const download = await downloadPromise;
+    const downloadedFile = await downloadStartPromise;
 
-    return download;
+    return downloadedFile;
   }
 
   /**
@@ -229,16 +253,24 @@ test.describe("Role-Based PDF Reports - Acceptance Tests", () => {
     return downloadPath;
   }
 
-  // ==================== NORMAL VALUE TESTS ====================
+  // =============================================
+  // TEST SUITE: Everyday Usage (Happy Path)
+  // =============================================
+  // These tests simulate typical, real-world scenarios where things work as expected
 
   /**
-   * AC1 (Normal): Contractor receives detailed technical report
+   * TEST 1: Contractor downloads a comprehensive technical report
    *
-   * Scenario: A contractor completes a standard project and downloads their report
+   * Real-world scenario:
+   * "John's Concrete Services" just finished calculating a quote for a commercial
+   * driveway. John needs a detailed report to show his crew what to build and
+   * to justify the cost to the client.
    *
-   * Given: A contractor has filled out a complete form with all technical options
-   * When: The contractor selects "Contractor Report"
-   * Then: The PDF contains all technical details (slab specs, steel, footings, etc.)
+   * What we're checking:
+   * ✓ Report downloads successfully
+   * ✓ File has the correct name ("ContractorReport.pdf")
+   * ✓ File has substantial content (>1KB - indicates it's not empty)
+   * ✓ Modal closes after download (good UX)
    */
   test("AC1-Normal: Contractor report includes all technical details for standard project", async ({ page }) => {
     // Fill out a comprehensive project with all technical options
