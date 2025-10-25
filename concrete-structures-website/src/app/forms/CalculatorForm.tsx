@@ -162,6 +162,7 @@ export default function CalculatorForm() {
                 {Math.round((currentPage + 1) * 33.33)}%
               </span>
             </div>
+
             {/* Server error */}
             {serverError && (
               <div className="mb-4 p-3 border border-red-400 bg-red-50 text-red-700 rounded">
@@ -193,6 +194,7 @@ export default function CalculatorForm() {
                 >
                   Autofill form with JSON import
                 </button>
+
                 {/* Hidden file input used by the button above */}
                 <input
                   type="file"
@@ -201,6 +203,7 @@ export default function CalculatorForm() {
                   onChange={handleImport}
                   className="hidden"
                 />
+
               </div>
                 <CollapsibleSection title="Project Type*" errorPaths={["projectType"]} errors={errors}>
                   <ProjectTypeSection />
@@ -214,7 +217,16 @@ export default function CalculatorForm() {
                     shapeTypeWatch={shapeTypeWatch}
                   />
                 </CollapsibleSection>
+                <div className="flex justify-center mt-6">
+                  <p className="text-sm text-gray-500 italic text-center">
+                    * indicates a required field
+                  </p>
+                </div>
+
               </>
+
+              
+
             )}
 
             {currentPage === 1 && (
@@ -227,18 +239,28 @@ export default function CalculatorForm() {
                   <CosmeticOptionsSection />
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Poly Liner Options" errorPaths={["polyLinerOptions.polyLiner", "polyLinerOptions.polyLinerSpec"]} errors={errors}>
+                <CollapsibleSection title="Poly Liner Options (Optional)" errorPaths={["polyLinerOptions.polyLiner", "polyLinerOptions.polyLinerSpec"]} errors={errors}>
                   <PolyLinerOptionsSection />
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Slab Options" errorPaths={["slabOptions"]} errors={errors}>
+                <CollapsibleSection title="Slab Options (Optional)" errorPaths={["slabOptions"]} errors={errors}>
                   <SlabOptionsSection />
                 </CollapsibleSection>
 
-                <CollapsibleSection title="Footings Options" errorPaths={["footingsOptions"]} errors={errors}>
+                <CollapsibleSection title="Footings Options (Optional)" errorPaths={["footingsOptions"]} errors={errors}>
                   <FootingsOptionsSection />
                 </CollapsibleSection>
+
+                <div className="flex justify-center mt-6">
+                  <p className="text-sm text-gray-500 italic text-center">
+                    * indicates a required field
+                  </p>
+                </div>
+
               </>
+
+              
+
             )}
 
             {currentPage === 2 && (
