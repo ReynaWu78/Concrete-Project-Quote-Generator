@@ -6,6 +6,13 @@ test.describe('Modifying Project types to verify project costs', () => {
         await page.goto("http://localhost:3000");
     });
 
+    /**
+     * Test: Base cost for Path project type
+     * Verifies that:
+     * - Selecting a 1 mm × 1 mm Square Path with Trowelled finish results in the expected base total ($1692)
+     *
+     * Test flow: Navigate to form - Select Path - Square - Input 1 mm - Choose Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Path', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Geometry*').click();
@@ -23,6 +30,13 @@ test.describe('Modifying Project types to verify project costs', () => {
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Base cost for Patio project type
+     * Verifies that:
+     * - Selecting Patio with 1 mm × 1 mm Square and Trowelled finish calculates correct total ($1750)
+     *
+     * Test flow: Navigate to form - Select Patio - Square - Input 1 mm - Choose Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Patio', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Type*').click();
@@ -42,6 +56,13 @@ test.describe('Modifying Project types to verify project costs', () => {
         await expect(page.getByTestId("backend-total")).toHaveValue("1750");
     });
 
+    /**
+     * Test: Base cost for Driveway - passenger vehicles
+     * Verifies that:
+     * - Selecting this type with 1 mm × 1 mm Square Trowelled finish computes total ($1801)
+     *
+     * Test flow: Navigate to form - Select Driveway (passenger) - Square - Input 1 mm - Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Driveway - passenger vehicles', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Type*').click();
@@ -61,6 +82,13 @@ test.describe('Modifying Project types to verify project costs', () => {
         await expect(page.getByTestId("backend-total")).toHaveValue("1801");
     });
 
+    /**
+     * Test: Base cost for Driveway - commercial vehicles
+     * Verifies that:
+     * - Selecting this type with 1 mm × 1 mm Square Trowelled finish computes total ($1801)
+     *
+     * Test flow: Navigate to form - Select Driveway (commercial) - Square - Input 1 mm - Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Driveway - commercial vehicles', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Type*').click();
@@ -80,6 +108,13 @@ test.describe('Modifying Project types to verify project costs', () => {
         await expect(page.getByTestId("backend-total")).toHaveValue("1801");
     });
 
+    /**
+     * Test: Base cost for Other project type
+     * Verifies that:
+     * - Selecting Other with 1 mm × 1 mm Square Trowelled finish computes default total ($1692)
+     *
+     * Test flow: Navigate to form - Select Other → Square - Input 1 mm - Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Other', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Type*').click();
@@ -99,6 +134,13 @@ test.describe('Modifying Project types to verify project costs', () => {
         await expect(page.getByTestId("backend-total")).toHaveValue("1692");
     });
 
+    /**
+     * Test: Base cost for Garage slab - passenger vehicles
+     * Verifies that:
+     * - Selecting this type with 1 mm × 1 mm Square Trowelled finish computes higher total ($2019)
+     *
+     * Test flow: Navigate to form - Select Garage slab (passenger) - Square - Input 1 mm - Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Garage slab - passenger vehicles', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Type*').click();
@@ -118,6 +160,13 @@ test.describe('Modifying Project types to verify project costs', () => {
         await expect(page.getByTestId("backend-total")).toHaveValue("2019");
     });
 
+    /**
+     * Test: Base cost for Garage slab - commercial vehicles
+     * Verifies that:
+     * - Selecting this type with 1 mm × 1 mm Square Trowelled finish computes higher total ($2019)
+     *
+     * Test flow: Navigate to form - Select Garage slab (commercial) - Square - Input 1 mm - Trowelled - Submit - Verify total
+     */
     test('Checking base cost for Garage slab - commercial vehicles', async ({ page }) => {
         //Unavoidable test setup
         await page.getByTestId('Project Type*').click();

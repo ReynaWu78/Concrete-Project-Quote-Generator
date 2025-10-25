@@ -25,7 +25,7 @@ test.describe('Integration testing poly liner specs - costs', () => {
      * - When slab steel is NOT selected, slab steel cost fields do not appear
      * - Both unit costs and minimum costs are properly hidden
      *
-     * Test flow: Navigate to form → Select square shape → Select surface finish → Verify cost fields absent
+     * Test flow: Navigate to form - Select square shape - Select surface finish - Verify cost fields absent
      */
     test('Check that Slab steel does not appear when not checked', async ({page}) => {
         //Unavoidable test setup
@@ -51,7 +51,7 @@ test.describe('Integration testing poly liner specs - costs', () => {
      * - Slab steel unit cost is $2/m²
      * - Slab steel minimum cost is $53
      *
-     * Test flow: Navigate to form → Select square shape → Select surface finish → Enable slab steel → Verify costs
+     * Test flow: Navigate to form - Select square shape - Select surface finish - Enable slab steel - Verify costs
      */
     test('Check that Slab steel appears and has the correct values when checked', async ({page}) => {
         //Unavoidable test setup

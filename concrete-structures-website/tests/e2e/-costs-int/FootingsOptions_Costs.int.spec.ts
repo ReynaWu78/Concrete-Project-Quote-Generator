@@ -27,7 +27,7 @@ test.describe('Integration testing poly liner specs - costs', () => {
      * - When footings are NOT required, footings concrete cost fields do not appear
      * - Both unit costs and minimum costs are properly hidden
      *
-     * Test flow: Navigate to form → Select square shape → Select surface finish → Verify cost fields absent
+     * Test flow: Navigate to form - Select square shape - Select surface finish - Verify cost fields absent
      */
     test('Check that footings associated costs do not appear when not checked', async ({page}) => {
         //Unavoidable test setup
@@ -59,7 +59,7 @@ test.describe('Integration testing poly liner specs - costs', () => {
      * - Footings concrete unit cost is $400/m³
      * - Footings concrete minimum cost is $58
      *
-     * Test flow: Navigate to form → Select square shape → Select surface finish → Enable footings → Enter dimensions → Verify costs
+     * Test flow: Navigate to form - Select square shape - Select surface finish - Enable footings - Enter dimensions - Verify costs
      */
     test('Check that footings associated costs appear when checked and have valid default values', async ({page}) => {
         //Unavoidable test setup

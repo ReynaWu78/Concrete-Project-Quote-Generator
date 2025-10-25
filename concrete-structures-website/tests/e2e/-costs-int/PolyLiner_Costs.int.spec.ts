@@ -75,7 +75,7 @@ test.describe('Integration testing poly liner specs - costs', () => {
      * - Poly liner 15mm unit cost is $3/m²
      * - Poly liner 15mm minimum cost is $52
      *
-     * Test flow: Navigate to form → Select square shape → Select surface finish → Enable poly liner → Select 15mm spec → Verify costs
+     * Test flow: Navigate to form - Select square shape - Select surface finish - Enable poly liner - Select 15mm spec - Verify costs
      */
     test('Check that correct minimum and unit costs appear when poly liner selected with 15 mm spec', async ({page}) => {
         //Unavoidable test setup
