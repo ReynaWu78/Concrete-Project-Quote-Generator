@@ -144,4 +144,35 @@ test.describe('Integration testing calculator form - project geometry', () => {
             await expect(dims).toBeVisible()
         };
     });
-})
+
+
+    /**
+     * Test: Ensure all Project Type options are present
+     * Verifies that:
+     * - The dropdown contains all expected options.
+     */
+    test('Project Type — contains all expected options', async ({ page }) => {
+    await page.getByTestId('Project Type*').click();
+    const options = await page.locator('select[name="projectType"] option').allTextContents();
+    await expect(options).toEqual([
+        'Path',
+        'Patio',
+        'Driveway - passenger vehicles',
+        'Garage slab - passenger vehicles',
+        'Driveway - commercial vehicles',
+        'Garage slab - commercial vehicles',
+        'Other'
+    ]);
+    });
+
+    /**
+     * Test: Ensure “Path” is preselected by default
+     * Verifies that:
+     * - The default selected value is “Path”
+     */
+    test('Project Type — preselected option is Path', async ({ page }) => {
+    const selected = await page.locator('select[name="projectType"]').inputValue();
+    await expect(selected).toBe('Path');
+    });
+
+    })
